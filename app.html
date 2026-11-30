@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="2bb688f">
+<meta name="dj-build" content="177081c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,6 +139,12 @@ a.lnk{color:var(--info);overflow-wrap:anywhere}
 .notice h3{font-size:16px;font-weight:600}
 .notice .body,.board-body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch}
 .board-body{line-height:1.85;margin:20px 0;font-size:15px}
+.ptech-guide h3{margin:20px 0 6px;font-size:1.05em}
+.ptech-guide .board-body{margin:0;max-width:75ch}
+.ptech-guide p{margin:0 0 12px}
+.ptech-guide a{overflow-wrap:anywhere}
+.ptech-guide table{min-width:420px;white-space:normal}
+.ptech-guide th,.ptech-guide td{padding:9px 12px;vertical-align:top}
 .notice .meta{font-size:12.5px;color:var(--muted)}
 .ack-ok{font-size:13px;color:var(--ok);font-weight:600}
 .consent-box{border:2px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:10px 14px;margin:10px 0}
@@ -1347,7 +1353,7 @@ function mediaOwner(){return accountMediaEpoch+"|"+JSON.stringify(cred||{});}
 function checkMediaOwner(owner){if(owner!==mediaOwner())throw Error("계정이 변경되어 자료 불러오기를 중단했습니다");}
 function resetAccountMedia(){
  appHistoryEntries.clear();appHistoryCurrent=null;resetActivityFeed();
- accountMediaEpoch++;careerNotionDepartment=true;careerNotionSelected='';notionResumePending=false;careerNotionReset();ptechGuide=undefined;ptechError='';
+ accountMediaEpoch++;careerNotionDepartment=true;careerNotionSelected='';notionResumePending=false;careerNotionReset();selectPtechSchool('tukorea');
  [fileImageObserver,noticeObserver,inlineVideoObserver,photoObserver].forEach(o=>{if(o)o.disconnect();});
  document.querySelectorAll("video").forEach(v=>{v.pause();v.removeAttribute("src");v.load();});
  inlineVideos.forEach(u=>URL.revokeObjectURL(u));inlineVideos.clear();inlineVideoLoading.clear();
@@ -2122,7 +2128,31 @@ function vOjtCalendar(){
     `<section class="panel" style="overflow:hidden"><div class="cal-head"><button class="btn sm" data-ojt-month="-1" aria-label="OJT 이전 달">‹</button><h3 class="num">${y}. ${pad(m+1)}</h3><button class="btn sm" data-ojt-month="1" aria-label="OJT 다음 달">›</button><span class="spacer"></span><button class="btn sm ghost" data-ojt-month="0">오늘</button></div><div class="cal">${DOW.map((d,i)=>`<div class="cal-dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('')}${cells}</div></section><section class="panel"><div class="pad"><b>${esc(fmtMD(ojtSelected))} · OJT</b></div>${selected.length?selected.map(e=>`<div class="pad">${T()&&e.name?'<b>'+esc(e.name)+'</b>':''}${evRow(e)}</div>`).join(''):emptyBox('이날 OJT 일정이 없습니다',T()?'도제훈련의 배정 수정에서 OJT 요일·기간·시간을 정하거나 OJT 일정을 추가하세요.':'선생님이 훈련 배정을 등록하면 표시됩니다.')}</section>`;
 }
 /* ---------- 학생별 노션 포트폴리오 ---------- */
-let ptechGuide, ptechError='';
+const PTECH_SCHOOLS=[['tukorea','한국공학대'],['dongyang','동양미래대'],['bucheon','부천대'],['daelim','대림대']];
+let ptechSchool='tukorea',ptechGuide,ptechError='',ptechTicket=0;
+function selectPtechSchool(school) {
+ ptechSchool=school;
+ ptechGuide=undefined;
+ ptechError='';
+ ptechTicket++;
+}
+function ptechGuideBody(body) {
+ if(!body.split('\n').some(line=>line.startsWith('■ ')||line.startsWith('https:')))return esc(body);
+ return body.split(/\n{2,}/).map(block=>{
+  const lines=block.split('\n');
+  const heading=lines[0].startsWith('■ ')?'<h3>'+esc(lines.shift().slice(2))+'</h3>':'';
+  if(lines.length>1&&lines.every(line=>line.startsWith('| ')&&line.split(' | ').length===3)){
+   const rows=lines.map(line=>line.slice(2).split(' | ').map(esc));
+   const headers=rows.shift();
+   return heading+'<div class="career-table" tabindex="0" role="region" aria-label="과정 비교표"><table><thead><tr>'+headers.map(cell=>'<th scope="col">'+cell+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([label,...cells])=>'<tr><th scope="row">'+label+'</th>'+cells.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  }
+  const text=lines.map(line=>{
+   if(!/^https:\/\/[^\s<>"']+$/.test(line))return esc(line);
+   return '<a href="'+esc(line)+'" target="_blank" rel="noopener noreferrer">'+esc(line)+'</a>';
+  }).join('\n');
+  return heading+(text?'<p>'+text+'</p>':'');
+ }).join('');
+}
 function canReadPtechGuide() {
  const role=D?.me?.role;
  return !D?.loginDisabled && !isViewer() && (role==='student'||role==='teacher');
@@ -2133,33 +2163,35 @@ function vPtechGuide() {
  let content='<p role="status">안내를 불러오는 중…</p>';
  if(ptechError)content='<p role="alert">'+esc(ptechError)+'</p><button class="btn" data-ptech-retry>다시 불러오기</button>';
  else if(ptechGuide===null)content='<p>등록된 안내가 없습니다.</p>';
- else if(ptechGuide)content='<h2>'+esc(ptechGuide.title)+'</h2><div class="board-body">'+esc(ptechGuide.body)+'</div>';
+ else if(ptechGuide)content='<h2>'+esc(ptechGuide.title)+'</h2><div class="board-body">'+ptechGuideBody(ptechGuide.body)+'</div>';
  return extraHead('피텍·후학습','알림판 로그인 사용자용 진학 안내입니다. 외부에 공유하지 마세요.',edit)
+  +'<nav class="hub-nav" aria-label="대학 선택">'+PTECH_SCHOOLS.map(([key,name])=>'<button type="button" class="chipbtn" data-ptech-school="'+key+'" aria-pressed="'+(key===ptechSchool)+'">'+name+'</button>').join('')+'</nav>'
   +'<section class="panel pad ptech-guide" aria-label="피텍·후학습 안내">'+content+'</section>';
 }
 function hydratePtechGuide() {
  if(tab!=='ptech'||!canReadPtechGuide()||ptechGuide!==undefined||ptechError)return;
- const owner=mediaOwner();
+ const ticket=ptechTicket;
  ptechGuide=false;
- call('ptechGuide').then(data=>{
-  if(owner===mediaOwner())ptechGuide=data;
+ call('ptechGuide',{school:ptechSchool}).then(data=>{
+  if(ticket===ptechTicket)ptechGuide=data;
  }).catch(e=>{
-  if(owner===mediaOwner()){ptechGuide=undefined;ptechError=e.message;}
+  if(ticket===ptechTicket){ptechGuide=undefined;ptechError=e.message;}
  }).finally(()=>{
-  if(owner===mediaOwner()&&tab==='ptech')render();
+  if(ticket===ptechTicket&&tab==='ptech')render();
  });
 }
 function ptechGuideDlg() {
  if(!canReadPtechGuide()||!A()||ptechGuide===false||ptechGuide===undefined)return;
  const {title='',body=''}=ptechGuide||{};
  const owner=mediaOwner();
- openDlg('피텍·후학습 안내',field('제목','title',title,'text','required maxlength="100"')
+ const school=ptechSchool;
+ const schoolName=PTECH_SCHOOLS.find(([key])=>key===school)[1];
+ openDlg(schoolName+' 피텍·후학습 안내',field('제목','title',title,'text','required maxlength="100"')
   +area('학생용 안내 본문','body',body,3500),'저장',async data=>{
   try{
-   await call('savePtechGuide',{title:data.title,body:data.body});
+   await call('savePtechGuide',{school,title:data.title,body:data.body});
    checkMediaOwner(owner);
-   ptechGuide=undefined;
-   render();
+   if(school===ptechSchool){selectPtechSchool(school);render();}
    toast('피텍·후학습 안내를 저장했습니다');
    return true;
   }catch(e){
@@ -3196,7 +3228,8 @@ $("#main").addEventListener("click", e => {
   if(d.notionView!==undefined){careerNotionDepartment=false;careerNotionSelected=T()?d.notionView:'';careerNotionReset();return go('careerNotion');}
   if(d.careerNotionConnect!==undefined)return careerNotionDlg();
   if(d.ptechEdit!==undefined)return ptechGuideDlg();
-  if(d.ptechRetry!==undefined){ptechGuide=undefined;ptechError='';return render();}
+  if(d.ptechSchool&&d.ptechSchool!==ptechSchool&&PTECH_SCHOOLS.some(([key])=>key===d.ptechSchool)){selectPtechSchool(d.ptechSchool);return render();}
+  if(d.ptechRetry!==undefined){selectPtechSchool(ptechSchool);return render();}
   if(d.careerNotionRetry!==undefined){careerNotionReset();return render();}
   if (d.notionEdit !== undefined)return notionPortfolioDlg(d.notionEdit);
   if (d.materialsConnect !== undefined && T())return materialsFolderDlg();
