@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="177081c">
+<meta name="dj-build" content="55a3be6">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -143,6 +143,8 @@ a.lnk{color:var(--info);overflow-wrap:anywhere}
 .ptech-guide .board-body{margin:0;max-width:75ch}
 .ptech-guide p{margin:0 0 12px}
 .ptech-guide a{overflow-wrap:anywhere}
+.ptech-guide.ptech-visual{padding:0;overflow:hidden}
+.ptech-visual iframe{display:block;border:0;width:100%;height:720px}
 .ptech-guide table{min-width:420px;white-space:normal}
 .ptech-guide th,.ptech-guide td{padding:9px 12px;vertical-align:top}
 .notice .meta{font-size:12.5px;color:var(--muted)}
@@ -225,6 +227,8 @@ textarea{min-height:110px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
 .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
 .fld>span{font-size:13px;color:var(--muted);font-weight:500}
+.intro-file-pick{display:block;width:100%;min-width:0;min-height:44px;margin:8px 0;font-size:16px}
+.intro-file-pick::file-selector-button{min-height:44px;margin-inline-end:8px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .check{display:flex;gap:8px;align-items:center;font-size:14px}
 
@@ -2016,7 +2020,7 @@ function publicIntroEntry(){
 function publicIntroDlg(){
  const submissionKey=newUid();let sent=false,dirty=false;
  const bound=!!(D&&D.me&&D.me.studentId),identity=bound?'<p>제출자: '+esc(D.me.name)+' · '+esc(D.me.klass)+'</p>':field('이름','publicName','','text','required maxlength="40" autocomplete="name"')+sel('학년','publicGrade',[['','선택'],['1','1학년'],['2','2학년'],['3','3학년']],'');
- openDlg('자기소개서 파일 제출',identity+'<p>문서·PDF·엑셀·사진 최대 5개 · 파일당 8MB · 모두 합쳐 20MB 이하</p>'+filePicker(5).replace('파일당 '+MAX_MB+'MB','파일당 8MB')+'<p class="ev-s">제출 목록에 이름·학년·제출 여부가 표시됩니다. 제출한 자기소개서는 로그인한 학생과 선생님이 HTML로 볼 수 있습니다.</p><p id="publicIntroState" role="status"></p>','제출',async()=>{
+ openDlg('자기소개서 파일 제출',identity+'<p>문서·PDF·엑셀·사진 최대 5개 · 파일당 8MB · 모두 합쳐 20MB 이하</p>'+filePicker(5,'',true)+'<p class="ev-s">제출 목록에 이름·학년·제출 여부가 표시됩니다. 제출한 자기소개서는 로그인한 학생과 선생님이 HTML로 볼 수 있습니다.</p><p id="publicIntroState" role="status"></p>','제출',async()=>{
  try{const list=draftFiles.slice(0,5),f=list[0];if(!f)throw Error('파일을 선택해 주세요');const big=list.find(x=>x.size>8*1024*1024);if(big)throw Error(big.name+' 파일을 8MB 이하로 줄여 주세요');if(list.reduce((n,x)=>n+x.size,0)>20*1024*1024)throw Error('파일을 모두 합쳐 20MB 이하로 해 주세요');await call('submitPublicIntro',{name:bound?D.me.name:form.elements.publicName.value,grade:bound?D.me.studentId[0]:form.elements.publicGrade.value,submissionKey,confirm:true,mode:'file',uploads:await Promise.all(list.map(async x=>({name:x.name,base64:await blobB64(x)})))},bound?cred:{});sent=true;toast((list.length>1?'파일 '+list.length+'개를':'파일을')+' 제출했습니다. 선생님이 확인합니다.');if(bound&&/\.docx$/i.test(f.name))dlg.addEventListener('close',()=>setTimeout(()=>introDocumentDlg('introPublic'+submissionKey)),{once:true});return true;}catch(e){$('#publicIntroState').textContent=e.message+' 입력한 내용과 선택한 파일은 그대로 있습니다. 다시 제출해 주세요.';return false;}
  });
  const change=()=>{dirty=true;},unload=e=>{if(dirty&&!sent&&dlg.open){e.preventDefault();e.returnValue='';}};form.addEventListener('input',change);window.addEventListener('beforeunload',unload);dlg.addEventListener('close',()=>{form.removeEventListener('input',change);window.removeEventListener('beforeunload',unload);},{once:true});
@@ -2157,16 +2161,94 @@ function canReadPtechGuide() {
  const role=D?.me?.role;
  return !D?.loginDisabled && !isViewer() && (role==='student'||role==='teacher');
 }
+function ptechVisualDocument(html, nonce) {
+ const styles=[...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map(m=>m[1]).join('\n');
+ const content=document.createElement('template');
+ content.innerHTML=html.match(/<body\b[^>]*>([\s\S]*)<\/body\s*>/i)[1];
+ content.content.querySelectorAll('script,style,link,iframe,frame,object,embed,base,meta,form,svg,math').forEach(el=>el.remove());
+ content.content.querySelectorAll('*').forEach(el=>{
+  for(const attr of [...el.attributes])if(/^on|^(srcdoc|srcset|ping|download|autofocus)$/i.test(attr.name))el.removeAttribute(attr.name);
+ });
+ content.content.querySelectorAll('a[href]').forEach(a=>{
+  const href=a.getAttribute('href');
+  if(href.startsWith('#')){a.removeAttribute('target');return;}
+  if(!/^https:\/\/|^tel:\+?[\d-]+$/i.test(href)){a.removeAttribute('href');return;}
+  a.target='_blank';
+  a.rel='noopener noreferrer';
+ });
+ const print=content.content.querySelector('button.print');
+ if(print)print.remove();
+ const bridge=function(){
+  const send=(type,value)=>parent.postMessage({ptechVisual:type,value},'*');
+  const measure=()=>send('height',document.body.getBoundingClientRect().height);
+  new ResizeObserver(measure).observe(document.body);
+  document.addEventListener('click',event=>{
+   const a=event.target.closest('a[href^="#"]');
+   if(!a)return;
+   const target=document.getElementById(a.getAttribute('href').slice(1));
+   if(target){event.preventDefault();send('anchor',target.getBoundingClientRect().top+scrollY);}
+  });
+  const boxes=[...document.querySelectorAll('.check input[type=checkbox]')];
+  const meter=document.querySelector('.meter'),fill=document.querySelector('#meter-fill'),count=document.querySelector('#check-count'),note=document.querySelector('#check-message');
+  if(!boxes.length||!count||!meter||!fill||!note)return;
+  const initial=note.textContent;
+  function update(){
+   const n=boxes.filter(box=>box.checked).length;
+   count.firstChild.textContent=n+' ';
+   fill.style.width=(100*n/boxes.length)+'%';
+   meter.setAttribute('aria-valuenow',n);
+   note.textContent=n===boxes.length?'준비 항목을 모두 확인했습니다. 담당 선생님과 상담해 보세요.':initial;
+  }
+  boxes.forEach(box=>box.addEventListener('change',update));
+  document.querySelector('#reset')?.addEventListener('click',()=>{boxes.forEach(b=>{b.checked=false;});update();});
+ };
+ const csp="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; base-uri 'none'; form-action 'none'";
+ return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+csp+'"><style>'+styles.replace(/</g,'\\3c ')+'</style></head><body id="top">'+content.innerHTML+'<script nonce="'+nonce+'">('+bridge.toString()+')();</scr'+'ipt></body></html>';
+}
+function mountPtechVisual() {
+ const frame=$('#ptechVisual');
+ if(!frame||!ptechGuide?.html)return;
+ frame.dataset.ticket=String(ptechTicket);
+ frame.srcdoc=ptechVisualDocument(ptechGuide.html,newUid());
+}
+window.addEventListener('message',e=>{
+ const frame=$('#ptechVisual');
+ if(!frame||e.source!==frame.contentWindow||e.origin!=='null'||!Number.isFinite(e.data?.value))return;
+ const {ptechVisual,value}=e.data;
+ if(ptechVisual==='height'&&value>0&&value<=45000)frame.style.height=Math.ceil(value)+'px';
+ if(ptechVisual==='anchor'&&value>=0&&value<=frame.offsetHeight)window.scrollTo({top:window.scrollY+frame.getBoundingClientRect().top+value-12,behavior:'smooth'});
+});
+function ptechVisualDlg() {
+ if(!canReadPtechGuide()||!A()||ptechSchool!=='tukorea')return;
+ const owner=mediaOwner();
+ openDlg('한국공학대 시각 안내 올리기','<label class="fld"><span>학생용 HTML 파일</span><input type="file" name="ptechHtml" accept=".html,.htm,text/html" required></label>','저장',async()=>{
+  try{
+   const file=form.elements.ptechHtml.files[0];
+   if(!file||file.size>1500000)throw Error('1.5MB 이하 학생용 HTML 파일을 선택해 주세요');
+   const html=await file.text();
+   checkMediaOwner(owner);
+   await call('savePtechVisual',{html});
+   checkMediaOwner(owner);
+   selectPtechSchool('tukorea');render();
+   toast('한국공학대 시각 안내를 저장했습니다');
+   return true;
+  }catch(e){if(owner===mediaOwner())toast(e.message);return false;}
+ });
+}
 function vPtechGuide() {
  if(!canReadPtechGuide())return '';
- const edit=A()&&ptechGuide!==undefined&&ptechGuide!==false?'<button class="btn" data-ptech-edit>'+(ptechGuide?'안내 수정':'안내 등록')+'</button>':'';
+ const visual=Boolean(ptechGuide?.html);
+ const editable=A()&&ptechGuide!==undefined&&ptechGuide!==false;
+ let edit=editable&&!visual?'<button class="btn" data-ptech-edit>'+(ptechGuide?'안내 수정':'안내 등록')+'</button>':'';
+ if(editable&&ptechSchool==='tukorea')edit+='<button class="btn" data-ptech-visual-upload>'+(visual?'시각 안내 바꾸기':'시각 안내 올리기')+'</button>';
  let content='<p role="status">안내를 불러오는 중…</p>';
  if(ptechError)content='<p role="alert">'+esc(ptechError)+'</p><button class="btn" data-ptech-retry>다시 불러오기</button>';
  else if(ptechGuide===null)content='<p>등록된 안내가 없습니다.</p>';
+ else if(visual)content='<iframe id="ptechVisual" title="한국공학대 학생용 피텍 비교와 후학습 안내" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>';
  else if(ptechGuide)content='<h2>'+esc(ptechGuide.title)+'</h2><div class="board-body">'+ptechGuideBody(ptechGuide.body)+'</div>';
- return extraHead('피텍·후학습','알림판 로그인 사용자용 진학 안내입니다. 외부에 공유하지 마세요.',edit)
+ return extraHead('피텍·후학습','알림판 로그인 사용자용 진학 안내입니다. 외부에 공유하지 마세요.',edit?'<div class="row">'+edit+'</div>':'')
   +'<nav class="hub-nav" aria-label="대학 선택">'+PTECH_SCHOOLS.map(([key,name])=>'<button type="button" class="chipbtn" data-ptech-school="'+key+'" aria-pressed="'+(key===ptechSchool)+'">'+name+'</button>').join('')+'</nav>'
-  +'<section class="panel pad ptech-guide" aria-label="피텍·후학습 안내">'+content+'</section>';
+  +'<section class="panel pad ptech-guide'+(visual?' ptech-visual':'')+'" aria-label="피텍·후학습 안내">'+content+'</section>';
 }
 function hydratePtechGuide() {
  if(tab!=='ptech'||!canReadPtechGuide()||ptechGuide!==undefined||ptechError)return;
@@ -2485,8 +2567,14 @@ const extraDelete = (key,id) => `<button class="btn sm ghost danger" data-extra-
 const extraHead = (title,desc,button='') => `<div class="sec-h"><div><h2>${title}</h2><p>${desc}</p></div>${button}</div>`;
 /* ---------- 파일 올리기 공통: 여러 개 누적, 대화상자 어디에 끌어놓아도 인식, ×로 빼기 ---------- */
 let draftFiles = [], draftMax = 5, dlgDrop = null; const draftThumbs = new Map();
-function filePicker(max, note){
+function filePicker(max, note, native=false){
   draftFiles = []; draftMax = max || 1;
+  if (native) return `<div class="panel pad dropzone" id="dropZone" style="border:2px dashed var(--line);margin:12px 0">
+    <label for="pickFiles"><b>제출할 파일 선택</b></label>
+    <input class="intro-file-pick" type="file" id="pickFiles" multiple accept="${FILE_ACCEPT}" aria-describedby="introPickHelp">
+    <div class="ev-s" id="introPickHelp">아이폰에서는 파일 선택을 누른 뒤 ‘파일 선택’ 또는 ‘찾아보기’에서 문서를 고르세요. Google Drive는 파일이 저장되는 곳입니다.</div>
+    <div class="ev-s">컴퓨터에서는 파일을 끌어다 놓거나 사진을 붙여넣을 수 있습니다.</div>
+  </div><div id="pickList"></div>`;
   return `<div class="panel pad dropzone" id="dropZone" tabindex="0" role="button" aria-label="Google Drive에 올릴 파일 선택 또는 끌어놓기" style="border:2px dashed var(--line);margin:12px 0;text-align:center;cursor:pointer"><b>Google Drive에 올릴 파일 선택</b><div class="ev-s">컴퓨터의 파일을 끌어다 놓거나 눌러서 선택하세요. <b>사진은 복사해서 붙여넣기(Ctrl+V·길게 눌러 붙여넣기)</b>도 됩니다. 저장하면 Google Drive에 업로드됩니다.</div><div class="ev-s">${draftMax > 1 ? `최대 ${draftMax}개 · ` : ""}파일당 ${MAX_MB}MB${note ? " · " + esc(note) : ""}</div><input type="file" id="pickFiles" ${draftMax > 1 ? "multiple" : ""} accept="${FILE_ACCEPT}" hidden></div><div id="pickList"></div>`;
 }
 function addDraftFiles(list){
@@ -2508,8 +2596,10 @@ function renderDraftFiles(){
 }
 function bindFilePicker(){
   const zone = form.querySelector("#dropZone"), input = form.querySelector("#pickFiles"); if (!zone) return;
-  zone.onclick = () => input.click();
-  zone.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } };
+  if (input.hidden) {
+    zone.onclick = () => input.click();
+    zone.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } };
+  }
   input.onchange = () => { addDraftFiles(input.files); input.value = ""; };
   dlgDrop = addDraftFiles;
 }
@@ -2980,12 +3070,14 @@ function render(){
   evStore.clear();
   const draft = $("#replyText") ? $("#replyText").value : null, anonDraft = $("#anonText") ? $("#anonText").value : null;
   if(D.homeOnly&&!["today","school","equipment","tools","study"].includes(tab)&&!(tab==='projects'&&projSub==='overview')){ $("#main").innerHTML=navigationBar()+fullLoadNotice();syncShareAddress();if(!fullLoadError)hydrateFullData();return;}
+  const visiblePtech=$('#ptechVisual');
+  if(tab==='ptech'&&canReadPtechGuide()&&visiblePtech&&visiblePtech.dataset.ticket===String(ptechTicket)&&Boolean(A())===Boolean($('[data-ptech-visual-upload]'))){syncShareAddress();finishNav();return;}
   $("#main").innerHTML = navigationBar()+({today:vToday, notices:vNotices, schedule:vSchedule, requests:vRequests, anon:vAnon, training:vTraining, journal:vTrainingJournal, purchases:()=>vPurchases()+noticeCategorySection("준비물·구매"), ojtcalendar:vOjtCalendar, roster:vRosterSub, register:vRegisterSub, attendance:vAttendance, units:vUnits, portfolio:vCareerPortfolio,intro:vCareerPortfolio,study:vStudyRoom,tools:vEducationTools, board:vProjectHub, projects:vProjectHub, materials:vMaterialsSub, photos:vPhotos, equipment:vEquipment, contest:vContestTop, cert:vCertTop, company:vCompany,careerNotion:vCareerNotion,ptech:vPtechGuide, school:vSchool, me:vMe}[tab] || vToday)();
 
   if (D.loginDisabled) $("#main").insertAdjacentHTML("afterbegin", `<div class="banner" role="status">${D.localTest ? "PC 테스트 · 입력한 자료는 이 컴퓨터에만 저장됩니다. 실제 구글시트에는 반영되지 않습니다." : "로그인 없는 테스트 모드 · 주소를 아는 사람은 학생 기록 조회와 작성·관리를 할 수 있습니다."}</div>`);
   if(isGuest())document.querySelectorAll('[data-board-new],[data-cert-new],[data-contest-new],[data-cert-post-new],#boardCommentForm').forEach(e=>e.remove());
   syncShareAddress();viewerStrip();bindBoardComment();finishNav();
-  hydrateActivityFeed();hydrateCareerNotion();hydratePtechGuide();hydrateDrives(); hydrateNoticeImages();hydrateFileImages();hydrateInlineVideos();hydrateNoticeEmbeds();hydrateResourceLinks();hydratePhotos();hydratePurchaseLinks();hydrateEquipment();
+  hydrateActivityFeed();hydrateCareerNotion();hydratePtechGuide();mountPtechVisual();hydrateDrives(); hydrateNoticeImages();hydrateFileImages();hydrateInlineVideos();hydrateNoticeEmbeds();hydrateResourceLinks();hydratePhotos();hydratePurchaseLinks();hydrateEquipment();
   if (draft !== null && $("#replyText")) $("#replyText").value = draft;
   if (anonDraft !== null && $("#anonText")) $("#anonText").value = anonDraft;
   if (armed){ const b = [...document.querySelectorAll("[data-del],[data-delpe],[data-extra-delete],[data-anon-del],[data-file-del],[data-co-del]")].find(x => (x.dataset.del || x.dataset.extraDelete || x.dataset.anonDel || x.dataset.fileDel || (x.dataset.coDel ? "co|" + x.dataset.coDel : "") || "pe|" + x.dataset.delpe) === armed); if (b){ b.classList.add("armed"); b.textContent = "삭제 확인"; } }
@@ -3228,6 +3320,7 @@ $("#main").addEventListener("click", e => {
   if(d.notionView!==undefined){careerNotionDepartment=false;careerNotionSelected=T()?d.notionView:'';careerNotionReset();return go('careerNotion');}
   if(d.careerNotionConnect!==undefined)return careerNotionDlg();
   if(d.ptechEdit!==undefined)return ptechGuideDlg();
+  if(d.ptechVisualUpload!==undefined)return ptechVisualDlg();
   if(d.ptechSchool&&d.ptechSchool!==ptechSchool&&PTECH_SCHOOLS.some(([key])=>key===d.ptechSchool)){selectPtechSchool(d.ptechSchool);return render();}
   if(d.ptechRetry!==undefined){selectPtechSchool(ptechSchool);return render();}
   if(d.careerNotionRetry!==undefined){careerNotionReset();return render();}
