@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="dedb8d6">
+<meta name="dj-build" content="6a90c65">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3002,7 +3002,7 @@ function needFetch(key, fn) {
     if (tab === "school") refreshSchoolResults();
   }, 0);
 }
-setInterval(() => { if (tab === "school" && !document.hidden) refreshSchoolResults(); }, 60000);
+setInterval(() => { if (D && tab === "school" && !document.hidden && !$("#shell").hidden) refreshSchoolResults(); }, 60000);
 function refreshSchoolResults(){if(tab!=="school")return;const box=document.createElement("div");box.innerHTML=vSchool();["ttLabel","ttResult","mealResult"].forEach(id=>{const old=document.getElementById(id),fresh=box.querySelector("#"+id);if(old&&fresh)old.replaceWith(fresh);});finishNav();}
 function vSchool(){
   const mon = schoolMon(), fri = addDays(mon, 4), days = [0,1,2,3,4].map(i => addDays(mon, i));
