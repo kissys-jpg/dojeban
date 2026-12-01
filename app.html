@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="159b987">
+<meta name="dj-build" content="5cd3720">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -652,7 +652,7 @@ let notionResumeTicket=(location.hash.match(/^#notion-connect\/([a-f0-9]{64})$/i
 let sharePending=readShareRoute(),shareCheck=null,materialOpen=null;
 function shareButton(kind,id){return '<button type="button" class="btn sm ghost" data-copy-link-kind="'+kind+'" data-copy-link-id="'+esc(id)+'">'+(kind==='album'?'앨범 링크 복사':'링크 복사')+'</button>';}
 function currentShareRoute(){
- if((tab==='notices'||tab==='contest'&&(D.contestResources||[]).some(n=>n.id===noticeOpen))&&noticeOpen)return {kind:'notice',id:noticeOpen};
+ if((tab==='notices'||tab==='training'&&(D.trainingNotices||[]).some(n=>n.id===noticeOpen)||tab==='contest'&&(D.contestResources||[]).some(n=>n.id===noticeOpen))&&noticeOpen)return {kind:'notice',id:noticeOpen};
  if(['projects','board','contest','cert'].includes(tab)&&boardOpen)return {kind:'board',id:boardOpen};
  if(tab==='photos'&&photoState.folder)return {kind:'album',id:photoState.folder};
  if(tab==='materials'&&materialOpen)return {kind:'material',id:materialOpen};
@@ -677,6 +677,7 @@ function checkSharedItem(){
  const r=shareCheck;shareCheck=null;
  const list=r.kind==='notice'?allNoticeItems():r.kind==='board'?D.boardPosts:D.materials;
  const item=(list||[]).find(x=>x.id===r.id);
+ if(item&&r.kind==='notice'&&(D.trainingNotices||[]).some(n=>n.id===r.id)){tab='training';noticeOpen=r.id;return;}
  if(!item){noticeOpen=null;boardOpen=null;materialOpen=null;toast('해당 글이 삭제되었거나 볼 수 있는 권한이 없습니다.');return;}
  if(r.kind==='board'){tab=item.category==='대회'?'contest':item.category==='자격증'?'cert':'projects';projSub='board';}
 }
@@ -736,7 +737,7 @@ document.addEventListener('click',async e=>{
 });
 
 let introDeepPending=location.hash==='#intro';
-function setData(d){ if(d){const moved=(d.notices||[]).filter(noticeReadingInfo);d.contestResources=orderNoticeReading([...new Map([...(d.contestResources||[]),...moved].map(n=>[n.id,n])).values()]);d.notices=(d.notices||[]).filter(n=>!noticeReadingInfo(n));} if(d&&d.homeOnly&&!d.fromCache)saveHome(d); if(!d.homeOnly)fullLoadError=""; $("#startupScreen").hidden=true; if(!D)tab=tab==="school"?"school":"today"; D = d;queueMicrotask(resumePersonalNotion);resourceLinkError=""; TODAY = D.today || TODAY; showUpdated(); render(); if(introDeepPending){introDeepPending=false;queueMicrotask(openIntroEntry);} }
+function setData(d){ if(d){d.notices=(d.notices||[]).filter(n=>!(n.target==='learner'&&String(n.title||'').trim()==='카멜테크 P-TECH 모의면접 답변 제출'));const moved=d.notices.filter(noticeReadingInfo);d.contestResources=orderNoticeReading([...new Map([...(d.contestResources||[]),...moved].map(n=>[n.id,n])).values()]);d.notices=(d.notices||[]).filter(n=>!noticeReadingInfo(n));} if(d&&d.homeOnly&&!d.fromCache)saveHome(d); if(!d.homeOnly)fullLoadError=""; $("#startupScreen").hidden=true; if(!D)tab=tab==="school"?"school":"today"; D = d;queueMicrotask(resumePersonalNotion);resourceLinkError=""; TODAY = D.today || TODAY; showUpdated(); render(); if(introDeepPending){introDeepPending=false;queueMicrotask(openIntroEntry);} }
 function showUpdated(){const el=$("#updAt"),u=D&&D.lastUpdate;if(!el)return;if(D&&D.fromCache){el.innerHTML='<span class="update-time">저장된 화면</span> <span class="update-summary">· 최신 자료 받는 중 <b>'+(performance.now()/1000).toFixed(1)+'초</b></span>';el.hidden=false;clearTimeout(showUpdated.t);showUpdated.t=setTimeout(showUpdated,200);return;}if(!u||!u.at){el.textContent="";el.hidden=true;return;}const day=u.at.slice(0,10),hm=u.at.slice(11,16),label="최근 업데이트 "+(day===TODAY?"오늘":Number(day.slice(5,7))+"."+Number(day.slice(8,10)))+(hm?" "+hm:"");el.innerHTML='<span class="update-time">'+esc(label)+'</span>'+(u.what?' <span class="update-summary">· '+esc(u.what)+'</span>':"");el.hidden=false;}
 async function reload(freshSchedule=false){ resetActivityFeed();drvStale(); const epoch=fullLoadEpoch,owner=JSON.stringify(cred||{});try { const data=await call("load", {deferLinks:true,homeOnly:!!(D&&D.homeOnly),freshSchedule:freshSchedule===true});if(epoch!==fullLoadEpoch||owner!==JSON.stringify(cred||{}))return;if(data.homeOnly&&D&&!D.homeOnly)return;setData(data); } catch (e) { if (/PIN|비밀번호|이름|로그인|등록된/.test(e.message)) { logout(e.message); } else toast(e.message); } }
 async function act(action, payload, msg){
@@ -974,6 +975,7 @@ function globalSearchEntries(){
   if(T()||(D.projects||[]).length)put("메뉴","우리 팀","프로젝트 → 팀 관리","team","");
   put("메뉴","무료 도구","자료실 → 무료 도구","tools","","한컴오피스 마소 마이크로소프트 오피스 제미나이 Gemini Microsoft 365");
   (D.notices||[]).forEach(x=>put("공지",x.title,x.category,"notice",x.id,x.body));
+  (D.trainingNotices||[]).forEach(x=>put("기업 면접 준비",x.title,"도제훈련","notice",x.id,x.body));
   (D.contestResources||[]).forEach(x=>put("대회 자료",x.title,"콘텐츠창의학교 · AI 작성·정리","notice",x.id,x.body));
   allEvents().forEach(x=>{if(/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))put("일정",x.title,x.date+(x.time?" · "+x.time:""),"event",x.date);});
   (D.boardPosts||[]).forEach(x=>put(x.category||"게시글",x.title||x.subject,x.subject,"post",x.id,x.body));
@@ -1549,8 +1551,8 @@ function orderNoticeReading(items){
 function noticeReadingHeading(n){
  const info=noticeReadingInfo(n);return info?'<div class="notice-reading-heading"><span>'+esc(info.context)+' · '+info.order+'/3</span><span class="notice-ai">AI 작성·정리</span></div>':"";
 }
-function openNoticeItem(id){noticeOpen=id;boardOpen=null;return go((D.contestResources||[]).some(n=>n.id===id)?"contest":"notices");}
-function allNoticeItems(){return [...(D.notices||[]),...(D.contestResources||[])];}
+function openNoticeItem(id){noticeOpen=id;boardOpen=null;return go((D.trainingNotices||[]).some(n=>n.id===id)?"training":(D.contestResources||[]).some(n=>n.id===id)?"contest":"notices");}
+function allNoticeItems(){return [...(D.notices||[]),...(D.contestResources||[]),...(D.trainingNotices||[])];}
 function todayNoticeRow(n){
  const info=noticeReadingInfo(n),context=info?info.context:(n.subject||n.relationLabel||n.category||""),summary=info?info.summary:String(n.body||"").replace(/\s+/g," ").trim().slice(0,160);
  return '<details class="today-notice" name="today-notices" data-today-notice="'+esc(n.id)+'"><summary title="'+esc(n.title)+'"><span class="today-notice-copy">'+(context?'<span class="today-notice-context">'+esc(context)+(info?' <span class="notice-ai">AI 작성·정리</span>':"")+'</span>':"")+'<span class="today-notice-title">'+esc(n.title)+(consentPending(n)?'<span class="consent-badge">동의 필요</span>':"")+'</span>'+(summary?'<span class="today-notice-preview">'+esc(summary)+'</span>':"")+'</span><time class="meta">'+esc(String(n.at||"").slice(5,10).replace("-","/"))+'</time><span class="today-notice-arrow" aria-hidden="true">▸</span></summary><div data-today-notice-content></div></details>';
@@ -1929,6 +1931,10 @@ function trainEvents(days){
   return sortEv(D.events.filter(e => TRAIN_KINDS.includes(e.kind) && matches(e.target, "learner") && (e.endDate || e.date) >= TODAY && e.date <= until).map(e => ({ ...e, src: "app" })));
 }
 function vTraining(){
+ const notices=D.trainingNotices||[];
+ return (notices.length?'<section class="panel" data-training-notices><div class="pad"><h2>기업 면접 준비</h2></div>'+notices.map(noticeCard).join("")+'</section>':"")+vTrainingDetails();
+}
+function vTrainingDetails(){
   if (!T()){
     const a = (D.assigns || [])[0], co = a && (D.companies || []).find(c => c.id === a.company);
     const items = sortEv(trainEvents(21).concat(a ? ojtDays(a, TODAY, 21) : []));
@@ -2986,7 +2992,7 @@ function needFetch(key, fn){ if (ttCache.has(key)) return; ttCache.set(key, { lo
 function refreshSchoolResults(){if(tab!=="school")return;const box=document.createElement("div");box.innerHTML=vSchool();["ttLabel","ttResult","mealResult"].forEach(id=>{const old=document.getElementById(id),fresh=box.querySelector("#"+id);if(old&&fresh)old.replaceWith(fresh);});finishNav();}
 function vSchool(){
   const mon = schoolMon(), fri = addDays(mon, 4), days = [0,1,2,3,4].map(i => addDays(mon, i));
-  let h = extraHead("시간표·급식", "시간표는 컴시간알리미에서 실시간(5분 간격)으로, 급식은 나이스(학교 홈페이지 식단과 같은 자료)에서 가져옵니다.", schoolLinks());
+  let h = extraHead("시간표·급식", "시간표는 컴시간알리미 기준입니다. 급식은 학교 홈페이지 식단과 같은 자료입니다.", schoolLinks());
   h += `<div class="row" style="margin:6px 0"><button class="btn sm" data-tt-week="-1">이전 주</button><b>${fmtMD(mon)} ~ ${fmtMD(fri)}</b><button class="btn sm" data-tt-week="1">다음 주</button>${schWeek ? `<button class="btn sm ghost" data-tt-week="0">이번 주</button>` : ""}</div>`;
   /* 시간표 */
   const sel = T() ? `<div class="row"><select id="ttGrade" aria-label="학년">${[1,2,3].map(g => opt(String(g), ttGrade, g + "학년")).join("")}</select><select id="ttCls" aria-label="반">${Array.from({length: Number(ttClasses[ttGrade]) || 12}, (_, i) => opt(String(i + 1), ttCls, (i + 1) + "반")).join("")}</select></div>` : "";
@@ -2999,11 +3005,11 @@ function vSchool(){
   const chg = c => c && typeof c === "object" && c.ch;
   let body;
   if (tt.loading) body = `<p class="ev-s">시간표를 불러오는 중…</p>`;
-  else if (tt.error) body = `<div class="banner">${esc(tt.error)}</div><button class="btn sm ghost" data-tt-retry="${esc(tkey)}">다시 불러오기</button>`;
+  else if (tt.error) body = `<div class="banner">${esc(tt.error)} · 당일 변경은 위의 ‘컴시간알리미 열기’에서 경기항공고를 검색해 확인하세요.</div><button class="btn sm ghost" data-tt-retry="${esc(tkey)}">다시 불러오기</button>`;
   else {
     const n = Math.max(0, ...days.map(d => (tt.days && tt.days[d] || []).length));
     const off = d => !(tt.days[d] || []).some(Boolean), pl = i => { const t = String((tt.times || [])[i] || ""), m = t.match(/\((\d+:\d+)\)/); return `${i + 1}${m ? `<br><small class="muted">${m[1]}</small>` : ""}`; };
-    body = n ? `<div class="tbl-wrap"><table class="tt"><thead><tr><th></th>${days.map(d => `<th${d === TODAY ? ' class="now"' : ""}>${fmtMD(d)}${off(d) ? "<br><small class=\"muted\">수업 없음</small>" : ""}</th>`).join("")}</tr></thead><tbody>${Array.from({length:n}, (_, i) => `<tr><th>${pl(i)}</th>${days.map(d => { const c = (tt.days[d] || [])[i]; const cl = [d === TODAY ? "now" : "", chg(c) ? "chg" : ""].filter(Boolean).join(" "); return `<td${cl ? ` class="${cl}"` : ""}>${cell(c)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div><p class="ev-s">${tt.source ? esc(tt.source) + " 기준" : ""}${tt.updated ? ` · 컴시간 최종 수정 ${esc(tt.updated)}` : ""}${Object.values(tt.days || {}).some(l => (l || []).some(chg)) ? ' · <span class="chg-key">색칠된 칸</span>은 바뀐 수업' : ""}${tt.note ? ` · ${esc(tt.note)}` : ""}</p>` : emptyBox("이 주에는 시간표 자료가 없습니다", " 방학·시험 기간이거나 아직 나이스에 올라오지 않았을 수 있습니다.");
+    body = n ? `<div class="tbl-wrap"><table class="tt"><thead><tr><th></th>${days.map(d => `<th${d === TODAY ? ' class="now"' : ""}>${fmtMD(d)}${off(d) ? "<br><small class=\"muted\">수업 없음</small>" : ""}</th>`).join("")}</tr></thead><tbody>${Array.from({length:n}, (_, i) => `<tr><th>${pl(i)}</th>${days.map(d => { const c = (tt.days[d] || [])[i]; const cl = [d === TODAY ? "now" : "", chg(c) ? "chg" : ""].filter(Boolean).join(" "); return `<td${cl ? ` class="${cl}"` : ""}>${cell(c)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div><p class="ev-s">${tt.source ? esc(tt.source) + " 기준" : ""}${tt.updated ? ` · 컴시간 최종 수정 ${esc(tt.updated)}` : ""}${Object.values(tt.days || {}).some(l => (l || []).some(chg)) ? ' · <span class="chg-key">색칠된 칸</span>은 바뀐 수업' : ""}${tt.note ? ` · ${esc(tt.note)}` : ""}</p>` : emptyBox("이 주에는 시간표 자료가 없습니다", "컴시간알리미에서 해당 주 시간표를 확인해 주세요.");
   }
   h += `<section class="panel"><div class="pad"><div class="row"><span class="label" id="ttLabel">시간표${tt.grade ? ` · ${esc(tt.grade)}학년 ${esc(tt.cls)}반` : ""}${tt.dept ? ` · ${esc(tt.dept)}` : ""}</span><span class="spacer"></span>${sel}</div>${T()?'<p class="ev-s">선택한 학년·반을 이 브라우저에 자동으로 기억합니다.</p>':""}<div id="ttResult">${body}</div></div></section>`;
    
@@ -3016,7 +3022,7 @@ function vSchool(){
   h += `<section class="panel" id="mealResult"><div class="pad"><span class="label">급식</span>${err ? `<div class="banner">${esc(err)}</div>` : ""}<div class="meals">${mealRows}</div><p class="ev-s">알레르기 번호는 학교 홈페이지 식단에서 확인하세요.</p></div></section>`;
   return h;
 }
-function settingsDlg(){const s=D.settings;openDlg('연동 설정',field('전용 캘린더 ID','calendarId',s.calendarId)+`<label class="check"><input type="checkbox" name="calendarImport" ${s.calendarImport?'checked':''}> 캘린더에서 만든 일정도 교사 화면에 가져오기</label><label class="check"><input type="checkbox" name="calendarPersonal" ${s.calendarPersonal?'checked':''}> 학생 개인 일정도 교사 캘린더에 내보내기</label><p class="ev-s">가져온 일정은 교사만 봅니다. 앱 일정의 원본은 시트이며 캘린더에서 바꿔도 앱 일정은 바뀌지 않습니다. 개인 일정 내보내기는 비공개 교사 캘린더에서만 켜세요.</p>`+field('NEIS 인증키 (선택 · 컴시간이 안 될 때 대체용 · 지우려면 삭제 입력)','neisKey','','password','autocomplete="off" placeholder="'+(s.neisSet?'저장됨 · 바꿀 때만 입력':'open.neis.go.kr 에서 무료 발급')+'"')+`<p class="ev-s">시간표는 컴시간알리미에서 실시간으로 가져오므로 인증키가 없어도 됩니다. 인증키를 넣어 두면 컴시간 연결이 안 되거나 다른 주를 볼 때 나이스 시간표로 대신 보여 줍니다. 학생 시간표는 명단의 학년반(예: 2-3)으로 찾습니다.</p>`+field('자료실 드라이브 폴더 (이 폴더의 파일이 자료실에 자동 표시)','materialFolder',s.materialFolder||'')+`<p class="ev-s">폴더 안에 ‘학습근로자’, ‘예비’, ‘예비2’, ‘예비1’ 폴더를 만들면 그 대상에게만 보이고, 그 밖의 폴더 이름은 분류로 쓰입니다. 알림판을 배포한 계정이 접근할 수 있는 폴더를 연결하세요. 파일을 올리려면 편집 권한이 필요합니다.</p>`+driveShareHelp()+field('노션 토큰 (secret_… 또는 ntn_… · 지우려면 삭제 입력)','notionToken','','password','autocomplete="off" placeholder="'+(s.notionSet?'저장됨 · 바꿀 때만 입력':'노션 통합 토큰')+'"')+field('노션 페이지 또는 데이터베이스 주소','notionRoot',s.notionRoot||'')+`<p class="ev-s">노션: 설정 → 연결 → 통합 만들기에서 토큰을 복사하고, 연결할 페이지 ··· → 연결 추가에서 그 통합을 고르세요. 자료실의 원본 노션 링크는 노션 열람 권한을 따릅니다. 진로의 학과 노션 연결에서는 웹 공개 없이 로그인 사용자에게 본문을 표시할 수 있습니다.</p>`+field('업로드 파일 저장 폴더 (프로젝트 자료실·포트폴리오 · 비우면 자동 생성)','driveRoot',s.driveCustom?s.driveRoot:'')+`<p class="ev-s">학생 프로젝트 파일·포트폴리오·자료실 첨부가 이 폴더 아래 ‘팀프로젝트/자료실/포트폴리오’ 폴더로 정리됩니다. 바꾸면 이후 올리는 파일부터 새 폴더에 저장됩니다.</p>`+field('교사 알림 이메일','teacherEmail',s.teacherEmail,'email')+field('배포한 웹 앱 주소','webUrl',s.webUrl)+`<label class="check"><input type="checkbox" name="mailEnabled" ${s.mailEnabled?'checked':''}> 이메일 알림 사용 <span class="ev-s">(익명게시판 새 글은 올라오는 즉시 선생님 이메일로)</span></label><p class="ev-s">메일에는 확인 안내만 보냅니다. 기존 미확인 공지도 최초 발송 대상이 됩니다. 카카오와 브라우저 푸시는 포함하지 않습니다.</p>`,'저장',fd=>act('saveSettings',fd,'연동 설정을 저장했습니다'));}
+function settingsDlg(){const s=D.settings;openDlg('연동 설정',field('전용 캘린더 ID','calendarId',s.calendarId)+`<label class="check"><input type="checkbox" name="calendarImport" ${s.calendarImport?'checked':''}> 캘린더에서 만든 일정도 교사 화면에 가져오기</label><label class="check"><input type="checkbox" name="calendarPersonal" ${s.calendarPersonal?'checked':''}> 학생 개인 일정도 교사 캘린더에 내보내기</label><p class="ev-s">가져온 일정은 교사만 봅니다. 앱 일정의 원본은 시트이며 캘린더에서 바꿔도 앱 일정은 바뀌지 않습니다. 개인 일정 내보내기는 비공개 교사 캘린더에서만 켜세요.</p>`+field('NEIS 인증키 (선택 · 지우려면 삭제 입력)','neisKey','','password','autocomplete="off" placeholder="'+(s.neisSet?'저장됨 · 바꿀 때만 입력':'open.neis.go.kr 에서 무료 발급')+'"')+`<p class="ev-s">시간표는 컴시간알리미 기준입니다. 학생 시간표는 명단의 학년반(예: 2-3)으로 찾습니다.</p>`+field('자료실 드라이브 폴더 (이 폴더의 파일이 자료실에 자동 표시)','materialFolder',s.materialFolder||'')+`<p class="ev-s">폴더 안에 ‘학습근로자’, ‘예비’, ‘예비2’, ‘예비1’ 폴더를 만들면 그 대상에게만 보이고, 그 밖의 폴더 이름은 분류로 쓰입니다. 알림판을 배포한 계정이 접근할 수 있는 폴더를 연결하세요. 파일을 올리려면 편집 권한이 필요합니다.</p>`+driveShareHelp()+field('노션 토큰 (secret_… 또는 ntn_… · 지우려면 삭제 입력)','notionToken','','password','autocomplete="off" placeholder="'+(s.notionSet?'저장됨 · 바꿀 때만 입력':'노션 통합 토큰')+'"')+field('노션 페이지 또는 데이터베이스 주소','notionRoot',s.notionRoot||'')+`<p class="ev-s">노션: 설정 → 연결 → 통합 만들기에서 토큰을 복사하고, 연결할 페이지 ··· → 연결 추가에서 그 통합을 고르세요. 자료실의 원본 노션 링크는 노션 열람 권한을 따릅니다. 진로의 학과 노션 연결에서는 웹 공개 없이 로그인 사용자에게 본문을 표시할 수 있습니다.</p>`+field('업로드 파일 저장 폴더 (프로젝트 자료실·포트폴리오 · 비우면 자동 생성)','driveRoot',s.driveCustom?s.driveRoot:'')+`<p class="ev-s">학생 프로젝트 파일·포트폴리오·자료실 첨부가 이 폴더 아래 ‘팀프로젝트/자료실/포트폴리오’ 폴더로 정리됩니다. 바꾸면 이후 올리는 파일부터 새 폴더에 저장됩니다.</p>`+field('교사 알림 이메일','teacherEmail',s.teacherEmail,'email')+field('배포한 웹 앱 주소','webUrl',s.webUrl)+`<label class="check"><input type="checkbox" name="mailEnabled" ${s.mailEnabled?'checked':''}> 이메일 알림 사용 <span class="ev-s">(익명게시판 새 글은 올라오는 즉시 선생님 이메일로)</span></label><p class="ev-s">메일에는 확인 안내만 보냅니다. 기존 미확인 공지도 최초 발송 대상이 됩니다. 카카오와 브라우저 푸시는 포함하지 않습니다.</p>`,'저장',fd=>act('saveSettings',fd,'연동 설정을 저장했습니다'));}
 function csvDownload(){const rows=[['날짜','이름','구분','수업','상태','메모','실제시간(분)'],...D.attendance.map(a=>[a.date,a.name,GROUP[a.group],a.lesson,a.status,a.note,a.minutes??''])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v||'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='도제반_출결.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('#main').addEventListener('input',e=>{const row=e.target.closest('[data-att-name]');if(row)attDrafts.set(attKey(row.dataset.attName),{status:row.querySelector('.attStatus').value,note:row.querySelector('.attNote').value,hours:row.querySelector('.attHours').value});});
 $('#main').addEventListener('change',e=>{const row=e.target.closest('[data-att-name]');if(row)attDrafts.set(attKey(row.dataset.attName),{status:row.querySelector('.attStatus').value,note:row.querySelector('.attNote').value,hours:row.querySelector('.attHours').value});if(e.target.id==='attDate'){attDate=e.target.value||TODAY;render();}if(e.target.id==='attGroup'){attGroup=e.target.value;render();}if(e.target.id==='attLesson'){attLesson=e.target.value.trim()||'방과후';if(attScope==='after'&&!/^방과후/.test(attLesson))attLesson='방과후 · '+attLesson;render();}});
