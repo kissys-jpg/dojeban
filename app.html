@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="5cd3720">
+<meta name="dj-build" content="dedb8d6">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -835,7 +835,7 @@ function gate(msg){
     } catch (err) { if(err.choices&&err.choices.length&&mode==="student"&&!pick){pickDlg("본인을 골라 주세요.",err.choices);return;} pick=""; gate(err.message); }
   };
 }
-function logout(msg){resetAccountMedia();journalData=null;journalError="";journalActor="";rosterSelected.clear(); if(cred&&cred.session)call("logoutSession",{token:cred.session}).catch(()=>{});try{sessionStorage.removeItem("dj.session");}catch{}fullLoadEpoch++;fullLoadPending=null;fullLoadError=""; clearGlobalSearch(); todayDriveNews.clear();todayNewsOwner="";resourceLinkEpoch++;resourceLinkPending=null; if (D && D.loginDisabled) return reload(); const guestOk = Boolean(D && D.guestView); cred = null; D = null; noticeImages.clear(); noticeImagesPending.clear(); lsSet("dj.cred", null); lsSet(HOME_KEY, null); if (guestOk && !msg) return enterGuest(); gate(msg); }
+function logout(msg){ttCache.clear();resetAccountMedia();journalData=null;journalError="";journalActor="";rosterSelected.clear(); if(cred&&cred.session)call("logoutSession",{token:cred.session}).catch(()=>{});try{sessionStorage.removeItem("dj.session");}catch{}fullLoadEpoch++;fullLoadPending=null;fullLoadError=""; clearGlobalSearch(); todayDriveNews.clear();todayNewsOwner="";resourceLinkEpoch++;resourceLinkPending=null; if (D && D.loginDisabled) return reload(); const guestOk = Boolean(D && D.guestView); cred = null; D = null; noticeImages.clear(); noticeImagesPending.clear(); lsSet("dj.cred", null); lsSet(HOME_KEY, null); if (guestOk && !msg) return enterGuest(); gate(msg); }
 $("#logoutTop").onclick = () => (isGuest()||isViewer()) ? gate() : logout();
 /* 로그인 없이 둘러보기: 비어 있는 로그인 정보로 들어오면 서버가 '손님'으로 공개 자료만 보냅니다. */
 async function enterGuest(){ try { const data = await call("load", {deferLinks:true,homeOnly:true}, {}); if (!data.me || data.me.role !== "guest" && !data.loginDisabled) throw new Error("로그인해 주세요"); cred = {}; $("#gate").hidden = true; $("#shell").hidden = false; tab = "today"; setData(data); } catch (e) { gate(e.message); } }
@@ -2988,7 +2988,21 @@ function todayMeal(){
   return `<section class="panel home-meal"><div class="pad"><div class="row"><span class="label">오늘 급식</span><span class="spacer"></span><button class="btn sm ghost" data-school-section="mealResult">이번 주 급식 보기</button></div>${a.map(m => mealCard(m, true)).join("")}</div></section>`;
 }
 function schoolLinks(){ const s = D.school || {}; return `<div class="row">${s.comciUrl ? `<a class="btn sm" href="${esc(s.comciUrl)}" target="_blank" rel="noopener">컴시간알리미 열기</a>` : ""}${s.mealUrl ? `<a class="btn sm" href="${esc(s.mealUrl)}" target="_blank" rel="noopener">학교 홈페이지 식단</a>` : ""}</div>`; }
-function needFetch(key, fn){ if (ttCache.has(key)) return; ttCache.set(key, { loading: true }); setTimeout(async () => { let r; try { r = await fn(); } catch (e) { r = { error: e.message }; } ttCache.set(key, r || {}); if (tab === "school") refreshSchoolResults(); }, 0); }
+function needFetch(key, fn) {
+  const cached = ttCache.get(key);
+  if (cached && (cached.loading || cached.fetchedAt + 60000 > Date.now())) return;
+  const pending = cached ? {...cached, loading:true} : {loading:true};
+  ttCache.set(key, pending);
+  setTimeout(async () => {
+    let result;
+    try { result = await fn(); }
+    catch (e) { result = {error:e.message}; }
+    if (ttCache.get(key) !== pending) return;
+    ttCache.set(key, {...result, fetchedAt:Date.now()});
+    if (tab === "school") refreshSchoolResults();
+  }, 0);
+}
+setInterval(() => { if (tab === "school" && !document.hidden) refreshSchoolResults(); }, 60000);
 function refreshSchoolResults(){if(tab!=="school")return;const box=document.createElement("div");box.innerHTML=vSchool();["ttLabel","ttResult","mealResult"].forEach(id=>{const old=document.getElementById(id),fresh=box.querySelector("#"+id);if(old&&fresh)old.replaceWith(fresh);});finishNav();}
 function vSchool(){
   const mon = schoolMon(), fri = addDays(mon, 4), days = [0,1,2,3,4].map(i => addDays(mon, i));
@@ -3003,14 +3017,16 @@ function vSchool(){
   if (tt.classes && tt.classes.length) ttClasses = tt.classes;
   const cell = c => !c ? "" : typeof c === "string" ? esc(c) : `<b>${esc(c.s)}</b>${c.t ? `<br><small class="muted">${esc(c.t)}</small>` : ""}`;
   const chg = c => c && typeof c === "object" && c.ch;
+  const checked = tt.capturedAt ? new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(tt.capturedAt)) : "";
   let body;
-  if (tt.loading) body = `<p class="ev-s">시간표를 불러오는 중…</p>`;
+  if (tt.loading && !tt.days && !tt.error) body = `<p class="ev-s">시간표를 불러오는 중…</p>`;
   else if (tt.error) body = `<div class="banner">${esc(tt.error)} · 당일 변경은 위의 ‘컴시간알리미 열기’에서 경기항공고를 검색해 확인하세요.</div><button class="btn sm ghost" data-tt-retry="${esc(tkey)}">다시 불러오기</button>`;
   else {
     const n = Math.max(0, ...days.map(d => (tt.days && tt.days[d] || []).length));
     const off = d => !(tt.days[d] || []).some(Boolean), pl = i => { const t = String((tt.times || [])[i] || ""), m = t.match(/\((\d+:\d+)\)/); return `${i + 1}${m ? `<br><small class="muted">${m[1]}</small>` : ""}`; };
-    body = n ? `<div class="tbl-wrap"><table class="tt"><thead><tr><th></th>${days.map(d => `<th${d === TODAY ? ' class="now"' : ""}>${fmtMD(d)}${off(d) ? "<br><small class=\"muted\">수업 없음</small>" : ""}</th>`).join("")}</tr></thead><tbody>${Array.from({length:n}, (_, i) => `<tr><th>${pl(i)}</th>${days.map(d => { const c = (tt.days[d] || [])[i]; const cl = [d === TODAY ? "now" : "", chg(c) ? "chg" : ""].filter(Boolean).join(" "); return `<td${cl ? ` class="${cl}"` : ""}>${cell(c)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div><p class="ev-s">${tt.source ? esc(tt.source) + " 기준" : ""}${tt.updated ? ` · 컴시간 최종 수정 ${esc(tt.updated)}` : ""}${Object.values(tt.days || {}).some(l => (l || []).some(chg)) ? ' · <span class="chg-key">색칠된 칸</span>은 바뀐 수업' : ""}${tt.note ? ` · ${esc(tt.note)}` : ""}</p>` : emptyBox("이 주에는 시간표 자료가 없습니다", "컴시간알리미에서 해당 주 시간표를 확인해 주세요.");
+    body = n ? `<div class="tbl-wrap"><table class="tt"><thead><tr><th></th>${days.map(d => `<th${d === TODAY ? ' class="now"' : ""}>${fmtMD(d)}${off(d) ? "<br><small class=\"muted\">수업 없음</small>" : ""}</th>`).join("")}</tr></thead><tbody>${Array.from({length:n}, (_, i) => `<tr><th>${pl(i)}</th>${days.map(d => { const c = (tt.days[d] || [])[i]; const cl = [d === TODAY ? "now" : "", chg(c) ? "chg" : ""].filter(Boolean).join(" "); return `<td${cl ? ` class="${cl}"` : ""}>${cell(c)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div><p class="ev-s">${tt.source ? esc(tt.source) + " 기준" : ""}${checked ? ` · 마지막 확인 ${esc(checked)}` : ""}${Object.values(tt.days || {}).some(l => (l || []).some(chg)) ? ' · <span class="chg-key">색칠된 칸</span>은 바뀐 수업' : ""}${tt.note ? ` · ${esc(tt.note)}` : ""}</p>` : emptyBox("이 주에는 시간표 자료가 없습니다", "컴시간알리미에서 해당 주 시간표를 확인해 주세요.");
   }
+  if (tt.stale) body = `<div class="banner">시간표 갱신이 지연되고 있습니다. 당일 변경은 위의 ‘컴시간알리미 열기’에서 확인하세요.</div>` + body;
   h += `<section class="panel"><div class="pad"><div class="row"><span class="label" id="ttLabel">시간표${tt.grade ? ` · ${esc(tt.grade)}학년 ${esc(tt.cls)}반` : ""}${tt.dept ? ` · ${esc(tt.dept)}` : ""}</span><span class="spacer"></span>${sel}</div>${T()?'<p class="ev-s">선택한 학년·반을 이 브라우저에 자동으로 기억합니다.</p>':""}<div id="ttResult">${body}</div></div></section>`;
    
   mealsInto(D.meals);
