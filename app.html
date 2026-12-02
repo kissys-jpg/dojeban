@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="464370d">
+<meta name="dj-build" content="8291dee">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -789,7 +789,7 @@ async function studentResetDlg(){
  }catch(e){if(owner===mediaOwner())toast(e.message);}
 }
 function excludeStudentsDlg(){
- openDlg('운동부 접속·명단 제외','<p>교사 검토를 마친 제외 적용 JSON 파일을 선택하세요. 지정된 학생만 접속을 막고 학생 명단에서 제외하며, 기존 제출물·출결 기록과 나머지 학생의 비밀번호는 보존합니다.</p><input id="excludeStudentsFile" type="file" accept=".json,application/json" required><p id="excludeStudentsSummary" role="status"></p>','제외 적용',async()=>{try{const f=$('#excludeStudentsFile').files[0];if(!f||f.size>100000)throw Error('제외 적용 파일을 선택해 주세요');const d=JSON.parse(await f.text());if(d.kind!=='excludeStudents'||!Array.isArray(d.excludedStudents))throw Error('제외 적용 파일 형식을 확인해 주세요');const r=await call('excludeStudents',{excludedStudents:d.excludedStudents});toast('접속·명단 제외 적용: 계정 '+r.matched+'명 · 명단 '+r.hidden+'명'+(r.unmatched?' · 미등록 '+r.unmatched+'명':''));await reload();return true;}catch(e){toast(e.message);return false;}});
+ openDlg('학생 접속·명단 제외','<p>교사 검토를 마친 제외 적용 JSON 파일을 선택하세요. 지정된 학생만 접속을 막고 학생 명단에서 제외하며, 기존 제출물·출결 기록과 나머지 학생의 비밀번호는 보존합니다.</p><input id="excludeStudentsFile" type="file" accept=".json,application/json" required><p id="excludeStudentsSummary" role="status"></p>','제외 적용',async()=>{try{const f=$('#excludeStudentsFile').files[0];if(!f||f.size>100000)throw Error('제외 적용 파일을 선택해 주세요');const d=JSON.parse(await f.text());if(d.kind!=='excludeStudents'||!Array.isArray(d.excludedStudents))throw Error('제외 적용 파일 형식을 확인해 주세요');const r=await call('excludeStudents',{excludedStudents:d.excludedStudents});toast('접속·명단 제외 적용: 계정 '+r.matched+'명 · 명단 '+r.hidden+'명'+(r.unmatched?' · 미등록 '+r.unmatched+'명':''));await reload();return true;}catch(e){toast(e.message);return false;}});
  $('#excludeStudentsFile').onchange=async()=>{try{const f=$('#excludeStudentsFile').files[0];if(!f||f.size>100000)throw Error();const d=JSON.parse(await f.text()),list=d.excludedStudents;if(d.kind!=='excludeStudents'||!Array.isArray(list))throw Error();$('#excludeStudentsSummary').textContent='제외 대상 '+list.length+'명 · 1학년 '+list.filter(s=>String(s.studentId)[0]==='1').length+'명 · 2학년 '+list.filter(s=>String(s.studentId)[0]==='2').length+'명 · 3학년 '+list.filter(s=>String(s.studentId)[0]==='3').length+'명';}catch{$('#excludeStudentsSummary').textContent='제외 적용 파일을 확인해 주세요.';}};
 }
 
@@ -2289,9 +2289,9 @@ function ptechGuideDlg() {
  });
 }
 
-let careerSharedData=null,careerSharedLoaded=false,careerSharedPending=false;
+let careerSharedData=null,careerSharedLoaded=false,careerSharedPending=false,careerPeerNames=[],careerPeerView=null,careerPeerError='';
 let careerNotionDepartment=true,careerNotionSelected='',careerNotionData=null,careerNotionPending=false,careerNotionError='',careerNotionTicket=0;
-function careerNotionReset(){careerSharedData=null;careerSharedLoaded=false;careerSharedPending=false;careerNotionTicket++;careerNotionData=null;careerNotionPending=false;careerNotionError='';}
+function careerNotionReset(){careerPeerNames=[];careerPeerView=null;careerPeerError='';careerSharedData=null;careerSharedLoaded=false;careerSharedPending=false;careerNotionTicket++;careerNotionData=null;careerNotionPending=false;careerNotionError='';}
 function careerRich(a){return(a||[]).map(t=>{let s=esc(t.text);if(t.code)s='<code>'+s+'</code>';if(t.bold)s='<strong>'+s+'</strong>';if(t.italic)s='<em>'+s+'</em>';return s;}).join('');}
 function careerBlocks(nodes){return(nodes||[]).map(n=>{const t=careerRich(n.text),nested=careerBlocks(n.children);if(n.originalOnly)return '<p class="ev-s">'+esc(n.title||'첨부·외부 콘텐츠')+' · 이 자료 형식은 본문 보기에서 아직 지원하지 않습니다.</p>';if(/^heading_[123]$/.test(n.type)){const tag='h'+(Number(n.type.slice(-1))+1);return '<'+tag+'>'+t+'</'+tag+'>'+nested;}if(n.type==='divider')return '<hr>';if(n.type==='table')return '<div class="career-table"><table><tbody>'+nested+'</tbody></table></div>';if(n.type==='table_row')return '<tr>'+(n.cells||[]).map(c=>'<td>'+careerRich(c)+'</td>').join('')+'</tr>';if(n.type==='code')return '<pre>'+t+'</pre>'+nested;if(n.type==='bulleted_list_item'||n.type==='numbered_list_item')return '<div class="career-list">'+(n.type==='numbered_list_item'?'1. ':'• ')+t+nested+'</div>';if(n.type==='to_do')return '<p>'+(n.checked?'☑ ':'☐ ')+t+'</p>'+nested;if(n.type==='quote'||n.type==='callout')return '<blockquote>'+t+nested+'</blockquote>';if(n.type==='toggle')return '<details><summary>'+t+'</summary>'+nested+'</details>';return(t?'<p>'+t+'</p>':'')+nested;}).join('');}
 function vCareerNotion(){
@@ -2300,17 +2300,19 @@ function vCareerNotion(){
  const manage=(A()?'<button class="btn" data-career-notion-share>공유 포트폴리오 설정</button><button class="btn" data-career-notion-connect>학과 노션 연결</button><button class="btn" data-notion-app-settings>노션 연결 앱 설정</button>':'')+(student?'<button class="btn" data-notion-edit="'+esc(student)+'">'+(T()?'선택 학생 주소':'내 노션 주소')+'</button>':'');
  const picker=T()?'<label class="fld"><span>포트폴리오 선택</span><select id="careerNotionStudent">'+opt('',careerNotionSelected,'진로 첫 화면')+(D.roster||[]).map(s=>opt(s.name,careerNotionSelected,s.name)).join('')+'</select></label>':'<div class="row" style="margin-bottom:12px"><button class="btn" data-career-notion-mode="department" aria-pressed="'+careerNotionDepartment+'">진로 첫 화면</button><button class="btn" data-career-notion-mode="personal" aria-pressed="'+!careerNotionDepartment+'">내 포트폴리오</button></div>';
  const actions=d&&personal?'<div class="row" style="margin:12px 0"><a class="btn" href="'+esc(safeUrl(d.url))+'" target="_blank" rel="noopener noreferrer">노션 원본 열기 ↗</a><button class="btn pri" data-personal-notion-start="'+esc(student)+'" '+(d.oauthReady?'':'disabled aria-describedby="notionApprovalHelp"')+'>'+(d.connected?'노션 접근 다시 승인':'노션 접근 승인')+'</button>'+(d.connected?'<button class="btn ghost" data-personal-notion-disconnect="'+esc(student)+'">본문 연결 해제</button>':'')+'</div>'+(!d.oauthReady?'<p class="ev-s" id="notionApprovalHelp">노션 접근 승인 준비 중 · 선생님이 학생용 노션 연결 앱을 설정하면 승인할 수 있습니다.</p>':''):'';
- const hint=careerNotionDepartment?'공유 포트폴리오와 학과 노션을 볼 수 있습니다.':personal?'본인과 선생님만 볼 수 있는 개인 포트폴리오입니다.':student?'개인 노션을 아직 등록하지 않아 기본 예시를 보여 줍니다.':'선생님이 정한 기본 예시입니다.';
- return extraHead('노션 포트폴리오',hint,manage)+picker+(careerNotionDepartment?sharedCareerPanel():'')+'<section class="panel pad career-notion" aria-label="노션 포트폴리오 본문">'+actions+(careerNotionError?'<p role="alert">'+esc(careerNotionError)+'</p><button class="btn" data-career-notion-retry>다시 불러오기</button>':!d?'<p role="status">노션을 읽는 중…</p>':!d.configured?emptyBox('기본 예시가 아직 연결되지 않았습니다','개인 노션 주소를 등록하거나 관리자가 기본 예시를 설정해 주세요.'):!d.connected?emptyBox(personal?'개인 노션 주소가 등록됐습니다':'기본 예시의 노션 읽기 연결이 필요합니다',personal?(d.oauthReady?'노션 접근 승인을 눌러 본인 페이지를 선택하면 알림판 안에서 읽을 수 있습니다.':'원본은 노션에서 열 수 있습니다. 알림판 본문 연결은 관리자의 노션 연결 앱 설정이 필요합니다.'):'관리자가 기본 페이지의 읽기 연결을 설정하면 본문이 보입니다. 웹 공개는 필요 없습니다.'):'<h2>'+esc(d.title)+'</h2>'+careerBlocks(d.blocks)+(d.truncated?'<p class="ev-s">자료가 길어 일부만 표시했습니다.</p>':''))+'</section>';
+ const hint=careerNotionDepartment?'공유 포트폴리오를 확인하고 내 노션을 연결할 수 있습니다.':personal?'본인과 선생님만 볼 수 있는 개인 포트폴리오입니다.':student?'개인 노션을 아직 등록하지 않아 기본 예시를 보여 줍니다.':'선생님이 정한 기본 예시입니다.';
+ return extraHead('노션 포트폴리오',hint,manage)+picker+(careerNotionDepartment?sharedCareerPanel():'')+(careerNotionDepartment&&careerSharedData&&(!d||!d.configured)?'':'<section class="panel pad career-notion" aria-label="노션 포트폴리오 본문">'+actions+(!careerNotionDepartment&&!T()&&d?.personal&&d.connected?'<button class="btn" data-career-peer-share="'+(!d.peerShared)+'">'+(d.peerShared?'학생에게 공유 해제':'로그인한 학생에게 공유')+'</button>':'')+(careerNotionError?'<p role="alert">'+esc(careerNotionError)+'</p><button class="btn" data-career-notion-retry>다시 불러오기</button>':!d?'<p role="status">노션을 읽는 중…</p>':!d.configured?emptyBox('기본 예시가 아직 연결되지 않았습니다','개인 노션 주소를 등록하거나 관리자가 기본 예시를 설정해 주세요.'):!d.connected?emptyBox(personal?'개인 노션 주소가 등록됐습니다':'기본 예시의 노션 읽기 연결이 필요합니다',personal?(d.oauthReady?'노션 접근 승인을 눌러 본인 페이지를 선택하면 알림판 안에서 읽을 수 있습니다.':'원본은 노션에서 열 수 있습니다. 알림판 본문 연결은 관리자의 노션 연결 앱 설정이 필요합니다.'):'관리자가 기본 페이지의 읽기 연결을 설정하면 본문이 보입니다. 웹 공개는 필요 없습니다.'):'<h2>'+esc(d.title)+'</h2>'+careerBlocks(d.blocks)+(d.truncated?'<p class="ev-s">자료가 길어 일부만 표시했습니다.</p>':''))+'</section>');
 }
 function sharedCareerPanel(){
- const d=careerSharedData;if(!d)return '';
- return '<section class="panel pad career-notion" aria-label="공유 포트폴리오"><h2>'+esc(d.name)+' 포트폴리오</h2>'+(d.unavailable?'<p>노션에서 이 페이지의 읽기 연결을 허용하면 본문이 여기에 표시됩니다.</p>':'<h3>'+esc(d.title)+'</h3>'+careerBlocks(d.blocks)+(d.truncated?'<p class="ev-s">자료가 길어 일부만 표시했습니다.</p>':''))+'</section>';
+ const d=careerSharedData;
+ const peers=careerPeerNames.length?'<section class="panel pad" aria-label="학생 공유 포트폴리오"><h2>학생 공유 포트폴리오</h2><div class="row">'+careerPeerNames.map(name=>'<button class="btn" data-career-peer="'+esc(name)+'">'+esc(name)+'</button>').join('')+'</div>'+(careerPeerError?'<p role="alert">'+esc(careerPeerError)+'</p>':careerPeerView?'<h3>'+esc(careerPeerView.title)+'</h3>'+careerBlocks(careerPeerView.blocks):'')+'</section>':'';
+ if(!d)return peers;
+ return '<section class="panel pad career-notion" aria-label="공유 포트폴리오"><h2>'+esc(d.name)+' 포트폴리오</h2>'+(d.unavailable?'<p>노션에서 이 페이지의 읽기 연결을 허용하면 본문이 여기에 표시됩니다.</p>':'<h3>'+esc(d.title)+'</h3>'+careerBlocks(d.blocks)+(d.truncated?'<p class="ev-s">자료가 길어 일부만 표시했습니다.</p>':''))+'</section>'+peers;
 }
 function hydrateSharedCareerNotion(){
  if(!careerNotionDepartment||careerSharedLoaded||careerSharedPending)return;
  const ticket=careerNotionTicket;careerSharedPending=true;
- call('careerNotion',{scope:'shared'}).then(d=>{if(ticket===careerNotionTicket)careerSharedData=d;}).catch(()=>{}).finally(()=>{if(ticket!==careerNotionTicket)return;careerSharedPending=false;careerSharedLoaded=true;if(tab==='careerNotion')render();});
+ Promise.allSettled([call('careerNotion',{scope:'shared'}),call('careerNotion',{scope:'peerList'})]).then(([featured,peers])=>{if(ticket!==careerNotionTicket)return;if(featured.status==='fulfilled')careerSharedData=featured.value;if(peers.status==='fulfilled'&&Array.isArray(peers.value))careerPeerNames=peers.value;}).finally(()=>{if(ticket!==careerNotionTicket)return;careerSharedPending=false;careerSharedLoaded=true;if(tab==='careerNotion')render();});
 }
 function hydrateCareerNotion(){if(tab!=='careerNotion'||isGuest()||isViewer())return;hydrateSharedCareerNotion();if(careerNotionPending||careerNotionData||careerNotionError)return;const owner=mediaOwner(),ticket=careerNotionTicket;careerNotionPending=true;call('careerNotion',careerNotionDepartment?{scope:'department'}:T()?{name:careerNotionSelected}:{}).then(d=>{if(ticket!==careerNotionTicket||owner!==mediaOwner())return;careerNotionData=d;}).catch(e=>{if(ticket===careerNotionTicket&&owner===mediaOwner())careerNotionError=e.message;}).finally(()=>{if(ticket!==careerNotionTicket||owner!==mediaOwner())return;careerNotionPending=false;if(tab==='careerNotion')render();});}
 async function personalNotionStart(name){
@@ -2395,7 +2397,7 @@ function anonDlg(){
     async fd => { if (!ANON_GROUPS[fd.category]) { toast('글 구분을 선택해 주세요'); return false; } try { const uploads = await readDraftUploads(); return await act("anonPost", { ...fd, uploads }, "올렸습니다"); } catch (e) { toast(e.message); return false; } });
 }
 
- 
+/* ---------- 구매요청 ---------- */
 let bomProject="all",bomTeam="all",purchaseLinks=null,purchaseLinksPending=null,purchaseLinksError="";
 function purchaseLinkButtons(){if(purchaseLinks)return [["bom","시트 열기 ↗"],["edufine","에듀파인용 시트 ↗"],["projects","프로젝트별 부품 ↗"]].filter(([k])=>purchaseLinks[k]).map(([k,label])=>'<a class="btn" href="'+esc(purchaseLinks[k])+'" target="_blank" rel="noopener">'+label+'</a>').join('');return purchaseLinksError?'<span class="ev-s">'+esc(purchaseLinksError)+'</span><button class="btn" data-purchase-links-retry>시트 주소 다시 확인</button>':'<button class="btn" disabled>시트 주소 확인 중…</button>';}
 function hydratePurchaseLinks(){if(!D||!T()||tab!=="purchases"||purchaseLinks||purchaseLinksPending||purchaseLinksError)return;purchaseLinksPending=call("purchaseSheetLinks").then(r=>{purchaseLinks=r;}).catch(e=>{purchaseLinksError=e.message;}).finally(()=>{purchaseLinksPending=null;const el=$('#purchaseLinks');if(el)el.innerHTML=purchaseLinkButtons();});}
@@ -2959,7 +2961,7 @@ function menuLinkSection(){return '<details class="panel pad"><summary>메뉴 �
 function vMe(){
   let h=vMeOriginal()+calSubSection();const styleSettings='<details class="panel pad"><summary>화면 꾸미기</summary>'+(canMyHome()?'<button class="btn" data-myhome-edit>오늘 화면·메뉴 배치</button>':'')+lookSection()+'</details>'+menuLinkSection();
   if(!T()){h+=studentAccountPanel();const c=D.contact;return h+`<section class="panel pad"><h3>이메일 알림</h3><p class="ev-s">메일 앱에서 알림을 켜면 휴대폰에서 확인할 수 있습니다. 수신은 선택 사항입니다.</p><div class="ev-s">현재: ${c.enabled?'수신':'수신 안 함'} ${esc(c.email)}</div><button class="btn" data-contact>이메일·수신 설정</button></section>`+styleSettings;}
-  h+=staffAccountPanel();if(A())h+='<section class="panel pad"><h3>접속 설정</h3><p>현재: '+(D.publicAccess?'누구나 자유 접속':'로그인 필수')+'</p><button class="btn" data-public-access>'+(D.publicAccess?'로그인 필수로 잠그기':'누구나 자유 접속 허용')+'</button><p class="ev-s">자유 접속에서는 공개 안내를 볼 수 있습니다. 학생 제출본·파일 제출·교사 업무는 로그인이 필요합니다.</p></section>';if(A())h+='<section class="panel pad"><h3>학생 로그인 계정</h3><p>1~3학년 3반 학생의 이름·학번을 등록합니다. 다른 학생의 업무 기록은 삭제하지 않습니다.</p><button class="btn" data-import-class3>3반 학생 계정 등록</button> <button class="btn" data-exclude-students>운동부 접속·명단 제외</button> <button class="btn" data-student-reset>학생 비밀번호 초기화</button></section>';
+  h+=staffAccountPanel();if(A())h+='<section class="panel pad"><h3>접속 설정</h3><p>현재: '+(D.publicAccess?'누구나 자유 접속':'로그인 필수')+'</p><button class="btn" data-public-access>'+(D.publicAccess?'로그인 필수로 잠그기':'누구나 자유 접속 허용')+'</button><p class="ev-s">자유 접속에서는 공개 안내를 볼 수 있습니다. 학생 제출본·파일 제출·교사 업무는 로그인이 필요합니다.</p></section>';if(A())h+='<section class="panel pad"><h3>학생 로그인 계정</h3><p>1~3학년 3반 학생의 이름·학번을 등록합니다. 다른 학생의 업무 기록은 삭제하지 않습니다.</p><button class="btn" data-import-class3>3반 학생 계정 등록</button> <button class="btn" data-exclude-students>학생 접속·명단 제외</button> <button class="btn" data-student-reset>학생 비밀번호 초기화</button></section>';
   const s=D.settings;
   if(A())h+=`<section class="panel pad"><h3>연동 설정 (드라이브·캘린더·노션·시간표·이메일)</h3><p class="ev-s">설정을 저장한 다음 동기화·발송을 실행하세요. 자동 실행을 켜면 약 10분 간격으로 처리합니다.</p><div class="ev-s">구글 드라이브: ${s.driveRootUrl?`<a href="${esc(s.driveRootUrl)}" target="_blank" rel="noopener">자료 폴더 열기 ↗</a>${s.driveCustom?'':' (자동 생성)'}`:'첫 파일을 올리면 자동으로 만들어집니다'}<br>캘린더: ${esc(s.calendarId||'미설정')}<br>이메일 알림: ${s.mailEnabled?'사용':'꺼짐'} · 자동 실행: ${s.auto?'사용':'꺼짐'}<br>최근 자동 실행: ${esc(s.lastRun||'없음')}${s.lastError?'<br>실행 오류: '+esc(s.lastError):''}</div><div class="row" style="margin-top:12px"><button class="btn" data-extra-settings>연동 설정 열기</button><button class="btn" data-storage-migrate>자료 저장소 이전</button><button class="btn" data-calendar-create ${s.calendarId?'disabled':''}>전용 캘린더 만들기</button><button class="btn" data-calendar-sync>캘린더 동기화</button><button class="btn" data-mail-send>알림 메일 발송</button><button class="btn" data-auto>${s.auto?'자동 실행 끄기':'자동 실행 켜기'}</button><button class="btn" data-check>첫 실행 점검</button></div></section>`;
   h+=`<section class="panel"><div class="pad"><h3>학생 이메일 수신 설정</h3></div>${D.roster.map(r=>{const c=D.contacts.find(c=>c.name===r.name);return `<div class="att"><div class="who"><b>${esc(r.name)}</b><small>${esc(c?.email||'미등록')} · ${c?.enabled?'수신':'수신 안 함'}</small></div><button class="btn sm" data-contact="${esc(r.name)}">수정</button></div>`;}).join('')}</section>`;
@@ -3353,6 +3355,8 @@ $("#main").addEventListener("click", e => {
   if(d.personalNotionStart!==undefined)return personalNotionStart(d.personalNotionStart);
   if(d.personalNotionDisconnect!==undefined){if(!arm(t,'pn-disconnect'))return;return act('disconnectPersonalNotion',{name:T()?d.personalNotionDisconnect:D.me.name},'노션 본문 연결을 해제했습니다').then(ok=>{if(ok){careerNotionReset();render();}});}
   if(d.notionView!==undefined){careerNotionDepartment=false;careerNotionSelected=T()?d.notionView:'';careerNotionReset();return go('careerNotion');}
+  if(d.careerPeer!==undefined){const ticket=careerNotionTicket;careerPeerView=null;careerPeerError='';return call('careerNotion',{scope:'peer',name:d.careerPeer}).then(value=>{if(ticket===careerNotionTicket){careerPeerView=value;render();}}).catch(e=>{if(ticket===careerNotionTicket){careerPeerError=e.message;render();}});}
+  if(d.careerPeerShare!==undefined&&!T()){const enabled=d.careerPeerShare==='true',save=()=>act('setPeerNotion',{enabled},enabled?'로그인한 학생에게 포트폴리오를 공유했습니다':'포트폴리오 공유를 해제했습니다').then(ok=>{if(ok){careerNotionReset();render();}return ok;});if(!enabled)return save();return openDlg('학생에게 포트폴리오 공유','<p>알림판에 로그인한 학생들이 이 노션 포트폴리오의 본문을 볼 수 있습니다.</p>','공유',save);}
   if(d.careerNotionShare!==undefined&&A())return careerSharedDlg();
   if(d.careerNotionConnect!==undefined)return careerNotionDlg();
   if(d.ptechEdit!==undefined)return ptechGuideDlg();
@@ -3445,7 +3449,7 @@ form.addEventListener("click",e=>{
 });
 form.addEventListener("click",e=>{if(!e.target.closest("[data-mh-reset]"))return;const h=myHomeCopy();h.cards=[];h.hidden=[];h.tabs=[];h.hiddenTabs=[];dlg.close();saveMyHome(h).then(()=>{render();toast("처음 모양으로 되돌렸습니다");});});
 
- 
+/* ---------- 시작 ---------- */
 (async () => {
   let saved = null; try { saved = JSON.parse(lsGet("dj.cred") || sessionStorage.getItem("dj.session") || "null"); } catch {}
   const quick = !saved||!(saved.session||saved.teacher||saved.name)||lsGet("dj.login.required")==="true"?null:cachedHome(saved);
