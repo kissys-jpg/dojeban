@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="8291dee">
+<meta name="dj-build" content="506006e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -450,6 +450,14 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 .study-room-access>.btn{justify-self:start;white-space:normal}
 .study-room-qr{margin:0;text-align:center;font-size:.81rem;color:inherit}
 .study-room-qr img{display:block;width:144px;height:144px;background:#fff;border-radius:4px;image-rendering:pixelated}
+.study-practice{margin-top:24px}
+.study-practice h2{margin-bottom:12px}
+.study-practice h3{margin:0 0 8px}
+.study-practice ul{list-style:none;margin:0;padding:0}
+.study-practice li+li{border-top:1px solid var(--line)}
+.study-practice a{display:flex;flex-direction:column;gap:3px;padding:10px 0;color:inherit;text-decoration:none}
+.study-practice a strong{text-decoration:underline;text-underline-offset:3px}
+.study-practice a:hover strong{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1440,7 +1448,36 @@ function vStudyRoom(){
   const open='<a class="btn pri" href="https:'+slash+host+'" target="_blank" rel="noopener noreferrer">'+name+' 학습실 열기 <span class="ev-s">(새 창)</span></a>';
   const scan='<figure class="study-room-qr"><img width="144" height="144" src="data:image/png;base64,'+qr+'" alt="'+name+' 학습실 접속 QR"><figcaption>휴대폰으로 스캔</figcaption></figure>';
   return '<section class="panel pad"><h2>'+name+'</h2><p>'+desc+'</p><div class="study-room-access">'+open+scan+'</div></section>';
- }).join('')+'</div>';
+ }).join('')+'</div>'+studyPracticeLinks();
+}
+function studyPracticeLinks(){
+ const groups=[
+  ['프로그래밍',[
+   ['OnlineGDB','www.onlinegdb.com/online_c_compiler','브라우저에서 C 코드 작성·실행·디버깅'],
+   ['프로그래머스 코딩테스트 연습','school.programmers.co.kr/learn/challenges','난이도별 코딩 문제 풀이'],
+   ['파이썬 공식 튜토리얼','docs.python.org/ko/3/tutorial/','기초 문법과 예제 · 한국어']
+  ]],
+  ['디지털논리회로',[
+   ['CircuitVerse','circuitverse.org/simulator','논리 게이트·가산기·플립플롭 실습'],
+   ['CircuitVerse 디지털 논리 교재','learn.circuitverse.org/','진리표부터 순차 논리까지 · 영어']
+  ]],
+  ['전자회로',[
+   ['Tinkercad Circuits','www.tinkercad.com/circuits','브레드보드 배선과 전자회로 시뮬레이션'],
+   ['Falstad Circuit Simulator','www.falstad.com/circuit/','전압·전류의 변화와 파형 확인'],
+   ['PhET 직류 회로 만들기','phet.colorado.edu/ko/simulations/circuit-construction-kit-dc','전지와 저항을 연결하고 전압·전류 측정 · 한국어']
+  ]],
+  ['로봇·임베디드',[
+   ['Wokwi','wokwi.com/','Arduino·ESP32와 센서 실습'],
+   ['Arduino 공식 레퍼런스','docs.arduino.cc/language-reference/','입출력·통신 함수와 예제 · 영어'],
+   ['micro:bit MakeCode','makecode.microbit.org/','블록 코딩으로 센서·LED 제어 실습']
+  ]]
+ ];
+ const slash=String.fromCharCode(47,47);
+ return '<section class="study-practice" aria-labelledby="studyPracticeTitle"><h2 id="studyPracticeTitle">분야별 실습 사이트</h2><div class="grid2">'+groups.map(([title,sites])=>
+  '<section class="panel pad"><h3>'+esc(title)+'</h3><ul>'+sites.map(([name,host,detail])=>
+   '<li><a href="https:'+slash+esc(host)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(name)+' <span aria-hidden="true">↗</span></strong><span class="ev-s">'+esc(detail)+'</span></a></li>'
+  ).join('')+'</ul></section>'
+ ).join('')+'</div></section>';
 }
 /* 자격증: 종목별 일정·자료실·준비 게시글 */
 let certSelected='',certView='schedule';
