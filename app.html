@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="40cd7d6">
+<meta name="dj-build" content="9bd740d">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2087,7 +2087,7 @@ function trainEvents(days){
 }
 function vTraining(){
  const notices=D.trainingNotices||[];
- return (notices.length?'<section class="panel" data-training-notices><div class="pad"><h2>기업 면접 준비</h2></div>'+notices.map(noticeCard).join("")+'</section>':"")+vTrainingDetails();
+ return (notices.length?'<section class="panel" data-training-notices><div class="pad"><h2>기업 면접 준비</h2></div>'+notices.map(noticeCard).join("")+'</section>':"")+vTrainingDetails()+departmentSchedulePanel('off',departmentOffMonth);
 }
 function vTrainingDetails(){
   if (!T()){
@@ -2272,6 +2272,65 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button')
  if(d.journalCheck){b.disabled=true;try{await call('checkTrainingJournal',{id:d.journalCheck,done:d.done==='true'});journalData=null;await loadTrainingJournal();}catch(err){toast(err.message);b.disabled=false;}}
 });
 
+/* ---------- 부서업무관리 훈련시간표 ---------- */
+let departmentOffMonth=TODAY.slice(0,7);
+function departmentSchedulePanel(kind,month) {
+  if (isGuest() || isViewer()) return '';
+  const title=kind==='off'?'교시별 훈련시간표 (OFF-JT)':'부서업무관리 OJT 시간표';
+  const monthInput=kind==='off'?'<label class="fld"><span>훈련 월</span><input type="month" data-department-month value="'+esc(month)+'"></label>':'';
+  return '<section class="panel pad" data-department-kind="'+kind+'" data-department-period="'+esc(month)+'"><h3>'+title+'</h3>'+monthInput+
+    '<div data-department-rows aria-live="polite">시간표 확인 중…</div></section>';
+}
+async function hydrateDepartmentSchedule() {
+  const box=$('[data-department-kind]');
+  if (!box || box.dataset.requested) return;
+  box.dataset.requested='true';
+  const {departmentKind:kind,departmentPeriod:month}=box.dataset;
+  const target=box.querySelector('[data-department-rows]');
+  try {
+    const snapshot=await call('departmentTraining',{kind,month});
+    if (!box.isConnected) return;
+    const groups={all:'공통',snj:'에스엔제이',htc:'에이치티씨'};
+    const dates=new Map();
+    for (const [day,value,group] of snapshot?.rows||[]) {
+      if (!dates.has(day)) dates.set(day,[]);
+      dates.get(day).push(kind==='off'?value+'교시':(T()?groups[group]+' · ':'')+value+'시간');
+    }
+    const summary=snapshot?'연동 '+esc(snapshot.updated)+' · 편성 기준':'이 달은 부서업무관리에서 가져온 시간표가 없습니다.';
+    target.innerHTML='<p class="ev-s">'+summary+'</p>'+
+      (dates.size?'<ul>'+Array.from(dates,([day,slots])=>'<li>'+esc(fmtMD(month+'-'+pad(day)))+' · '+esc(slots.join(', '))+'</li>').join('')+'</ul>':
+      snapshot?'<p>표시할 훈련이 없습니다.</p>':'')+
+      (A()?'<button type="button" class="btn sm" data-department-import>부서 시간표 가져오기</button>':'');
+    target.querySelector('[data-department-import]')?.addEventListener('click',()=>importDepartmentSchedule(kind,month,snapshot?.revision||0));
+  } catch(err) {
+    if (box.isConnected) target.textContent=err.message||'부서 시간표를 읽지 못했습니다.';
+  }
+}
+function importDepartmentSchedule(kind,month,revision) {
+  openDlg('부서 시간표 가져오기','<p>'+esc(month)+' 시간표를 갱신합니다. 부서업무관리에서 해당 월의 알림판용 JSON을 내보낸 뒤 선택하세요.</p><label class="fld"><span>알림판용 시간표 파일</span><input name="schedule" type="file" accept=".json,application/json" required></label>',
+    '이 달 시간표 갱신',async ()=>{
+      try {
+        const file=form.elements.schedule.files[0];
+        if (!file || file.size>20000) throw Error('부서업무관리에서 내보낸 JSON 파일을 선택해 주세요');
+        const data=JSON.parse(await file.text());
+        if (data.kind!==kind || data.month!==month) throw Error('파일의 시간표 종류와 월을 현재 화면에 맞춰 주세요');
+        await call('saveDepartmentTraining',{kind,month,revision,version:data.version,rows:data.rows});
+        render();
+        toast('부서 시간표를 반영했습니다');
+        return true;
+      } catch(err) {
+        toast(err.message);
+        return false;
+      }
+    });
+}
+$('#main').addEventListener('change',e=>{
+  if (e.target.matches('[data-department-month]') && e.target.value) {
+    departmentOffMonth=e.target.value;
+    render();
+  }
+});
+
 /* ---------- OJT 전용 달력 ---------- */
 let ojtMonth=parse(TODAY.slice(0,7)+'-01'),ojtSelected=TODAY,ojtStudent='all';
 function ojtCalendarEvents(from,days){
@@ -2289,6 +2348,7 @@ function vOjtCalendar(){
   }
   const selected=on(ojtSelected);
   return extraHead('OJT 시간표','기업 현장훈련 전용 달력입니다. 배정한 요일·기간·시간과 등록한 OJT 일정이 표시됩니다.',T()?'<button class="btn pri" data-ojt-new>+ OJT 일정</button>':'')+
+    departmentSchedulePanel('ojt',y+'-'+pad(m+1))+
     (T()?'<section class="panel pad">'+sel('학생','ojtStudent',[['all','전체 학습근로자'],...(D.roster||[]).filter(r=>r.group==='learner').map(r=>[r.name,r.name])],ojtStudent).replace('name="ojtStudent"','id="ojtStudent"')+'</section>':'')+
     `<section class="panel" style="overflow:hidden"><div class="cal-head"><button class="btn sm" data-ojt-month="-1" aria-label="OJT 이전 달">‹</button><h3 class="num">${y}. ${pad(m+1)}</h3><button class="btn sm" data-ojt-month="1" aria-label="OJT 다음 달">›</button><span class="spacer"></span><button class="btn sm ghost" data-ojt-month="0">오늘</button></div><div class="cal">${DOW.map((d,i)=>`<div class="cal-dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('')}${cells}</div></section><section class="panel"><div class="pad"><b>${esc(fmtMD(ojtSelected))} · OJT</b></div>${selected.length?selected.map(e=>`<div class="pad">${T()&&e.name?'<b>'+esc(e.name)+'</b>':''}${evRow(e)}</div>`).join(''):emptyBox('이날 OJT 일정이 없습니다',T()?'도제훈련의 배정 수정에서 OJT 요일·기간·시간을 정하거나 OJT 일정을 추가하세요.':'선생님이 훈련 배정을 등록하면 표시됩니다.')}</section>`;
 }
@@ -3269,7 +3329,7 @@ function render(){
   if (D.loginDisabled) $("#main").insertAdjacentHTML("afterbegin", `<div class="banner" role="status">${D.localTest ? "PC 테스트 · 입력한 자료는 이 컴퓨터에만 저장됩니다. 실제 구글시트에는 반영되지 않습니다." : "로그인 없는 테스트 모드 · 주소를 아는 사람은 학생 기록 조회와 작성·관리를 할 수 있습니다."}</div>`);
   if(isGuest())document.querySelectorAll('[data-board-new],[data-cert-new],[data-contest-new],[data-cert-post-new],#boardCommentForm').forEach(e=>e.remove());
   syncShareAddress();viewerStrip();bindBoardComment();finishNav();
-  hydrateActivityFeed();hydrateCareerNotion();hydratePtechGuide();mountPtechVisual();hydrateDrives(); hydrateNoticeImages();hydrateFileImages();hydrateInlineVideos();hydrateNoticeEmbeds();hydrateResourceLinks();hydratePhotos();hydratePurchaseLinks();hydrateEquipment();
+  hydrateDepartmentSchedule();hydrateActivityFeed();hydrateCareerNotion();hydratePtechGuide();mountPtechVisual();hydrateDrives(); hydrateNoticeImages();hydrateFileImages();hydrateInlineVideos();hydrateNoticeEmbeds();hydrateResourceLinks();hydratePhotos();hydratePurchaseLinks();hydrateEquipment();
   if (draft !== null && $("#replyText")) $("#replyText").value = draft;
   if (anonDraft !== null && $("#anonText")) $("#anonText").value = anonDraft;
   if (armed){ const b = [...document.querySelectorAll("[data-del],[data-delpe],[data-extra-delete],[data-anon-del],[data-file-del],[data-co-del]")].find(x => (x.dataset.del || x.dataset.extraDelete || x.dataset.anonDel || x.dataset.fileDel || (x.dataset.coDel ? "co|" + x.dataset.coDel : "") || "pe|" + x.dataset.delpe) === armed); if (b){ b.classList.add("armed"); b.textContent = "삭제 확인"; } }
