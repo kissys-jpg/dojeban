@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="f95463e">
+<meta name="dj-build" content="db2e91b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1056,10 +1056,59 @@ function todayContests(){
   const list = upcomingContests().slice(0, 3); if (!list.length) return "";
   return `<section class="panel pad home-contests"><div class="row"><h3 style="margin:0">다가오는 대회</h3><span class="spacer"></span><button class="btn sm ghost" data-go-contests>전체 보기</button></div>${list.map(contestCard).join("")}</section>`;
 }
+const ROBOT_CONTEST_GUIDE = [
+  ["발표된 일정", [
+    ["한국로보컵오픈 · RoboCupJunior", "고교생 팀 · 로봇 축구 및 구조 미션",
+      "공고상 접수 마감 2026년 12월 15일 23:59 · 2027년 1월 29~31일, 평창 알펜시아",
+      [["참가 신청 안내", "https:\/\/www.robocupkorea.org/notices/3fcb8588-54e0-81af-ae3c-da886d75fce9"], ["종목·개최 요강", "https:\/\/www.robocupkorea.org/notices/3e1b8588-54e0-803d-aa21-ec06b3c2005b"]]],
+    ["FIRST Tech Challenge (FTC) · 코리아로봇챔피언십", "중·고생 팀 · 로봇 설계·제작과 BIOBUZZ 미션",
+      "공고상 신청 기한 2026년 12월 20일 · 2027년 1월 29~30일, 대전컨벤션센터. 팀 정원과 참가비는 주최 측 안내 확인.",
+      [["국내 대회·접수 요강", "https:\/\/fest.quv.kr/2627BIOBUZZKRC"]]],
+    ["FIRST Robotics Competition (FRC)", "고교 연령대 팀(14~18세) · 시즌 미션용 로봇 설계·제작·프로그래밍",
+      "2027년 1월 9일 BIOCORE 시즌 미션 공개(미국 기준). 참가 지역과 팀 등록은 FIRST에서 확인.",
+      [["FIRST 대회 안내", "https:\/\/www.firstinspires.org/programs/frc/"], ["공식 시즌 자료", "https:\/\/www.firstinspires.org/resources/library/frc/season-materials"]]],
+    ["기능경기대회 · 모바일로보틱스 / 산업용로봇", "경기도 학생은 지방대회 참가 요건과 직종별 공고 확인",
+      "2027년 개최 일정 발표. 서울로봇고의 2024년 전국대회 모바일로보틱스 입상 사례가 확인됨.",
+      [["2027년 공식 일정", "https:\/\/meister.hrdkorea.or.kr/bbs/5/1/1/20160429084837254100_view.do?article_id=20261021160005911100"], ["서울로봇고 출전·입상 근거", "https:\/\/www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003210119"]]],
+    ["ROBOFEST · 로보페스트", "종목별 연령 확인 · 시니어 자율로봇 게임과 작품 전시",
+      "2027 세계대회 한국 예선은 2026년 11월 28일 종료. 게임·전시 세계 결선은 2027년 5월 29~30일 광운대, 선발팀 대상.",
+      [["세계대회 요강", "https:\/\/www.robofest.net/images/2627/General2027_V2.pdf"], ["국내 예선 안내", "https:\/\/www.youtube.com/watch?v=-jC2VQJ8R3s"]]]
+  ]],
+  ["다음 모집 공고를 확인할 대회", [
+    ["광운대학교 지능로봇대회 · 국제로봇콘테스트(IRC)", "휴머노이드 · 모바일 로봇 씨름·배틀 · 매니퓰레이터",
+      "2026년에는 11월 13~14일 대구 EXCO에서 개최. 고등학생 참가 가능 종목, 장비 규정과 다음 접수는 IRC 종목별 요강 확인.",
+      [["광운대 주관 종목 안내", "https:\/\/www.irchub.kr/theme/irchub/html/download/IRC2026_leaflet.pdf#page=2"], ["국제로봇콘테스트 공식 홈페이지", "https:\/\/www.irchub.kr/"]]],
+    ["월드로봇올림피아드 한국대회 (WRO KOREA)", "고등부 로보미션 · 미래혁명가 등 종목별 연령 구분",
+      "2026 한국대회 자료를 참고해 다음 회차 참가 조건과 로봇 규격을 확인하세요.",
+      [["한국대회 공식 공고", "https:\/\/www.wrokorea.kr/"]]],
+    ["한국지능로봇경진대회 (KIRO)", "학교 소속 개인·팀 참가 가능(2026 요강) · 창작 지능로봇 제작 및 시연",
+      "2026년 9월 5~6일 포항 개최. 다음 회차 참가 자격과 심사 기준은 한국로봇융합연구원 공고 확인.",
+      [["대회 요강·수상작", "https:\/\/www.kiro.re.kr/cul/cintro2.asp"]]]
+  ]],
+  ["서울로봇고 대회 사례", [
+    ["서울 학생 로봇 대회 (SSRC)", "서울 학교 대상 팀 프로젝트 · 로봇 설계·제작과 학교 간 협업",
+      "2025년 서울로봇고 2팀 출전. 경기 지역 학교는 해당 연도 다른 지역 참가 조건을 주최 측에 확인하세요.",
+      [["서울시교육청 대회 영상", "https:\/\/www.youtube.com/watch?v=WMDbB8hvi_0"], ["서울로봇고 교장 참가 기록", "https:\/\/v.daum.net/v/pGjPTzIk7f"]]],
+    ["서울로봇고 로봇캡스톤디자인대회", "교내 프로젝트 사례 · 로봇 작품 발표와 시연 참고",
+      "2026학년도 교내 본선 영상. 비슷한 제작·발표 프로젝트를 준비할 때 참고하세요.",
+      [["서울로봇고 공식 본선 영상", "https:\/\/www.youtube.com/watch?v=qY6GKAHK7uo"]]]
+  ]]
+];
+function robotContestGuide(){
+  const sections = ROBOT_CONTEST_GUIDE.map(([heading, contests]) => {
+    const items = contests.map(([name, focus, schedule, links]) => {
+      const sources = links.map(([label, url]) => '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>').join(' · ');
+      return '<li style="padding:.55rem 0"><b>' + esc(name) + '</b><div>' + esc(focus) + '</div><div class="ev-s">' + esc(schedule) + '</div><div class="ev-s">' + sources + '</div></li>';
+    }).join('');
+    return '<div><h4>' + esc(heading) + '</h4><ul style="margin:0;padding-inline-start:1.3rem">' + items + '</ul></div>';
+  }).join('');
+  return '<section class="panel pad" aria-labelledby="robot-contest-guide"><h3 id="robot-contest-guide">로봇 대회 찾아보기</h3><p class="ev-s">공식 공고를 2026년 12월 9일 확인했습니다. 신청 전 최신 일정과 참가 자격을 확인하세요.</p>' + sections + '</section>';
+}
 function vContests(){
   const up = upcomingContests(), ids = new Set(up.map(x => x.p.id)), past = (D.boardPosts || []).filter(p => p.category === "대회" && !ids.has(p.id));
   return extraHead("대회 정보", "참가할 수 있는 대회와 접수·개최 일정입니다. 일정은 달력과 휴대폰 캘린더에도 자동으로 들어갑니다.", '<button class="btn pri" data-contest-new>+ 대회 등록</button>')
     + `<section class="panel pad">${up.length ? up.map(contestCard).join("") : '<div class="ev-s">예정된 대회가 없습니다. 알고 있는 대회가 있으면 등록해 주세요.</div>'}</section>`
+    + robotContestGuide()
     + (past.length ? `<details class="panel pad"><summary>지난 대회 ${past.length}건</summary>${past.map(p => `<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(p.subject || p.title)} <span class="ev-s">${esc(p.date ? fmtMD(p.date) : "")}</span></span><button class="btn sm ghost" data-contest-post="${esc(p.id)}">보기</button></div>`).join("")}</details>` : "");
 }
 function contestCalendarEvents(){const out=[];(D.boardPosts||[]).filter(p=>p.category==='대회').forEach(p=>{const title=p.subject||p.title;const add=(part,date,label,end)=>{if(date)out.push({id:'contest-'+p.id+'-'+part,post:p.id,title:'대회 · '+title+' · '+label,kind:'CT',date,endDate:end||'',target:'all',src:'board',srcLabel:'대회 정보',place:p.place||'',note:p.organizer||''});};if(p.applyStart!==p.applyEnd)add('apply-start',p.applyStart,'접수 시작');add('apply-end',p.applyEnd,'접수 마감');add('event',p.date,'개최',p.eventEnd);});return out;}
