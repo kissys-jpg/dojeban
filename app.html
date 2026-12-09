@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="db2e91b">
+<meta name="dj-build" content="b52eca4">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1094,20 +1094,56 @@ const ROBOT_CONTEST_GUIDE = [
       [["서울로봇고 공식 본선 영상", "https:\/\/www.youtube.com/watch?v=qY6GKAHK7uo"]]]
   ]]
 ];
-function robotContestGuide(){
-  const sections = ROBOT_CONTEST_GUIDE.map(([heading, contests]) => {
+const ROBOT_EXCHANGE_GUIDE = [
+  ["두 학교가 같이 나갈 대회", [
+    ["FTC 코리아로봇챔피언십", "연합팀 우선 후보 · 로봇 한 대를 함께 설계·제작·프로그래밍",
+      "FIRST는 여러 환경의 학생이 모여 팀을 꾸리는 방식을 안내합니다. 경기항공고·서울로봇고 혼성팀의 국내 등록 가능 여부, 대표 소속, 코치 등록과 접수 여유는 국내 운영기관 FEST에 확인하세요.",
+      [["FIRST 팀 구성 안내", "https:\/\/www.firstinspires.org/sites/default/files/uploads/resource_library/ftc/mentor-manual.pdf#page=11"], ["국내 대회·문의", "https:\/\/fest.quv.kr/2627BIOBUZZKRC"]]],
+    ["한국로보컵오픈 · RoboCupJunior", "연합팀 후보 · 구조 미션(Rescue Line) 등 종목별 규정",
+      "국내 공고는 고교생 팀 신청을 받습니다. 두 학교 혼성팀이 한 팀으로 등록 가능한지, 소속을 어떻게 표기하는지 한국로보컵협회에 확인하세요.",
+      [["신청 공고", "https:\/\/www.robocupkorea.org/notices/3fcb8588-54e0-81af-ae3c-da886d75fce9"], ["종목별 룰북", "https:\/\/www.robocupkorea.org/notices/40bb8588-54e0-81a0-9c14-c54109c9dd97"]]],
+    ["서울 학생 로봇 대회 (SSRC)", "여러 학교가 함께 제작한 사례",
+      "서울 소재 학교 중심 대회입니다. 경기 지역 학교의 연합 등록은 해당 회차 주최 측 안내를 확인하세요.",
+      [["서울시교육청 대회 영상", "https:\/\/www.youtube.com/watch?v=WMDbB8hvi_0"]]]
+  ]],
+  ["같이 만들 수 있는 공간", [
+    ["광명도서관 메이커스페이스", "광명시 원광명안로 48, 광명도서관 5층 · 02-2680-5416~8",
+      "3D프린터(PLA), 비금속 레이저커터, UV프린터, 진공성형기, 미팅룸. 장비 교육을 이수한 뒤 장비와 공간을 예약하세요. 최근 3D프린터 장비 교육은 14세 이상 대상이었습니다. 두 학교 단체는 동시 이용 인원, 재료비, 인솔 조건을 먼저 문의하세요.",
+      [["시설·장비 보기", "https:\/\/gmlib.gm.go.kr/front/index.php?g_page=intro&m_page=intro04_03"], ["장비·공간 예약", "https:\/\/booking.naver.com/booking/10/bizes/319526"]]],
+    ["서울로봇고 메이커스페이스 거점센터", "서울 강남구 일원동 · 서울로봇고 교내",
+      "강남구가 조성한 교내 제작 공간입니다. 외부 학생 단체 이용, 장비 목록, 인솔과 예약은 서울로봇고 담당교사에게 확인하세요.",
+      [["강남구 개소 안내", "https:\/\/www.gangnam.go.kr/board/B_000031/1072170/view.do?mid=ID01_0313"], ["서울로봇고 홈페이지", "https:\/\/srobot.sen.hs.kr/"]]],
+    ["서초청소년도서관 메이킹 ON", "서울 서초구 · 서초청소년도서관 지하 1층",
+      "3D프린터(PLA)는 공식 안내 기준 시간당 1,000원입니다. 해당 장비 교육을 이수한 도서관 회원이 예약할 수 있습니다. 외부 학교 학생의 회원 자격과 단체 이용은 도서관에 확인하세요.",
+      [["장비·이용 조건", "https:\/\/seocho.seocholib.or.kr/reservationSystemMaker/makerReservationInfo"]]],
+    ["정자유스센터 메이커스페이스", "성남시 분당구 정자동 · 031-729-9555~6",
+      "3D프린터·레이저커터와 교육·회의 공간을 갖췄습니다. 청소년 공동 제작 프로그램과 단체 예약 가능 시간을 교육사업팀에 문의하세요.",
+      [["장비·공간 및 신청 안내", "https:\/\/www.snyouth.or.kr/fmcs/1454"]]]
+  ]]
+];
+function robotGuideSections(groups){
+  return groups.map(([heading, contests]) => {
     const items = contests.map(([name, focus, schedule, links]) => {
       const sources = links.map(([label, url]) => '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>').join(' · ');
       return '<li style="padding:.55rem 0"><b>' + esc(name) + '</b><div>' + esc(focus) + '</div><div class="ev-s">' + esc(schedule) + '</div><div class="ev-s">' + sources + '</div></li>';
     }).join('');
     return '<div><h4>' + esc(heading) + '</h4><ul style="margin:0;padding-inline-start:1.3rem">' + items + '</ul></div>';
   }).join('');
-  return '<section class="panel pad" aria-labelledby="robot-contest-guide"><h3 id="robot-contest-guide">로봇 대회 찾아보기</h3><p class="ev-s">공식 공고를 2026년 12월 9일 확인했습니다. 신청 전 최신 일정과 참가 자격을 확인하세요.</p>' + sections + '</section>';
+}
+function robotExchangeGuide(){
+  return '<section class="panel pad" aria-labelledby="robot-exchange-guide"><h3 id="robot-exchange-guide">서울로봇고와 공동 출전·제작</h3>'
+    + '<p>경기항공고와 서울로봇고 학생이 함께 준비할 대회와 제작 공간입니다. 관심 있는 학생은 희망 종목과 필요한 장비를 담당 선생님에게 알려 주세요.</p>'
+    + '<p class="ev-s">공동 활동 예시 · 두 학교 학생이 CAD·센서·제어 역할을 나누고, 광명도서관에서 센서 브래킷이나 로봇 외장 부품을 출력한 뒤 조립·주행을 시험합니다.</p>'
+    + robotGuideSections(ROBOT_EXCHANGE_GUIDE) + '</section>';
+}
+function robotContestGuide(){
+  return '<section class="panel pad" aria-labelledby="robot-contest-guide"><h3 id="robot-contest-guide">로봇 대회 찾아보기</h3><p class="ev-s">공식 공고를 2026년 12월 9일 확인했습니다. 신청 전 최신 일정과 참가 자격을 확인하세요.</p>' + robotGuideSections(ROBOT_CONTEST_GUIDE) + '</section>';
 }
 function vContests(){
   const up = upcomingContests(), ids = new Set(up.map(x => x.p.id)), past = (D.boardPosts || []).filter(p => p.category === "대회" && !ids.has(p.id));
   return extraHead("대회 정보", "참가할 수 있는 대회와 접수·개최 일정입니다. 일정은 달력과 휴대폰 캘린더에도 자동으로 들어갑니다.", '<button class="btn pri" data-contest-new>+ 대회 등록</button>')
     + `<section class="panel pad">${up.length ? up.map(contestCard).join("") : '<div class="ev-s">예정된 대회가 없습니다. 알고 있는 대회가 있으면 등록해 주세요.</div>'}</section>`
+    + robotExchangeGuide()
     + robotContestGuide()
     + (past.length ? `<details class="panel pad"><summary>지난 대회 ${past.length}건</summary>${past.map(p => `<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(p.subject || p.title)} <span class="ev-s">${esc(p.date ? fmtMD(p.date) : "")}</span></span><button class="btn sm ghost" data-contest-post="${esc(p.id)}">보기</button></div>`).join("")}</details>` : "");
 }
