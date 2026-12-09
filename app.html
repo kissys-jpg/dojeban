@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="b52eca4">
+<meta name="dj-build" content="40cd7d6">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1085,13 +1085,30 @@ const ROBOT_CONTEST_GUIDE = [
       "2026년 9월 5~6일 포항 개최. 다음 회차 참가 자격과 심사 기준은 한국로봇융합연구원 공고 확인.",
       [["대회 요강·수상작", "https:\/\/www.kiro.re.kr/cul/cintro2.asp"]]]
   ]],
-  ["서울로봇고 대회 사례", [
+  ["서울로봇고 출전·입상 기록", [
+    ["제2회 전국 고교생 로봇 기술경진대회", "2026년 · 한국폴리텍대학 로봇캠퍼스, 영천",
+      "서울로봇고와 경기항공고가 각자 출전해 입상했습니다.",
+      [["양교 입상 보도", "https:\/\/www.newsro.kr/articles/1921049"]]],
+    ["직업계고 K-TECH 아이디어 챌린지", "2025년 · 고용노동부",
+      "서울로봇고 로봇제어과와 한강미디어고 웹미디어콘텐츠과가 연합팀으로 출전해 대상을 받았습니다.",
+      [["고용노동부 대회 발표", "https:\/\/www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18308"], ["학교별 참가 결과 보도", "https:\/\/kitpa.org/news/327"]]],
     ["서울 학생 로봇 대회 (SSRC)", "서울 학교 대상 팀 프로젝트 · 로봇 설계·제작과 학교 간 협업",
       "2025년 서울로봇고 2팀 출전. 경기 지역 학교는 해당 연도 다른 지역 참가 조건을 주최 측에 확인하세요.",
       [["서울시교육청 대회 영상", "https:\/\/www.youtube.com/watch?v=WMDbB8hvi_0"], ["서울로봇고 교장 참가 기록", "https:\/\/v.daum.net/v/pGjPTzIk7f"]]],
+    ["전국기능경기대회 모바일로보틱스", "2024년 · 국가 기능경기",
+      "서울로봇고 학생 출전·입상이 교육 사례 연구에서 확인됩니다.",
+      [["출전·입상 연구", "https:\/\/www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003210119"]]],
+    ["제40회 국제기능올림픽 모바일로보틱스", "2009년 · 국제 기능경기",
+      "서울로봇고 학생들이 한국 대표로 출전해 종목 금메달을 수상했습니다.",
+      [["대한민국 정책브리핑", "https:\/\/www.korea.kr/news/policyNewsView.do?newsId=148686499"]]]
+  ]],
+  ["서울로봇고 교내·주최 대회", [
     ["서울로봇고 로봇캡스톤디자인대회", "교내 프로젝트 사례 · 로봇 작품 발표와 시연 참고",
-      "2026학년도 교내 본선 영상. 비슷한 제작·발표 프로젝트를 준비할 때 참고하세요.",
-      [["서울로봇고 공식 본선 영상", "https:\/\/www.youtube.com/watch?v=qY6GKAHK7uo"]]]
+      "학교가 공개한 2024년 발표와 2026년 본선입니다.",
+      [["2026학년도 본선", "https:\/\/www.youtube.com/watch?v=qY6GKAHK7uo"], ["2024학년도 우수작 발표", "https:\/\/www.youtube.com/watch?v=aA_guvBOilE"]]],
+    ["제18회 서울로봇경진대회", "2026년 · 서울로봇고 주최",
+      "학교가 배포한 대회 계획과 탁상용 로봇팔 종목 규정을 볼 수 있습니다.",
+      [["개최 공문·종목 규정", "https:\/\/school.cbe.go.kr/jecheon-m/M010601/view/5786386?s_idx=10"]]]
   ]]
 ];
 const ROBOT_EXCHANGE_GUIDE = [
@@ -2577,8 +2594,8 @@ function vRoster(){
  const list=all.filter(r=>rosterGroup==='all'||r.group===rosterGroup).sort((a,b)=>o[a.group]-o[b.group]||String(a.klass).localeCompare(String(b.klass))||a.name.localeCompare(b.name,'ko'));
  if(isViewer()||isGuest())return extraHead('학생 명단','학생 구분과 방과후 참여 현황입니다.')+'<section class="panel pad">'+list.map(r=>'<p><b>'+esc(r.name)+'</b> · '+esc(GROUP[r.group])+' · '+esc(r.klass)+'</p>').join('')+'</section>';
  for(const name of rosterSelected)if(!all.some(r=>r.name===name))rosterSelected.delete(name);
- return '<div class="sec-h"><div><h2>학생 명단</h2><p>학년과 도제 참여 구분은 별개입니다. 학습근로자에서 제외하면 일반학생으로 남아 계속 로그인할 수 있습니다.</p></div><button class="btn pri" data-new="student">+ 학생 추가</button></div>'+
- '<section class="panel pad"><div class="fgrid">'+sel('현재 구분','rosterGroup',[['all','전체 학생'],...Object.entries(GROUP)],rosterGroup).replace('name="rosterGroup"','id="rosterGroup"')+sel('선택 학생을 변경할 구분','rosterNewGroup',Object.entries(GROUP),'general').replace('name="rosterNewGroup"','id="rosterNewGroup"')+'</div><div class="row" style="margin-top:12px"><span class="chip">선택 '+rosterSelected.size+'명</span><button class="btn" data-roster-all>현재 목록 전체 선택</button><button class="btn" data-roster-clear>선택 해제</button><button class="btn pri" data-roster-group>선택 학생 구분 변경</button><button class="btn danger" data-roster-delete>선택 학생 명단 삭제</button></div><p class="ev-s">일반학생·예비학생으로 변경해도 계정과 과거 기록은 유지됩니다. 명단 삭제 시 로그인이 중지되며 훈련·출결·제출 기록은 보존됩니다.</p></section>'+
+ return '<div class="sec-h"><div><h2>학생 명단</h2><p>학년과 도제 참여 구분은 별개입니다. 학습근로자에서 제외하면 일반학생으로 남아 계속 로그인할 수 있습니다.</p></div><div class="row"><button class="btn pri" data-new="student">+ 학생 추가</button><button class="btn danger" data-roster-delete '+(rosterSelected.size?'':'disabled')+'>선택 학생 일괄 삭제</button></div></div>'+
+ '<section class="panel pad"><p>목록에서 학생 여러 명을 체크한 뒤 위의 <b>선택 학생 일괄 삭제</b>를 누르세요.</p><div class="fgrid">'+sel('현재 구분','rosterGroup',[['all','전체 학생'],...Object.entries(GROUP)],rosterGroup).replace('name="rosterGroup"','id="rosterGroup"')+sel('선택 학생을 변경할 구분','rosterNewGroup',Object.entries(GROUP),'general').replace('name="rosterNewGroup"','id="rosterNewGroup"')+'</div><div class="row" style="margin-top:12px"><span class="chip">선택 '+rosterSelected.size+'명</span><button class="btn" data-roster-all>현재 목록 전체 선택</button><button class="btn" data-roster-clear>선택 해제</button><button class="btn pri" data-roster-group>선택 학생 구분 변경</button></div><p class="ev-s">일반학생·예비학생으로 변경해도 계정과 과거 기록은 유지됩니다. 명단 삭제 시 로그인이 중지되며 훈련·출결·제출 기록은 보존됩니다.</p></section>'+
  '<section class="panel tbl-wrap">'+(list.length?'<table><thead><tr><th>선택</th><th>이름</th><th>구분</th><th>학년반</th><th>방과후</th><th>관리</th></tr></thead><tbody>'+list.map(r=>'<tr><td><input type="checkbox" data-roster-check="'+esc(r.name)+'" aria-label="'+esc(r.name)+' 선택" '+(rosterSelected.has(r.name)?'checked':'')+'></td><td><b>'+esc(r.name)+'</b></td><td>'+groupChip(r.group)+'</td><td>'+esc(r.klass)+'</td><td>'+(r.afterschool?'참여':'미참여')+'</td><td><div class="row"><button class="btn sm ghost" data-stprivate="'+r.row+'">개인정보</button><button class="btn sm ghost" data-editst="'+r.row+'">수정</button>'+(r.group==='learner'?'<button class="btn sm" data-exclude-learner="'+r.row+'">학습근로자 제외</button>':'')+'<button class="btn sm ghost" data-delst="'+r.row+'">삭제</button></div></td></tr>').join('')+'</tbody></table>':emptyBox('해당 구분의 학생이 없습니다'))+'</section>'+(!D.studentLoginRequired?'<section class="panel pad row"><button class="btn" data-makepins>빈 PIN 자동 생성</button><button class="btn" data-copypins>이름·PIN 복사</button></section>':'');
 }
 function rosterManageDlg(students,mode,group){
@@ -2773,7 +2790,7 @@ async function actUpload(action,payload,msg){try{payload.upload=await readUpload
 async function downloadExtra(id){
   try{const f=await call('downloadFile',{id});const bytes=Uint8Array.from(atob(f.base64),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){toast(e.message);}
 }
-function vRegister(){return attendanceSummary()+vRegisterOriginal();}
+function vRegister(){return (T()&&!isViewer()?'<p><button class="btn" data-go="roster">학생 명단 · 일괄 삭제</button></p>':'')+attendanceSummary()+vRegisterOriginal();}
 function vAttendance(scope='train'){prepareAttendanceScope(scope);return attendanceSummary(scope)+vAttendanceOriginal(scope);}
 function vAttendanceOriginal(scope='train'){
   const train = scope === 'train';
