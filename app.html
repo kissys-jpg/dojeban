@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="9bd740d">
+<meta name="dj-build" content="646f4cd">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2522,7 +2522,10 @@ function sharedCareerPanel(){
  const d=careerSharedData;
  const peers=careerPeerNames.length?'<section class="panel pad" aria-label="학생 공유 포트폴리오"><h2>학생 공유 포트폴리오</h2><div class="row">'+careerPeerNames.map(name=>'<button class="btn" data-career-peer="'+esc(name)+'">'+esc(name)+'</button>').join('')+'</div>'+(careerPeerError?'<p role="alert">'+esc(careerPeerError)+'</p>':careerPeerView?'<h3>'+esc(careerPeerView.title)+'</h3>'+careerBlocks(careerPeerView.blocks):'')+'</section>':'';
  if(!d)return peers;
- return '<section class="panel pad career-notion" aria-label="공유 포트폴리오"><h2>'+esc(d.name)+' 포트폴리오</h2>'+(d.unavailable?'<p>노션에서 이 페이지의 읽기 연결을 허용하면 본문이 여기에 표시됩니다.</p>':'<h3>'+esc(d.title)+'</h3>'+careerBlocks(d.blocks)+(d.truncated?'<p class="ev-s">자료가 길어 일부만 표시했습니다.</p>':''))+'</section>'+peers;
+ const published=d.embedUrl&&d.originalUrl
+   ? '<iframe style="display:block;width:100%;height:clamp(460px,72vh,820px);border:0" title="공유 노션 포트폴리오" src="'+esc(d.embedUrl)+'" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe><p><a href="'+esc(d.originalUrl)+'" target="_blank" rel="noopener noreferrer">노션 원본 열기 ↗</a></p>'
+   : '';
+ return '<section class="panel pad career-notion" aria-label="공유 포트폴리오"><h2>'+esc(d.name)+' 포트폴리오</h2>'+(published||(d.unavailable?'<p>노션에서 이 페이지의 읽기 연결을 허용하면 본문이 여기에 표시됩니다.</p>':'<h3>'+esc(d.title)+'</h3>'+careerBlocks(d.blocks)+(d.truncated?'<p class="ev-s">자료가 길어 일부만 표시했습니다.</p>':'')))+'</section>'+peers;
 }
 function hydrateSharedCareerNotion(){
  if(!careerNotionDepartment||careerSharedLoaded||careerSharedPending)return;
@@ -2612,7 +2615,7 @@ function anonDlg(){
     async fd => { if (!ANON_GROUPS[fd.category]) { toast('글 구분을 선택해 주세요'); return false; } try { const uploads = await readDraftUploads(); return await act("anonPost", { ...fd, uploads }, "올렸습니다"); } catch (e) { toast(e.message); return false; } });
 }
 
-/* ---------- 구매요청 ---------- */
+ 
 let bomProject="all",bomTeam="all",purchaseLinks=null,purchaseLinksPending=null,purchaseLinksError="";
 function purchaseLinkButtons(){if(purchaseLinks)return [["bom","시트 열기 ↗"],["edufine","에듀파인용 시트 ↗"],["projects","프로젝트별 부품 ↗"]].filter(([k])=>purchaseLinks[k]).map(([k,label])=>'<a class="btn" href="'+esc(purchaseLinks[k])+'" target="_blank" rel="noopener">'+label+'</a>').join('');return purchaseLinksError?'<span class="ev-s">'+esc(purchaseLinksError)+'</span><button class="btn" data-purchase-links-retry>시트 주소 다시 확인</button>':'<button class="btn" disabled>시트 주소 확인 중…</button>';}
 function hydratePurchaseLinks(){if(!D||!T()||tab!=="purchases"||purchaseLinks||purchaseLinksPending||purchaseLinksError)return;purchaseLinksPending=call("purchaseSheetLinks").then(r=>{purchaseLinks=r;}).catch(e=>{purchaseLinksError=e.message;}).finally(()=>{purchaseLinksPending=null;const el=$('#purchaseLinks');if(el)el.innerHTML=purchaseLinkButtons();});}
