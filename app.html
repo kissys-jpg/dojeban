@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="2f09fb0">
+<meta name="dj-build" content="f3e4988">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1745,16 +1745,18 @@ function activityFeedRow(v){
 }
 function todayActivityVideos(){
  if(isGuest()||isViewer()||D.loginDisabled)return "";
- const recent=D.homeOnly?(D.activityVideos||[]):(D.boardPosts||[]).filter(p=>p.category==="프로젝트"&&hasActivityVideo(p))
-  .sort(activityVideoNewest).slice(0,3).map(p=>({id:p.id,title:p.title,subject:p.subject,date:p.date||String(p.at||"").slice(0,10),youtube:youtubeIds(p.body,p.link).length>0,attached:(p.files||[]).some(isVideoFile)}));
+ const candidates=D.homeOnly?(D.activityVideos||[]):(D.boardPosts||[]).filter(p=>p.category==="프로젝트"&&hasActivityVideo(p))
+  .sort(activityVideoNewest);
+ const more=D.homeOnly?(D.activityVideosMore??candidates.length>=3):candidates.length>4;
+ const recent=D.homeOnly?candidates:candidates.slice(0,4).map(p=>({id:p.id,title:p.title,subject:p.subject,date:p.date||String(p.at||"").slice(0,10),youtube:youtubeIds(p.body,p.link).length>0,attached:(p.files||[]).some(isVideoFile)}));
  if(!recent.length)return "";
  const seen=new Set(recent.map(v=>v.id)),videos=recent.concat(activityFeed.items.filter(v=>!seen.has(v.id)));
  return '<section class="panel home-activity-videos" aria-label="활동 영상"><div class="row pad"><h2 class="label">활동 영상</h2><span class="spacer"></span><button class="btn sm ghost" data-home-videos>영상 전체 보기</button></div>'
   +'<div data-feed-items>'+videos.map(activityFeedRow).join('')+'</div>'
-  +'<div data-feed-end>'+activityFeedEnd(recent.length)+'</div></section>';
+  +'<div data-feed-end>'+activityFeedEnd(more)+'</div></section>';
 }
-function activityFeedEnd(firstCount){
- if(activityFeed.done||firstCount<3)return "";
+function activityFeedEnd(more=true){
+ if(activityFeed.done||!more)return "";
  if(activityFeed.pending)return '<p class="pad ev-s" role="status">지난 영상을 불러오는 중…</p>';
  return '<button type="button" class="btn sm activity-feed-more" data-feed-more>'+ (activityFeed.error?'다시 불러오기':'지난 영상 더 보기')+'</button>';
 }
@@ -1776,7 +1778,7 @@ async function loadActivityFeed(){
  if(!items||!end||state.pending||state.done)return;
  const after=items.lastElementChild?.querySelector('[data-home-video]')?.dataset.homeVideo;
  if(!after)return;
- state.pending=true;state.error=false;end.innerHTML=activityFeedEnd(3);
+ state.pending=true;state.error=false;end.innerHTML=activityFeedEnd();
  try{
   const page=await call('activityVideoPage',{after});
   if(state!==activityFeed)return;
@@ -1793,7 +1795,7 @@ async function loadActivityFeed(){
   if(state===activityFeed){
    state.pending=false;
    const current=$('[data-feed-end]');
-   if(current){current.innerHTML=activityFeedEnd(3);hydrateActivityFeed();}
+   if(current){current.innerHTML=activityFeedEnd();hydrateActivityFeed();}
   }
  }
 }
