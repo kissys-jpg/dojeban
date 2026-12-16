@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="75ae472">
+<meta name="dj-build" content="f8ce36e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,6 +135,38 @@ a.lnk{color:var(--info);overflow-wrap:anywhere}
 
  
 .notice{padding:16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.nt-guide{display:grid;gap:6px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.nt-guide>.body{color:var(--muted);font-size:14px;padding-bottom:4px}
+.nt-section{border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere;background:var(--surface);min-width:0}
+.nt-section>summary{cursor:pointer;display:flex;align-items:center;gap:9px;padding:12px;font-weight:600;line-height:1.5;list-style:none}
+.nt-section>summary::-webkit-details-marker{display:none}
+.nt-section>summary:after{content:"+";margin-left:auto;color:var(--muted);font-size:18px;line-height:1}
+.nt-section[open]>summary:after{content:"−"}
+.nt-section>summary small{font-size:12px;white-space:nowrap;font-weight:500;color:var(--muted)}
+.nt-section>div{padding:4px 12px 12px;line-height:1.65}
+.nt-date>summary{color:var(--info);background:var(--info-bg);border-radius:9px}
+.nt-date>summary b{flex:none;font-variant-numeric:tabular-nums}
+.nt-task,.nt-time{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.nt-task:last-child,.nt-time:last-child{border:0}
+.nt-task input{width:18px;height:18px;flex:none;margin:3px 0;accent-color:var(--ok)}
+.nt-task:has(input:checked){color:var(--ok)}
+.nt-time b{min-width:6.7em;font-size:13px;color:var(--info);font-variant-numeric:tabular-nums}
+.nt-line{padding:5px 0}
+.nt-full[open]>summary span{display:none}
+.nt-full>summary span{font-weight:400}
+.nt-actions{background:var(--ok-bg);padding:12px;border-radius:10px;color:var(--ok);justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nt-answer{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt-answer b{color:var(--info);font-size:13px}
+.nt-error{color:var(--bad);margin:0}
+.nt-error:empty{display:none}
+#dlgForm:has(.nt-error){gap:10px}
+#dlgForm:has(.nt-error) textarea{min-height:68px}
+#dlgForm:has(.nt-error) .dlg-act{position:sticky;bottom:0;z-index:1;background:var(--surface);padding:10px 0;border-top:1px solid var(--line)}
+#dlgForm:has(.nt-error) p{margin:0}
+#dlgForm:has(.nt-error) .dropzone{padding:10px}
+[data-nt-list] .nt-section{margin:8px 0}
+[data-nt-file]{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){.nt-time{display:grid;gap:2px}.nt-section>summary{padding:10px;font-size:14px}.nt-date>summary b{max-width:42%}}
 .notice:last-child{border-bottom:0}
 .notice h3{font-size:16px;font-weight:600}
 .notice .body,.board-body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch}
@@ -1709,8 +1741,8 @@ function noticeReadingHeading(n){
 function openNoticeItem(id){noticeOpen=id;boardOpen=null;return go((D.trainingNotices||[]).some(n=>n.id===id)?"training":(D.contestResources||[]).some(n=>n.id===id)?"contest":"notices");}
 function allNoticeItems(){return [...(D.notices||[]),...(D.contestResources||[]),...(D.trainingNotices||[])];}
 function todayNoticeRow(n){
- const info=noticeReadingInfo(n),context=info?info.context:(n.subject||n.relationLabel||n.category||""),summary=info?info.summary:String(n.body||"").replace(/\s+/g," ").trim().slice(0,160);
- return '<details class="today-notice" name="today-notices" data-today-notice="'+esc(n.id)+'"><summary title="'+esc(n.title)+'"><span class="today-notice-copy">'+(context?'<span class="today-notice-context">'+esc(context)+(info?' <span class="notice-ai">AI 작성·정리</span>':"")+'</span>':"")+'<span class="today-notice-title">'+esc(n.title)+(consentPending(n)?'<span class="consent-badge">동의 필요</span>':"")+'</span>'+(summary?'<span class="today-notice-preview">'+esc(summary)+'</span>':"")+'</span><time class="meta">'+esc(String(n.at||"").slice(5,10).replace("-","/"))+'</time><span class="today-notice-arrow" aria-hidden="true">▸</span></summary><div data-today-notice-content></div></details>';
+ const guide=noticeParts(n.body),info=noticeReadingInfo(n),context=info?info.context:(n.subject||n.relationLabel||n.category||""),summary=info?info.summary:guide.parts.length>=2?[guide.lead,guide.parts.filter(p=>!p.day).slice(0,3).map(p=>p.label).join(" · ")].filter(Boolean).join(" — ").slice(0,120):String(n.body||"").replace(/\s+/g," ").trim().slice(0,160);
+ return '<details class="today-notice" name="today-notices" data-today-notice="'+esc(n.id)+'"><summary title="'+esc(n.title)+'"><span class="today-notice-copy">'+(context?'<span class="today-notice-context">'+esc(context)+(info?' <span class="notice-ai">AI 작성·정리</span>':"")+'</span>':"")+'<span class="today-notice-title">'+esc(n.title)+(n.submission&&n.submission!=="closed"&&noticeSubmitBar(n)?'<span class="chip ok">제출 가능</span>':"")+(consentPending(n)?'<span class="consent-badge">동의 필요</span>':"")+'</span>'+(summary?'<span class="today-notice-preview">'+esc(summary)+'</span>':"")+'</span><time class="meta">'+esc(String(n.at||"").slice(5,10).replace("-","/"))+'</time><span class="today-notice-arrow" aria-hidden="true">▸</span></summary><div data-today-notice-content></div></details>';
 }
 
 document.addEventListener("toggle",e=>{const el=e.target;if(!el.matches?.('[data-today-notice]')||!el.open)return;const body=el.querySelector('[data-today-notice-content]'),n=allNoticeItems().find(n=>n.id===el.dataset.todayNotice);if(body&&!body.children.length&&n){body.innerHTML=noticeCard(n);hydrateNoticeImages();hydrateFileImages();hydrateInlineVideos();hydrateNoticeEmbeds();}},true);
@@ -1900,6 +1932,8 @@ function noticeDlg(n={}){
  +'<div class="fgrid">'+sel('분류','category',NOTICE_CATEGORIES.map(s=>[s,s]),n.category||'일반 안내')+targetSel(n.target)+'</div>'
  +field('제목','title',n.title||'','text','required maxlength="120" id="f-title"')+area('전달 내용·안내','body',introNoticeBody(n)||'',5000).replace('<textarea ','<textarea id="f-body" placeholder="카톡에서 복사한 내용을 붙여넣으세요" ')
  +'<div class="fgrid">'+sel('관련 프로젝트·자격증·대회','relation',noticeRelatedOptions(n),n.relation||'')+field('주제 (선택)','subject',n.subject||'','text','maxlength="100" placeholder="예: 스마트팜, 실기 준비, 박람회"')+'</div>'
+ +sel('이 공지에서 학생 제출 받기','submission',[['','받지 않음'],['work','글 또는 파일'],['visit','직무체험 활동지 또는 파일'],['closed','접수 마감 · 내역 유지']],n.submission||'')
+ +'<div class="ev-s">대상 학생만 제출할 수 있습니다. 확인 기한과 별개로, 접수를 끝낼 때는 접수 마감을 선택하세요.</div>'
  +embedPickerHtml(n)
  +area('참가자 동의 받기 (선택 · 쓰면 공지 맨 위에 동의 버튼이 생김)','consent',n.consent||'',1500).replace('<textarea ','<textarea placeholder="예: 대회 발표 영상(학생 얼굴·목소리 포함)을 알림판·유튜브(일부 공개)에 게시하는 데 동의합니까?" ')
  +area('관련 링크 (한 줄에 하나, 최대 8개)','linksText',(n.links||[]).join('\n'),8000)+'<button type="button" class="btn sm ghost" data-notice-extract-links>본문에서 링크 가져오기</button>'
@@ -1912,6 +1946,11 @@ function noticeDlg(n={}){
 }
 $('#main').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+ if(x.ntSend||x.ntHistory){
+  const item=allNoticeItems().find(n=>n.id===(x.ntSend||x.ntHistory));
+  if(item&&noticeSubmitBar(item))return x.ntSend?submitNoticeDlg(item):noticeHistoryDlg(item);
+  return;
+ }
  if(x.noticeFilter){noticeFilter=x.noticeFilter;noticeOpen=null;return render();}
  if(x.noticeOpen)return openNoticeItem(x.noticeOpen);
  if(x.noticeBack!==undefined){noticeOpen=null;return render();}
@@ -1965,6 +2004,107 @@ async function hydrateNoticeEmbeds(){
   }catch(err){if(grid.isConnected)grid.innerHTML='<p class="ev-s">앨범을 불러오지 못했습니다.</p>';}
  }
 }
+const NOTICE_FIELDS={day:"참여일",before:"출발 전 · 기업과 질문",onsite:"현장 · 작업과 답변",after:"체험 후 · 진로와 실습",answer:"작성 내용"};
+function noticeParts(text){
+ const parts=[],lead=[];
+ for(const line of String(text||"").split(/\r?\n/)){
+  const title=line.trim().match(/^(?:■\s*(.+)|【(.+)】)$/);
+  if(title){
+   const label=title[1]||title[2],date=label.match(/^\d{1,2}\s*[.월/]\s*\d{1,2}(?:\s*[.일])?\s*(?:\([월화수목금토일]\))?/);
+   parts.push({label,day:date?date[0].trim():"",lines:[]});
+  }else (parts.length?parts[parts.length-1].lines:lead).push(line);
+ }
+ return {lead:lead.join("\n").trim(),parts};
+}
+function noticeLine(line){
+ const s=line.trim();
+ if(!s)return "";
+ if(/^□/.test(s))return '<label class="nt-task"><input type="checkbox"><span>'+esc(s.slice(1).trim())+'</span></label>';
+ const time=s.match(/^(\d{1,2}:\d{2}(?:\s*[~–-]\s*\d{1,2}:\d{2})?)\s+(.+)/);
+ if(time)return '<div class="nt-time"><b>'+esc(time[1])+'</b><span>'+esc(time[2])+'</span></div>';
+ return '<div class="nt-line">'+esc(s)+'</div>';
+}
+function noticeGuide(n){
+ const text=String(introNoticeBody(n)||"").trim();
+ if(!text)return "";
+ const {lead,parts}=noticeParts(text);
+ if(parts.length>=2){
+  const blocks=parts.map(p=>{
+   const count=p.lines.filter(l=>/^\s*□/.test(l)).length;
+   let heading=esc(p.label);
+   if(p.day)heading='<b>'+esc(p.day)+'</b><span>'+esc(p.label.slice(p.day.length).replace(/^\s*\|?\s*/,""))+'</span>';
+   return '<details class="nt-section'+(p.day?' nt-date':'')+'"><summary>'+heading+(count?'<small>'+count+'개 항목</small>':'')+'</summary><div>'+p.lines.map(noticeLine).join("")+'</div></details>';
+  }).join("");
+  return '<div class="nt-guide">'+(lead?'<div class="body">'+esc(lead)+'</div>':'')+blocks+'</div>';
+ }
+ const body='<div class="body">'+esc(text)+'</div>';
+ if(text.length<=230)return body;
+ const first=text.split(/\n/)[0].slice(0,100);
+ return '<details class="nt-section nt-full"><summary><span>'+esc(first)+(first.length<text.split(/\n/)[0].length?'…':'')+'</span><small>전체 내용</small></summary>'+body+'</details>';
+}
+function noticeSubmitBar(n){
+ if(isGuest()||isViewer()||!n.submission)return "";
+ const id=esc(n.id),closed=n.submission==="closed",visit=n.submission==="visit";
+ if(!T()&&!matches(n.target,myGroup()))return "";
+ const history='<button class="btn sm" data-nt-history="'+id+'">'+(T()?'제출 현황':'내 제출 내역')+'</button>';
+ return '<div class="nt-actions row">'+(T()||closed?'<b>'+(closed?'접수 마감':visit?'활동지 접수 중':'제출 접수 중')+'</b>':'<button class="btn pri" data-nt-send="'+id+'">'+(visit?'활동지 작성·제출':'바로 제출')+'</button>')+history+'</div>';
+}
+function noticeAnswerView(a){
+ return Object.entries(NOTICE_FIELDS).map(([k,label])=>a[k]?'<div class="nt-answer"><b>'+esc(label)+'</b><div>'+esc(a[k])+'</div></div>':'').join("");
+}
+const noticeAccept=".pdf,.png,.jpg,.jpeg,.heic,.webp,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip";
+function submitNoticeDlg(n,day=""){
+ const visit=n.submission==="visit",days=noticeParts(n.body).parts.filter(p=>p.day),request=newUid();
+ const when=days.length?sel('참여일','day',[['','참여 날짜 선택'],...days.map(p=>[p.day,p.day])],day).replace('name="day"','name="day" required'):field('참여일','day',day,'date');
+ const fields=visit?when+area('출발 전 · 기업이 하는 일과 궁금한 점','before','',2000)+area('현장 · 본 작업과 검사 기준, 질문에 대한 답','onsite','',2000)+area('체험 후 · 관심 직무와 다음에 연습할 기술','after','',2000):area("작성 내용","answer","",2000);
+ openDlg(visit?"활동지 작성·제출":"공지에 제출",
+  '<strong>'+esc(n.title)+'</strong><p class="ev-s">지금 작성한 부분만 내거나 사진·파일로 제출하세요. 나중에 추가로 낼 수 있습니다. 본인과 선생님만 볼 수 있습니다.</p>'+
+  fields+filePicker(5,"",true).replace(FILE_ACCEPT,noticeAccept)+
+  '<div class="ev-s">파일 5개까지 · 개당 8MB · 합계 20MB<br>사진, PDF, 한글, Word, Excel, PowerPoint, TXT, ZIP</div><p class="nt-error" role="alert"></p>',
+  '제출하기',async fd=>{
+   const status=form.querySelector('.nt-error'),ok=form.querySelector('#dlgOk');
+   try{
+    if(!draftFiles.length&&!['answer','before','onsite','after'].some(k=>String(fd[k]||'').trim()))throw Error('내용을 적거나 파일을 선택해 주세요.');
+    if(draftFiles.some(f=>f.size>8388608||!noticeAccept.split(',').includes('.'+f.name.split('.').pop().toLowerCase())))throw Error('지원하는 형식과 파일당 8MB 제한을 확인해 주세요.');
+    status.textContent="";
+    ok.textContent="제출 중…";
+    const uploads=await readDraftUploads(20);
+    const result=await call('noticeSubmit',{id:n.id,mode:n.submission,request,...fd,uploads});
+    if(!status.isConnected||!dlg.open)return true;
+    draftFiles=[];renderDraftFiles();
+    openDlg("제출 완료",'<div class="nt-actions"><b>'+esc(result.at)+' 접수</b><p>'+esc(n.title)+'</p>'+esc(fd.day||"")+(uploads.length?' · 파일 '+uploads.length+'개':'')+'</div><p>내 제출 내역에서 확인할 수 있습니다.</p><button type="button" class="btn" data-nt-more>이어서 제출</button>','닫기',()=>true);
+    form.querySelector('[data-close]').hidden=true;
+    form.querySelector('[data-nt-more]').onclick=()=>submitNoticeDlg(n,fd.day||"");
+    return false;
+   }catch(err){status.textContent=err.message;status.scrollIntoView({block:"center"});return false;}
+  });
+}
+async function noticeHistoryDlg(n){
+ const teacher=T(),owner=D.me.name;
+ openDlg(teacher?'제출 현황':'내 제출 내역','<b>'+esc(n.title)+'</b><div data-nt-list role="status">제출 내역을 확인하고 있습니다…</div>','닫기',()=>true);
+ form.querySelector('[data-close]').hidden=true;
+ const box=form.querySelector('[data-nt-list]');
+ try{
+  const rows=await call("noticeReceipts",{id:n.id});
+  if(!box.isConnected||!dlg.open||D?.me?.name!==owner)return;
+  const names=new Set(rows.map(r=>r.name));
+  box.innerHTML=(rows.length?'<p>'+(teacher?'제출 '+names.size+'명 · ':'')+'총 '+rows.length+'건 · 최근 제출순</p>':'<p>아직 제출한 내용이 없습니다.</p>')+
+   rows.map((r,i)=>'<details class="nt-section" '+(!teacher&&i===0?'open':'')+'><summary><span>'+esc([teacher?r.name:"",r.answers.day,r.at].filter(Boolean).join(" · "))+'</span><small>파일 '+r.files.length+'개</small></summary><div>'+noticeAnswerView(r.answers)+r.files.map((file,j)=>'<button type="button" class="btn sm" data-nt-row="'+i+'" data-nt-file="'+j+'">'+esc(file)+' 받기</button>').join('')+'</div></details>').join('');
+  if(!teacher&&n.submission!=="closed"){
+   const more=document.createElement("button");more.type="button";more.className="btn pri";more.textContent=rows.length?"이어서 제출":"바로 제출";more.onclick=()=>submitNoticeDlg(n,rows[0]?.answers.day||"");box.append(more);
+  }
+  box.addEventListener("click",async e=>{
+   const btn=e.target.closest("[data-nt-file]");if(!btn)return;
+   btn.disabled=true;
+   try{
+    const f=await call("noticeReceipts",{id:n.id,receipt:rows[Number(btn.dataset.ntRow)].id,index:Number(btn.dataset.ntFile)});
+    if(!box.isConnected||!dlg.open||D?.me?.name!==owner)return;
+    const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(f.base64),c=>c.charCodeAt(0))],{type:f.mime}));
+    const a=document.createElement("a");a.href=url;a.download=f.name;box.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+   }catch(err){toast(err.message);}finally{btn.disabled=false;}
+  });
+ }catch(err){box.textContent=err.message;}
+}
 function noticeCard(n){
   let foot = "";
   if (T()){
@@ -1977,7 +2117,7 @@ function noticeCard(n){
       foot += `<div class="readers"><b>확인</b> ${seen.length ? seen.map(a => `${esc(a.name)} <span class="num">${esc(a.at.slice(5))}</span>`).join(" · ") : "없음"}<br><b>미확인</b> ${un.length ? esc(un.join(", ")) : "없음"}</div>`; }
   } else foot = isGuest()||!matches(n.target,myGroup()) ? "" : D.myAcks.includes(n.id) ? `<span class="ack-ok">✓ 확인함</span>` : `<div><button class="btn sm pri" data-ack="${esc(n.id)}">확인했어요</button></div>`;
   return `<article class="notice"><div class="row">${noticePinned(n) ? '<span class="chip pin">고정</span>' : noticeEnded(n)?'<span class="chip">종료된 안내</span>':""}${targetChip(n.target)}<span class="meta">${esc(n.at)}${n.due ? ` · 기한 ${esc(fmtMD(n.due))}` : ""}</span></div>
-    ${noticeReadingHeading(n)}${shareButton("notice",n.id)}<h3><button class="notice-title" data-notice-open="${esc(n.id)}">${esc(n.title)}</button></h3>${youtubeEmbedsHtml(n.body,n.links||[])}${videoCardsHtml(n.files||[],'notice')}${consentBoxHtml(n)}${n.body ? `<div class="body">${esc(introNoticeBody(n))}</div>` : ""}${noticeEmbedsHtml(n)}${noticeExtras(n)}${foot}</article>`;
+    ${noticeReadingHeading(n)}${shareButton("notice",n.id)}<h3><button class="notice-title" data-notice-open="${esc(n.id)}">${esc(n.title)}</button></h3>${youtubeEmbedsHtml(n.body,n.links||[])}${videoCardsHtml(n.files||[],'notice')}${consentBoxHtml(n)}${noticeSubmitBar(n)}${noticeGuide(n)}${noticeEmbedsHtml(n)}${noticeExtras(n)}${foot}</article>`;
 }
 function vNotices(){
  if(noticeOpen){const n=D.notices.find(n=>n.id===noticeOpen);if(n)return '<div class="row" style="margin-bottom:12px"><button class="btn ghost" data-notice-back>‹ 공지 목록으로</button></div><section class="panel">'+noticeCard(n)+'</section>';noticeOpen=null;}
@@ -3383,6 +3523,10 @@ $('#main').addEventListener('click',e=>{
  
 const dlg = $("#dlg"), form = $("#dlgForm"); let onSubmit = null;
 dlg.addEventListener("close",()=>{
+ if(!dlg.open&&form.querySelector(".nt-error,[data-nt-list],[data-nt-more]")){
+  if(form.querySelector(".nt-error")){draftFiles=[];renderDraftFiles();}
+  form.replaceChildren();
+ }
  const result=form.querySelector("#studentResetResult");
  if(!result)return;
  form.querySelectorAll("input[type=password]").forEach(el=>{el.value="";});
@@ -3427,7 +3571,8 @@ form.addEventListener("submit", async e => {
   const ok = $("#dlgOk"); ok.disabled = true; ok.textContent = "저장 중…";
   const r = await onSubmit(fd);
   if (upBatch && !upBatch.closed) { if (r === false) upBatch.items.forEach(it => { if (it.state !== "ok") { it.state = "bad"; it.text = "저장하지 못했습니다"; } }); upEnd(); }
-  if (r === false){ ok.disabled = false; ok.textContent = "다시 저장"; } else dlg.close();
+  if(!ok.isConnected)return;
+  if (r === false){ ok.disabled = false; ok.textContent = form.querySelector(".nt-error")?"다시 제출":"다시 저장"; } else dlg.close();
 });
 const opt = (v, cur, l) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`;
 const targetSel = cur => `<label class="fld"><span>대상</span><select name="target" id="f-target">${Object.entries(TARGET).map(([k,l]) => opt(k, cur || "all", l)).join("")}</select></label>`;
