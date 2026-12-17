@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="ae1b0cd">
+<meta name="dj-build" content="86d4b83">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,6 +170,20 @@ a.lnk{color:var(--info);overflow-wrap:anywhere}
 .vf-research{margin:10px 0;border:1px solid var(--line);padding:10px;border-radius:10px;min-width:0}
 .vf-research legend{font-weight:700;padding:0 5px}
 .vf-research textarea{min-height:4.7em;height:4.7em;resize:vertical}
+.vf-how{border:1px solid var(--line);border-radius:12px;padding:12px 15px}
+.vf-how summary,.vf-dialog summary{font-weight:700;cursor:pointer;color:var(--info)}
+.vf-how ol{padding-left:1.45em;margin:8px 0 0}
+.vf-how li+li{margin-top:7px}
+.vf-steps{list-style:none;counter-reset:guide;display:grid;gap:14px;padding:0;margin:0;font-size:15px}
+.vf-steps li{counter-increment:guide;position:relative;padding-left:36px}
+.vf-steps li:before{content:counter(guide);position:absolute;left:0;top:0;background:var(--vf-tint);color:var(--vf-color);font-size:14px;font-weight:bold;line-height:27px;border-radius:50%;width:27px;text-align:center}
+.vf-steps b{display:block;margin-bottom:2px}
+.vf-steps a{display:block;padding:5px 0}
+.vf-principle{padding:13px 15px;background:var(--vf-tint);color:#142c42;border-radius:12px;font-size:15px}
+.vf-principle b{display:block;color:var(--vf-color);font-size:16px;margin-bottom:5px}
+.vf-dialog{border-top:1px solid var(--line);padding-top:10px}
+.vf-dialog summary{padding:5px 0}
+.vf-dialog p{padding:10px 12px;margin-top:6px;border-left:3px solid var(--vf-color);font-size:15px}
 .vf-body p strong,.vf-quiz strong{display:block;font-size:14px;margin:0 0 2px;color:var(--info)}
 .vf-question{border-left:3px solid var(--vf-color);padding:1px 0 1px 12px}
 .vf-question label{display:flex;cursor:pointer;gap:9px;align-items:flex-start;padding:8px 0;min-height:44px}
@@ -1815,7 +1829,7 @@ function openNoticeItem(id){noticeOpen=id;boardOpen=null;return go((D.trainingNo
 function allNoticeItems(){return [...(D.notices||[]),...(D.contestResources||[]),...(D.trainingNotices||[])];}
 function todayNoticeRow(n){
  const guide=noticeParts(n.body),info=noticeReadingInfo(n),context=info?info.context:(n.subject||n.relationLabel||n.category||""),summary=info?info.summary:guide.parts.length>=2?[guide.lead,guide.parts.filter(p=>!p.day).slice(0,3).map(p=>p.label).join(" · ")].filter(Boolean).join(" — ").slice(0,120):String(n.body||"").replace(/\s+/g," ").trim().slice(0,160);
- return '<details class="today-notice" name="today-notices" data-today-notice="'+esc(n.id)+'"><summary title="'+esc(n.title)+'"><span class="today-notice-copy">'+(context?'<span class="today-notice-context">'+esc(context)+(info?' <span class="notice-ai">AI 작성·정리</span>':"")+'</span>':"")+'<span class="today-notice-title">'+esc(n.title)+(n.submission&&n.submission!=="closed"&&noticeSubmitBar(n)?'<span class="chip ok">제출 가능</span>':"")+(consentPending(n)?'<span class="consent-badge">동의 필요</span>':"")+'</span>'+(summary?'<span class="today-notice-preview">'+esc(summary)+'</span>':"")+'</span><time class="meta">'+esc(String(n.at||"").slice(5,10).replace("-","/"))+'</time><span class="today-notice-arrow" aria-hidden="true">▸</span></summary><div data-today-notice-content></div></details>';
+ return '<details class="today-notice" name="today-notices" data-today-notice="'+esc(n.id)+'"><summary title="'+esc(n.title)+'"><span class="today-notice-copy">'+(context?'<span class="today-notice-context">'+esc(context)+(info?' <span class="notice-ai">AI 작성·정리</span>':"")+'</span>':"")+'<span class="today-notice-title">'+esc(n.title)+(["visit","work"].includes(n.submission)&&noticeSubmitBar(n)?'<span class="chip ok">제출 가능</span>':"")+(consentPending(n)?'<span class="consent-badge">동의 필요</span>':"")+'</span>'+(summary?'<span class="today-notice-preview">'+esc(summary)+'</span>':"")+'</span><time class="meta">'+esc(String(n.at||"").slice(5,10).replace("-","/"))+'</time><span class="today-notice-arrow" aria-hidden="true">▸</span></summary><div data-today-notice-content></div></details>';
 }
 
 document.addEventListener("toggle",e=>{const el=e.target;if(!el.matches?.('[data-today-notice]')||!el.open)return;const body=el.querySelector('[data-today-notice-content]'),n=allNoticeItems().find(n=>n.id===el.dataset.todayNotice);if(body&&!body.children.length&&n){body.innerHTML=noticeCard(n);hydrateNoticeImages();hydrateFileImages();hydrateInlineVideos();hydrateNoticeEmbeds();}},true);
@@ -1969,12 +1983,13 @@ const noticeImages=new Map(),noticeImagesPending=new Map();let noticeObserver=nu
 const noticeRelationAvailable=n=>n.relation&&(n.relation.startsWith('cert:')||(n.relation.startsWith('project:')&&(D.projects||[]).some(p=>'project:'+p.id===n.relation))||(n.relation.startsWith('contest:')&&(D.boardPosts||[]).some(p=>'contest:'+p.id===n.relation)));
 function introNoticeBody(n){return (n.links||[]).some(link=>/#intro$/.test(link))?'양식을 내려받아 작성한 파일을 제출하세요. 제출 목록에서 로그인한 학생과 선생님이 HTML로 확인할 수 있습니다.':n.body;}
 function noticeExtras(n){
+ const archive=n.submission==="explore"&&T();
  const files=n.files||[],images=files.filter(f=>/^image\/(png|jpeg|gif|webp|heic)$/.test(f.mime));
  return '<div class="row" style="margin:8px 0"><span class="chip">'+esc(n.category||'일반 안내')+'</span>'+(n.subject?'<span class="ev-s">'+esc(n.subject)+'</span>':'')+(noticeRelationAvailable(n)?'<button class="btn sm ghost" data-notice-related="'+esc(n.id)+'">'+esc(n.relationLabel)+'에서 보기</button>':n.relationLabel?'<span class="ev-s">'+esc(n.relationLabel)+'</span>':'')+'</div>'
  +(n.eventDate?'<div class="row" style="margin:8px 0"><span class="ev-s">일정 '+esc(n.eventDate)+(n.eventEnd&&n.eventEnd!==n.eventDate?' ~ '+esc(n.eventEnd):'')+(n.place?' · '+esc(n.place):'')+'</span><button class="btn sm" data-notice-calendar="'+esc(n.id)+'">달력 보기</button></div>':'')
  +(images.length?'<div class="notice-gallery">'+images.map(f=>'<button type="button" class="notice-photo" data-notice-photo="'+esc(f.id)+'" aria-label="'+esc(f.name)+' 크게 보기"><img data-notice-img="'+esc(f.id)+'" alt="'+esc(f.name)+'" hidden><span class="ev-s" data-notice-img-status>사진 불러오는 중…</span></button>').join('')+'</div>':'')
   +((n.links||[]).length?'<div class="row" style="margin:10px 0">'+n.links.map((link,i)=>/#intro$/.test(link)?'<button class="btn pri" data-intro-entry>자기소개서 파일 제출</button>':'<a class="btn sm" href="'+esc(safeUrl(link))+'" target="_blank" rel="noopener noreferrer">관련 링크 '+(i+1)+' ↗</a>').join('')+'</div>':'')
- +(files.length?'<div class="notice-attachments">'+files.map(f=>'<div class="row"><span style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(f.name)+' <span class="ev-s">'+fmtSize(f.size)+'</span></span><button class="btn sm" data-notice-file="'+esc(f.id)+'">원본 받기</button>' + documentPreviewButton(f,'notice') + '</div>').join('')+'</div>':'');
+ +(files.length?(archive?'<details class="nt-section"><summary>교사용 · 기존 첨부 자료</summary>':'')+'<div class="notice-attachments">'+files.map(f=>'<div class="row"><span style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(f.name)+' <span class="ev-s">'+fmtSize(f.size)+'</span></span><button class="btn sm" data-notice-file="'+esc(f.id)+'">원본 받기</button>' + documentPreviewButton(f,'notice') + '</div>').join('')+'</div>'+(archive?'</details>':''):'');
 }
 function relatedNotices(relation,label){
  const items=sortedNotices().filter(n=>n.relation===relation);
@@ -2005,8 +2020,8 @@ function noticeDlg(n={}){
  +'<div class="fgrid">'+sel('분류','category',NOTICE_CATEGORIES.map(s=>[s,s]),n.category||'일반 안내')+targetSel(n.target)+'</div>'
  +field('제목','title',n.title||'','text','required maxlength="120" id="f-title"')+area('전달 내용·안내','body',introNoticeBody(n)||'',5000).replace('<textarea ','<textarea id="f-body" placeholder="카톡에서 복사한 내용을 붙여넣으세요" ')
  +'<div class="fgrid">'+sel('관련 프로젝트·자격증·대회','relation',noticeRelatedOptions(n),n.relation||'')+field('주제 (선택)','subject',n.subject||'','text','maxlength="100" placeholder="예: 스마트팜, 실기 준비, 박람회"')+'</div>'
- +sel('이 공지에서 학생 제출 받기','submission',[['','받지 않음'],['work','글 또는 파일'],['visit','직무체험 활동지 또는 파일'],['closed','접수 마감 · 내역 유지']],n.submission||'')
- +'<div class="ev-s">대상 학생만 제출할 수 있습니다. 확인 기한과 별개로, 접수를 끝낼 때는 접수 마감을 선택하세요.</div>'
+ +sel('이 공지에서 학생 제출 받기','submission',[['','받지 않음'],['work','글 또는 파일'],['visit','직무체험 활동지 또는 파일'],['explore','직무체험 기업 탐색 · 안내만'],['closed','접수 마감 · 내역 유지']],n.submission||'')
+ +'<div class="ev-s">기업 탐색은 접수를 받지 않고 기존 직무체험 안내·활동지·퀴즈 PDF 3종을 교사 화면에만 표시합니다. 일반 접수는 확인 기한과 별개로 접수 마감을 선택해야 끝납니다.</div>'
  +embedPickerHtml(n)
  +area('참가자 동의 받기 (선택 · 쓰면 공지 맨 위에 동의 버튼이 생김)','consent',n.consent||'',1500).replace('<textarea ','<textarea placeholder="예: 대회 발표 영상(학생 얼굴·목소리 포함)을 알림판·유튜브(일부 공개)에 게시하는 데 동의합니까?" ')
  +area('관련 링크 (한 줄에 하나, 최대 8개)','linksText',(n.links||[]).join('\n'),8000)+'<button type="button" class="btn sm ghost" data-notice-extract-links>본문에서 링크 가져오기</button>'
@@ -2121,7 +2136,7 @@ const visitLessons=[
  look:"가스와 압력이 없는 교육용 교구만 사용하세요. 모의 검사 필름을 볼 때는 색이 달라진 위치와 기준 예시의 차이를 기록하세요.",
  qs:["연결부가 잘 조립됐다고 판단하는 기준은 무엇인가요?","필름의 색 변화가 애매하면 어떤 기준으로 다시 검사하나요?"],
  test:["모의 검사 필름 한쪽이 기준과 달라요. 어떻게 할까요?","차이를 적고 질문","바로 불량으로 판정",0,"관찰한 사실과 판단을 구분해요. 달라진 위치를 기록하고 담당자와 기준을 확인하세요."],
- url:"os-semi.com/",source:"오스주식회사 장비 소개"},
+ url:"os-semi.com/page.php?p_id=business2",source:"오스주식회사 장비 소개"},
  {key:"wire",roles:["배선 조립","연결 검사"],name:"신광전자",field:"전장 조립 · 배선과 검사",color:"#924416",tint:"#fff1de",
  title:"전기가 통하면 배선은 모두 맞은 걸까?",
  product:"신광전자는 장비 안에서 전기와 신호를 전달하는 전선 묶음과 전기 부품을 담은 제어함을 만들어요. 끝에 연결 부품이 달린 전선 묶음을 케이블 하네스라고 해요.",
@@ -2154,7 +2169,7 @@ const visitLessons=[
  look:"설명에 나온 센서 하나를 골라 감지한 정보와 로봇의 다음 동작을 화살표로 연결해 보세요.",
  qs:["로봇이 목표 위치에 정확히 멈췄는지 어떻게 확인하나요?","바닥이 미끄러울 때도 같은 곳에 멈추게 하려면 무엇을 확인하나요?"],
  test:["로봇이 목표보다 5 cm 일찍 멈췄어요. 피드백을 활용한 행동은?","차이를 보고 조정","처음 명령을 반복",0,"멈춘 위치와 목표의 차이를 다음 움직임에 반영하는 것이 피드백이에요."],
- url:"cocelo.ai/",source:"코셀로 로봇 소개"}
+ url:"cocelo.ai/quadrupedal",source:"코셀로 4W4L Robot 소개"}
 ];
 
 function visitPicture(key){
@@ -2173,17 +2188,84 @@ function visitCompanies(part){
  const label=part.label.replace(/\s+/g,"");
  return visitLessons.filter(c=>label.includes(c.match||c.name)).sort((a,b)=>label.indexOf(a.match||a.name)-label.indexOf(b.match||b.name));
 }
+ 
+const visitExplore={
+ plug:{
+  route:"파워매니저 첫 화면의 회사 소개에 ‘소비전력 측정기’와 ‘스마트플러그’가 나와요. 전기를 재는 기능에 원격 제어가 더해진 과정을 볼 수 있어요.",
+  focus:"앱에 뜨는 W와 Wh는 어떤 차이가 있을까요? 30 W는 그 순간의 전력이고, 30 W로 3시간 썼다면 전력량은 90 Wh예요.",
+  team:"아래 기술영업 채용 안내의 ‘주요 업무’에는 개발·연구팀과의 협업이 나와요. 고객에게 기능을 설명하는 사람과 기능을 구현하는 사람이 어떻게 연결되는지 알 수 있어요.",
+  more:["dawondns.com/new/주다원디엔에스-채용-기술영업-분야-정규직-채용-안/","기술영업과 개발·연구팀의 협업"],
+  heading:"왜 칩 바로 옆에 커패시터가 있을까?",
+  concept:"커패시터(콘덴서)는 전하를 저장했다가 내보내요. 무선 칩이 데이터를 보낼 때 순간적으로 전류가 더 필요하면, 전원 핀 가까이에 있는 커패시터가 전류를 빠르게 보태 전압이 덜 떨어지게 해요.",
+  ask:"데이터를 보낼 때 기기가 다시 켜진다면?",
+  answer:"“송신 순간에 전압이 떨어졌을 수도 있어요. 정상일 때와 재시작할 때의 전원 전압 파형을 비교해 보면 원인을 좁힐 수 있어요. 이 증상만으로 커패시터가 고장 났다고 단정하기는 어려워요.”",
+  tip:"선생님이 말하는 ‘완성형 인재’는 부품의 역할을 제품 동작과 연결하고, 원인을 판단할 근거와 아직 모르는 점까지 동료에게 설명할 수 있는 사람이에요."
+ },
+ film:{
+  route:"오스 홈페이지의 사업소개 → 제품소개에서 ‘플라즈마 증착 장비’와 ‘ALE/ALD 장비’를 볼 수 있어요.",
+  focus:"표면에 얇은 막을 더하는 과정이 증착, 필요한 부분을 깎아 내는 과정이 식각이에요. ALD는 원자층 증착, ALE는 원자층 식각을 뜻해요.",
+  team:"기업소개 → 인재상에서는 회사가 중요하게 여기는 태도를 볼 수 있어요. 부서가 궁금하면 ‘오스 광명 반도체 장비 채용’으로 검색해 장비 조립과 검사 업무 옆에 소속이 나오는지 살펴봐요.",
+  more:["os-semi.com/page.php?p_id=talent","오스 인재상"],
+  heading:"압력 센서와 밸브의 역할은?",
+  concept:"압력 센서는 배관 안의 압력을 전기 신호로 바꿔요. 제어기는 그 값을 목표와 비교하고, 밸브는 명령에 따라 흐르는 양을 조절해요.",
+  ask:"압력이 낮게 표시되면 꼭 새는 걸까?",
+  answer:"“압력 표시만으로는 누설인지 알기 어려워요. 센서가 정상인지, 처음 압력과 온도 같은 조건이 같았는지도 알아야 검사 결과를 비교할 수 있어요.”"
+ },
+ wire:{
+  route:"같은 이름의 회사가 있어요. 아래 공장 정보에서 서울 금천구 가산동과 생산품 ‘cable harness’가 함께 나오는지 보면 구분하기 쉬워요.",
+  focus:"기업 소개의 ‘cable harness’는 케이블 하네스, ‘controllbox’는 제어함을 가리켜요. 전선 묶음이 제어함과 장치를 연결하는 모습을 떠올리면 두 제품의 관계가 보여요.",
+  team:"이 페이지는 공개 공장 정보를 정리한 자료예요. ‘신광전자 가산 하네스 채용’으로 검색하면 소속과 담당 업무를 따로 살펴볼 수 있어요. 배선과 검사를 별도 팀이 맡는지는 공장 정보만으로 알 수 없어요.",
+  heading:"전기가 통해도 오배선일 수 있어요",
+  concept:"도통은 두 지점 사이에 전기가 통하는 상태예요. 도면이 A1 → B2인데 A1 → B1만 연결돼 있다면 전기는 통해도 신호가 다른 곳으로 가요.",
+  ask:"단선과 오배선은 어떻게 구별할까?",
+  answer:"“단선은 이어져야 할 길이 끊긴 경우예요. 오배선은 다른 핀으로 연결된 경우라서 도통 여부와 함께 도면의 양쪽 핀 번호까지 확인해야 해요.”"
+ },
+ power:{
+  route:"카멜테크 제품소개에서 AC to DC와 DC to DC를 비교해 봐요. 앞쪽은 입력, 뒤쪽은 출력이에요. AC는 교류, DC는 직류예요.",
+  focus:"첫 화면의 ‘적용 분야’로 내려가면 산업용 장비와 LED처럼 전원이 쓰이는 곳을 볼 수 있어요. 장치마다 필요한 전압과 전류가 달라요.",
+  team:"홈페이지의 개발 과정에서 시제품 개발과 제조·품질 관리가 어디에 나오는지 따라가요. 이 순서는 일이 진행되는 순서예요. 부서의 소속은 회사가 공개한 조직도에서 따로 확인해요.",
+  heading:"24 V, 2 A면 항상 48 W일까?",
+  concept:"직류 24 V에 최대 2 A까지 공급한다면 최대 출력은 48 W예요. 연결된 장치가 0.5 A를 쓰는 순간의 출력은 24 × 0.5 = 12 W예요.",
+  ask:"전원장치에도 커패시터가 쓰일까?",
+  answer:"“전압이 높아질 때 전하를 저장하고 낮아질 때 내보내요. 직류 출력에 남은 주기적인 전압 흔들림을 리플이라고 하는데, 평활용 커패시터는 이 흔들림을 줄여 줘요.”"
+ },
+ robot:{
+  route:"코셀로 홈페이지의 Product → 4W4L Robot을 열면 산업 현장을 점검하는 로봇이라는 소개가 나와요.",
+  focus:"제품 설명에서 Wheel은 바퀴, Quadrupedal은 네 발을 뜻해요. 평지에서 빠르게 움직이는 일과 고르지 않은 곳에서 균형을 잡는 일을 연결해 볼 수 있어요.",
+  team:"Company → About Us에서 회사의 개발 분야를 살펴봐요. ‘코셀로 로봇 제어 채용’으로 찾을 때도 센서 처리나 모터 제어 같은 직무와 실제 팀 이름을 구별하면 돼요.",
+  heading:"목표 위치를 지나치면 어떻게 알까?",
+  concept:"센서는 위치나 움직임을 감지하고, 제어기는 목표와 실제 값의 차이를 이용해 모터 명령을 바꿔요. 결과를 다시 이용하는 방식을 피드백 제어라고 해요.",
+  ask:"1 m가 목표인데 1.05 m에서 멈췄다면?",
+  answer:"“목표보다 5 cm 더 갔어요. 센서가 읽은 거리와 실제 이동 거리가 일치하는지 먼저 보면 측정 쪽인지, 멈추는 시점 쪽인지 원인을 좁힐 수 있어요.”"
+ }
+};
+function visitGuideBody(c){
+ const g=visitExplore[c.key];
+ const link=(url,title)=>`<a href="https:\/\/${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a>`;
+ return `<div class="vf-body">
+ <p>${esc(c.product)}</p>
+ <ol class="vf-steps">
+ <li><b>회사 찾기</b>${esc(g.route)}${link(c.url,c.source)}</li>
+ <li><b>제품 읽기</b>${esc(g.focus)}</li>
+ <li><b>조직과 직무 찾기</b>${esc(g.team)}${g.more?link(...g.more):""}</li>
+ </ol>
+ <div class="vf-principle"><small>전공 기초</small><b>${esc(g.heading)}</b>${esc(g.concept)}</div>
+ <details class="vf-dialog"${c.key==="plug"?" open":""}><summary>${esc(g.ask)}</summary>
+ <p><strong>이렇게 설명할 수 있어요</strong>${esc(g.answer)}</p>${g.tip?`<div class="vf-small">${esc(g.tip)}</div>`:""}</details>
+ </div>`;
+}
 function visitQuestions(c){
  return [`${c.roles[0]} 담당자와 ${c.roles[1]} 담당자는 어느 부서에 속하고, 어떻게 협력하나요?`,...c.qs];
 }
-function visitLessonCard(c,index,canWrite,planned){
+function visitLessonCard(c,index,canWrite,planned,explore){
  const [q,a,b]=c.test;
- return `<article class="vf-panel" style="--vf-color:${c.color};--vf-tint:${c.tint}" data-vf-key="${c.key}">
+ const banner=`<article class="vf-panel" style="--vf-color:${c.color};--vf-tint:${c.tint}" data-vf-key="${c.key}">
  <header class="vf-banner">
  <small>${String(index).padStart(2,"0")} &nbsp; ${esc(c.field)}${planned?" · 견학 예정":""}</small><h5>${esc(c.name)}</h5><p>${esc(c.title)}</p>
  <figure>${visitPicture(c.key)}<figcaption>${c.flow.map(v=>`<span>${esc(v)}</span>`).join("")}</figcaption></figure>
- </header>
- <div class="vf-body">
+ </header>`;
+ if(explore)return banner+visitGuideBody(c)+"</article>";
+ return banner+`<div class="vf-body">
  <p><strong>① 회사 조사 · 무엇을 만들어 어디에 쓰나요?</strong>${esc(c.product)}</p>
  <a target="_blank" rel="noopener noreferrer" href="https:\/\/${esc(c.url)}">${esc(c.source)} ↗</a>
  <div><p><strong>② 조직도 · 어느 부서에서 일하나요?</strong>회사 소개에서 조직도를 찾아 상위 조직과 부서명, 맡은 일을 적어 보세요.</p>
@@ -2200,12 +2282,13 @@ function visitLessonCard(c,index,canWrite,planned){
  </div></article>`;
 }
 function visitFeed(n,lead,parts){
- if((n.submission!=="visit"&&n.submission!=="closed")||isGuest()||isViewer()||(!T()&&!matches(n.target,myGroup())))return "";
+ const explore=n.submission==="explore";
+ if((!explore&&n.submission!=="visit"&&n.submission!=="closed")||isGuest()||isViewer()||(!T()&&!matches(n.target,myGroup())))return "";
  const days=parts.filter(p=>p.day);
  if(!days.some(p=>visitCompanies(p).length))return "";
  const full=noticeOpen===n.id,canWrite=!T()&&n.submission==="visit";
  const companies=days.flatMap(visitCompanies);
- if(!full)return `<button type="button" class="vf-list" data-notice-open="${esc(n.id)}">기업 ${companies.length}곳 · 회사 조사와 조직도 보기 →</button>`;
+ if(!full)return `<button type="button" class="vf-list" data-notice-open="${esc(n.id)}">기업 ${companies.length}곳 · ${explore?"제품과 전공 원리 살펴보기":"회사 조사와 조직도 보기"} →</button>`;
  let num=0;
  const nav=days.map((p,i)=>{
   const label=visitCompanies(p).map(c=>c.name).join(" · ")||p.label.slice(p.day.length).replace(/^\s*\|?\s*/,"");
@@ -2214,16 +2297,27 @@ function visitFeed(n,lead,parts){
  const stream=days.map((p,i)=>{
   const items=visitCompanies(p);
   const heading=p.label.slice(p.day.length).replace(/^\s*\|?\s*/,"");
-  const senior=/선배와의 대화/.test(p.label)?'<p class="vf-schedule"><b>선배에게 물어보기</b><br>“학교 실습 중 입사 후 가장 도움이 된 경험은 무엇이었나요?”처럼 내 경험과 연결한 질문을 하나 준비하세요.</p>':"";
+  const senior=!explore&&/선배와의 대화/.test(p.label)?'<p class="vf-schedule"><b>선배에게 물어보기</b><br>“학교 실습 중 입사 후 가장 도움이 된 경험은 무엇이었나요?”처럼 내 경험과 연결한 질문을 하나 준비하세요.</p>':"";
   return `<section class="vf-day" data-vf-part="${i}" tabindex="-1">
   <h4 class="vf-date"><strong>${esc(p.day)}</strong><span>${esc(heading)}</span></h4>
-  <div class="vf-quick"><button type="button" data-vf-jump="schedule-${i}">하루 일정 ↓</button><button type="button" data-vf-jump="end">공통 준비물 ↓</button></div>
-  ${items.map(c=>visitLessonCard(c,++num,canWrite,/예정/.test(heading))).join("")}
+  <div class="vf-quick"><button type="button" data-vf-jump="schedule-${i}">하루 일정 ↓</button><button type="button" data-vf-jump="end">${explore?"안전 수칙":"공통 준비물"} ↓</button></div>
+  ${items.map(c=>visitLessonCard(c,++num,canWrite,/예정/.test(heading),explore)).join("")}
   <div class="vf-schedule" tabindex="-1" data-vf-part="schedule-${i}"><b>${esc(p.day)} ${/예정/.test(heading)?"일정 · 예정":"일정"}</b>${p.lines.map(noticeLine).join("")}${senior}</div>
   ${canWrite?`<button type="button" class="vf-write" data-vf-write="${i}">${esc(p.day)} 활동지 작성하기<span aria-live="polite"></span></button><small class="vf-small">회사 조사와 조직도를 기업별로 적거나, 직접 그린 조직도 사진을 첨부하세요. 제출 전에는 저장되지 않아요.</small>`:""}
   <button type="button" class="vf-up" data-vf-jump="top">↑ 날짜 선택</button></section>`;
  }).join("");
  const rest=parts.filter(p=>!p.day).map(p=>`<details class="nt-section" open><summary>${esc(p.label)}</summary><div>${p.lines.map(noticeLine).join("")}</div></details>`).join("");
+ if(explore)return `<div class="vf vf-explore" data-vf-notice="${esc(n.id)}">
+ <div class="vf-top" data-vf-part="top" tabindex="-1"><h4>제품 하나로 회사 읽기</h4>
+ <p>${esc(lead)}</p><div class="vf-nav">${nav}<button type="button" data-vf-jump="end">이동과 안전 수칙</button></div></div>
+ <details class="vf-how"><summary>조직도 찾는 법 · 예시로 따라가기</summary>
+ <ol><li>회사 홈페이지의 <b>회사 소개 → 조직도</b>를 먼저 봐요. 휴대폰에서는 ☰ 메뉴에 있을 수 있어요.</li>
+ <li>메뉴가 보이지 않으면 검색창에 <b>“다원디엔에스” “조직도”</b>처럼 회사명과 조직도를 함께 넣어요. 같은 이름의 회사라면 제품과 사업장 지역을 대조해요.</li>
+ <li>그림에서 위아래로 연결된 부서를 따라가요. 예를 들어 ‘생산본부 → 조립팀’은 조립팀이 생산본부에 속한다는 뜻이에요.</li>
+ <li>공개된 조직도가 없을 때는 채용 안내의 <b>소속 · 담당 업무 · 협업 부서</b>를 봐요. 함께 일한다는 말만으로 소속이나 위아래 관계까지 알 수는 없어요.</li></ol></details>
+ ${stream}<section class="vf-end" data-vf-part="end" tabindex="-1">${rest}
+ <small class="vf-small">기업 공개 자료를 바탕으로 AI가 정리했어요. 전공 설명과 대화는 수업 예시예요. 실제 제품 회로나 채용 심사 기준과 다를 수 있어요.</small>
+ <button type="button" class="vf-up" data-vf-jump="top">↑ 날짜 선택</button></section></div>`;
  return `<div class="vf" data-vf-notice="${esc(n.id)}">
  <div class="vf-top" data-vf-part="top" tabindex="-1"><h4>방문 전 준비할 두 가지</h4>
  ${lead?`<p>${esc(lead)}</p>`:""}<p>① 회사 조사 · 대표 제품과 쓰임을 찾아보세요.<br>② 조직도 · 부서가 어디에 속하고 어떤 일을 하는지 알아보세요.</p><div class="vf-nav">${nav}<button type="button" data-vf-jump="end">준비물 · 자기소개 · 안전 수칙</button></div></div>
@@ -2295,6 +2389,7 @@ function noticeSubmitBar(n){
  if(isGuest()||isViewer()||!n.submission)return "";
  const id=esc(n.id),closed=n.submission==="closed",visit=n.submission==="visit";
  if(!T()&&!matches(n.target,myGroup()))return "";
+ if(n.submission==="explore")return T()?'<button class="btn sm ghost" data-nt-history="'+id+'">기존 접수 기록</button>':"";
  const history='<button class="btn sm" data-nt-history="'+id+'">'+(T()?'제출 현황':'내 제출 내역')+'</button>';
  return '<div class="nt-actions row">'+(T()||closed?'<b>'+(closed?'접수 마감':visit?'활동지 접수 중':'제출 접수 중')+'</b>':'<button class="btn pri" data-nt-send="'+id+'">'+(visit?'활동지 작성·제출':'바로 제출')+'</button>')+history+'</div>';
 }
@@ -2385,7 +2480,7 @@ async function noticeHistoryDlg(n){
   const names=new Set(rows.map(r=>r.name));
   box.innerHTML=(rows.length?'<p>'+(teacher?'제출 '+names.size+'명 · ':'')+'총 '+rows.length+'건 · 최근 제출순</p>':'<p>아직 제출한 내용이 없습니다.</p>')+
    rows.map((r,i)=>'<details class="nt-section" '+(!teacher&&i===0?'open':'')+'><summary><span>'+esc([teacher?r.name:"",r.answers.day,r.at].filter(Boolean).join(" · "))+'</span><small>파일 '+r.files.length+'개</small></summary><div>'+noticeAnswerView(r.answers)+r.files.map((file,j)=>'<button type="button" class="btn sm" data-nt-row="'+i+'" data-nt-file="'+j+'">'+esc(file)+' 받기</button>').join('')+'</div></details>').join('');
-  if(!teacher&&n.submission!=="closed"){
+  if(!teacher&&["visit","work"].includes(n.submission)){
    const more=document.createElement("button");more.type="button";more.className="btn pri";more.textContent=rows.length?"이어서 제출":"바로 제출";more.onclick=()=>submitNoticeDlg(n,rows[0]?.answers.day||"");box.append(more);
   }
   box.addEventListener("click",async e=>{
