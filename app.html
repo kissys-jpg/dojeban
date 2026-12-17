@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="449d032">
+<meta name="dj-build" content="ae1b0cd">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -160,6 +160,16 @@ a.lnk{color:var(--info);overflow-wrap:anywhere}
 .vf-art text{font:700 12px sans-serif;stroke:none;fill:currentColor;text-anchor:middle}
 .vf figcaption{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;line-height:1.42;font-size:13px;font-weight:650;gap:5px}
 .vf-body{display:grid;gap:14px;padding:17px 18px;grid-template-columns:minmax(0,1fr)}
+.vf-org{border-radius:12px;padding:12px;background:var(--vf-tint);color:#142c42;text-align:center;line-height:1.55;font-size:14px}
+.vf-org b{display:block;color:var(--vf-color);font-size:16px}
+.vf-org div{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;margin:16px 0 8px}
+.vf-org div:before{content:"";position:absolute;left:25%;right:25%;top:-8px;height:8px;border:solid var(--vf-color);border-width:1px 1px 0}
+.vf-org div:after{content:"";position:absolute;left:50%;top:-15px;height:7px;border-left:1px solid var(--vf-color)}
+.vf-org span{background:white;border-radius:7px;padding:7px 3px;font-weight:700}
+.vf-body summary{cursor:pointer;color:var(--info);font-weight:600}
+.vf-research{margin:10px 0;border:1px solid var(--line);padding:10px;border-radius:10px;min-width:0}
+.vf-research legend{font-weight:700;padding:0 5px}
+.vf-research textarea{min-height:4.7em;height:4.7em;resize:vertical}
 .vf-body p strong,.vf-quiz strong{display:block;font-size:14px;margin:0 0 2px;color:var(--info)}
 .vf-question{border-left:3px solid var(--vf-color);padding:1px 0 1px 12px}
 .vf-question label{display:flex;cursor:pointer;gap:9px;align-items:flex-start;padding:8px 0;min-height:44px}
@@ -2068,7 +2078,7 @@ async function hydrateNoticeEmbeds(){
   }catch(err){if(grid.isConnected)grid.innerHTML='<p class="ev-s">앨범을 불러오지 못했습니다.</p>';}
  }
 }
-const NOTICE_FIELDS={day:"참여일",before:"출발 전 · 기업과 질문",onsite:"현장 · 작업과 답변",after:"체험 후 · 진로와 실습",answer:"작성 내용"};
+const NOTICE_FIELDS={day:"참여일",before:"출발 전 · 회사 조사와 조직도",onsite:"현장 · 작업과 답변",after:"체험 후 · 진로와 실습",answer:"작성 내용"};
 function noticeParts(text){
  const parts=[],lead=[];
  for(const line of String(text||"").split(/\r?\n/)){
@@ -2090,7 +2100,7 @@ function noticeLine(line){
 }
  
 const visitLessons=[
- {key:"plug",name:"다원디엔에스",field:"스마트홈 · 측정과 앱 개발",color:"#006860",tint:"#e4f6f2",
+ {key:"plug",roles:["전력 측정 시험","앱 개발"],name:"다원디엔에스",field:"스마트홈 · 측정과 앱 개발",color:"#006860",tint:"#e4f6f2",
  title:"콘센트가 전기 사용량을 알려 준다고?",
  product:"스마트플러그는 가전제품이 쓰는 전력을 재고, 휴대폰 앱으로 전원을 켜고 끌 수 있게 해요. 다원디엔에스는 이런 기기와 전력 관리 서비스를 만들어요.",
  flow:["플러그로 측정","무선 전송","앱에서 확인"],
@@ -2101,7 +2111,7 @@ const visitLessons=[
  qs:["앱에 뜬 숫자가 맞는지 어떤 기기와 비교하나요?","와이파이가 끊긴 동안의 사용량도 나중에 볼 수 있나요?"],
  test:["30 W를 일정하게 쓰는 조명을 3시간 켰어요. 사용한 전력량은?","30 Wh","90 Wh",1,"30 W에 3시간을 곱한 90 Wh예요. 30 Wh는 한 시간 동안 쓴 양이에요."],
  url:"dawondns.com/new/",source:"다원디엔에스 파워매니저"},
- {key:"film",name:"오스주식회사",field:"반도체 장비 · 조립과 검사",color:"#244da0",tint:"#eaf0ff",
+ {key:"film",roles:["배관 조립","누설 검사"],name:"오스주식회사",field:"반도체 장비 · 조립과 검사",color:"#244da0",tint:"#eaf0ff",
  title:"배관을 다 조립했는데 왜 또 검사할까?",
  product:"오스주식회사는 반도체를 만드는 데 쓰이는 장비를 만들어요. 장비 안에는 공정에 필요한 물질이 지나는 배관이 있어요.",
  flow:["부품 구별","연결 상태 확인","검사 결과 기록"],
@@ -2112,7 +2122,7 @@ const visitLessons=[
  qs:["연결부가 잘 조립됐다고 판단하는 기준은 무엇인가요?","필름의 색 변화가 애매하면 어떤 기준으로 다시 검사하나요?"],
  test:["모의 검사 필름 한쪽이 기준과 달라요. 어떻게 할까요?","차이를 적고 질문","바로 불량으로 판정",0,"관찰한 사실과 판단을 구분해요. 달라진 위치를 기록하고 담당자와 기준을 확인하세요."],
  url:"os-semi.com/",source:"오스주식회사 장비 소개"},
- {key:"wire",name:"신광전자",field:"전장 조립 · 배선과 검사",color:"#924416",tint:"#fff1de",
+ {key:"wire",roles:["배선 조립","연결 검사"],name:"신광전자",field:"전장 조립 · 배선과 검사",color:"#924416",tint:"#fff1de",
  title:"전기가 통하면 배선은 모두 맞은 걸까?",
  product:"신광전자는 장비 안에서 전기와 신호를 전달하는 전선 묶음과 전기 부품을 담은 제어함을 만들어요. 끝에 연결 부품이 달린 전선 묶음을 케이블 하네스라고 해요.",
  flow:["도면 읽기","전선 연결","번호 대조"],
@@ -2123,7 +2133,7 @@ const visitLessons=[
  qs:["모양이 같은 커넥터를 바꿔 끼우지 않도록 어떤 표시를 하나요?","전선이 빠지지 않게 잘 고정됐는지는 어떻게 확인하나요?"],
  test:["도면은 A1과 B2를 연결하라고 해요. A1과 B1만 이어져 있다면?","연결 위치가 틀림","전기가 통하니 정상",0,"전기가 통해도 신호가 다른 곳에 도착해요. 도면에서 양쪽 번호가 모두 맞아야 해요."],
  url:"capa.ai/factory/444556/신광전자",source:"신광전자 가산 사업장 생산품 · CAPA"},
- {key:"power",name:"카멜테크(주)",match:"카멜테크",field:"전원공급장치 · 성능 시험",color:"#67419a",tint:"#f2ecfc",
+ {key:"power",roles:["전원장치 생산","성능 시험"],name:"카멜테크(주)",match:"카멜테크",field:"전원공급장치 · 성능 시험",color:"#67419a",tint:"#f2ecfc",
  title:"충전기에는 왜 숫자가 두 줄로 적혀 있을까?",
  product:"카멜테크는 전기를 빠르게 켰다 껐다 하면서 필요한 전압으로 바꿔 주는 전원공급장치(SMPS)를 만들어요. 휴대폰 충전기도 전기를 기기에 맞게 바꿔 주는 익숙한 예예요.",
  flow:["입력 INPUT","전기 변환","출력 OUTPUT"],
@@ -2133,8 +2143,8 @@ const visitLessons=[
  look:"제품 설명에서 외관으로 확인하는 항목과 측정 장비가 필요한 항목을 하나씩 찾아보세요.",
  qs:["기기가 전기를 더 많이 쓸 때 출력 전압이 유지되는지 어떻게 확인하나요?","겉으로는 멀쩡해도 성능 시험에서 발견되는 문제는 무엇인가요?"],
  test:["예시 라벨에 OUTPUT 24 V / 2 A라고 적혀 있어요. 출력 전압은?","2 A","24 V",1,"V는 전압, A는 전류의 단위예요. 실제 제품은 라벨에 적힌 값이 다를 수 있어요."],
- url:"capa.ai/factory/220060/카멜테크%28주%29",source:"카멜테크 부천 사업장 생산품 · CAPA"},
- {key:"robot",name:"코셀로(주)",match:"코셀로",field:"이동 로봇 · 센서와 제어",color:"#25623d",tint:"#e6f4e5",
+ url:"www.cameltech.co.kr/kr/",source:"카멜테크 전원공급장치 소개"},
+ {key:"robot",roles:["로봇 제어","주행 시험"],name:"코셀로(주)",match:"코셀로",field:"이동 로봇 · 센서와 제어",color:"#25623d",tint:"#e6f4e5",
  title:"로봇이 목표 지점을 지나치면 어떻게 알까?",
  product:"코셀로는 스스로 이동하는 로봇 FlaminGO와 산업 현장을 점검하는 로봇 4W4L 등을 개발해요. 로봇의 쓰임에 따라 필요한 움직임도 달라져요.",
  flow:["위치 감지","목표와 비교","움직임 조정"],
@@ -2163,6 +2173,9 @@ function visitCompanies(part){
  const label=part.label.replace(/\s+/g,"");
  return visitLessons.filter(c=>label.includes(c.match||c.name)).sort((a,b)=>label.indexOf(a.match||a.name)-label.indexOf(b.match||b.name));
 }
+function visitQuestions(c){
+ return [`${c.roles[0]} 담당자와 ${c.roles[1]} 담당자는 어느 부서에 속하고, 어떻게 협력하나요?`,...c.qs];
+}
 function visitLessonCard(c,index,canWrite,planned){
  const [q,a,b]=c.test;
  return `<article class="vf-panel" style="--vf-color:${c.color};--vf-tint:${c.tint}" data-vf-key="${c.key}">
@@ -2171,17 +2184,20 @@ function visitLessonCard(c,index,canWrite,planned){
  <figure>${visitPicture(c.key)}<figcaption>${c.flow.map(v=>`<span>${esc(v)}</span>`).join("")}</figcaption></figure>
  </header>
  <div class="vf-body">
- <p>${esc(c.product)}</p><p><strong>알아 둘 말</strong>${esc(c.concept)}</p>
- <p><strong>관련 직무 예시</strong>${esc(c.job)}</p>
- <p><strong>가기 전 준비</strong>${esc(c.prep)}</p>
+ <p><strong>① 회사 조사 · 무엇을 만들어 어디에 쓰나요?</strong>${esc(c.product)}</p>
+ <a target="_blank" rel="noopener noreferrer" href="https:\/\/${esc(c.url)}">${esc(c.source)} ↗</a>
+ <div><p><strong>② 조직도 · 어느 부서에서 일하나요?</strong>회사 소개에서 조직도를 찾아 상위 조직과 부서명, 맡은 일을 적어 보세요.</p>
+ <div class="vf-org"><b>직무 예시</b><div>${c.roles.map(v=>`<span>${esc(v)}</span>`).join("")}</div>${esc(c.job)}</div>
+ <p class="vf-small">실제 부서명은 회사 자료에서 확인하세요. 조직도가 공개되지 않았다면 ‘현장 확인’이라고 적고 담당 부서를 물어보세요.</p></div>
+ <details><summary>더 알아보기 · 용어와 선택 활동</summary><p>${esc(c.concept)}</p><p>${esc(c.prep)}</p></details>
  <p><strong>현장에서 알아볼 것</strong>${esc(c.look)}</p>
- <div class="vf-question"><b>내가 물어보고 싶은 질문</b>
- ${c.qs.map((v,i)=>`<label><input type="checkbox" value="${i}"><span>${esc(v)}</span></label>`).join("")}
- <small>${canWrite?"한 기업당 하나를 고른 뒤 날짜별 ‘활동지 작성하기’를 누르세요.":"질문 하나를 골라 내 말로 바꿔 보세요."}</small></div>
+ <div class="vf-question"><b>현장에서 물어볼 질문 예시</b>
+ ${visitQuestions(c).map((v,i)=>`<label><input type="checkbox" value="${i}"><span>${esc(v)}</span></label>`).join("")}
+ <small>${canWrite?"고른 질문은 날짜별 활동지에 담겨요. 직접 써도 돼요.":"질문 하나를 골라 내 말로 바꿔 보세요."}</small></div>
  <div class="vf-quiz"><strong>한 문제로 확인하기</strong><p>${esc(q)}</p>
  <div class="vf-opts">${[a,b].map((opt,i)=>`<button type="button" data-vf-choice="${i}" aria-pressed="false">${esc(opt)}</button>`).join("")}</div>
  <div role="status" aria-live="polite"></div></div>
- <a target="_blank" rel="noopener noreferrer" href="https:\/\/${esc(c.url)}">${esc(c.source)} ↗</a></div></article>`;
+ </div></article>`;
 }
 function visitFeed(n,lead,parts){
  if((n.submission!=="visit"&&n.submission!=="closed")||isGuest()||isViewer()||(!T()&&!matches(n.target,myGroup())))return "";
@@ -2189,7 +2205,7 @@ function visitFeed(n,lead,parts){
  if(!days.some(p=>visitCompanies(p).length))return "";
  const full=noticeOpen===n.id,canWrite=!T()&&n.submission==="visit";
  const companies=days.flatMap(visitCompanies);
- if(!full)return `<button type="button" class="vf-list" data-notice-open="${esc(n.id)}">기업 ${companies.length}곳 한눈에 보기 · 질문 준비하기 →</button>`;
+ if(!full)return `<button type="button" class="vf-list" data-notice-open="${esc(n.id)}">기업 ${companies.length}곳 · 회사 조사와 조직도 보기 →</button>`;
  let num=0;
  const nav=days.map((p,i)=>{
   const label=visitCompanies(p).map(c=>c.name).join(" · ")||p.label.slice(p.day.length).replace(/^\s*\|?\s*/,"");
@@ -2204,13 +2220,13 @@ function visitFeed(n,lead,parts){
   <div class="vf-quick"><button type="button" data-vf-jump="schedule-${i}">하루 일정 ↓</button><button type="button" data-vf-jump="end">공통 준비물 ↓</button></div>
   ${items.map(c=>visitLessonCard(c,++num,canWrite,/예정/.test(heading))).join("")}
   <div class="vf-schedule" tabindex="-1" data-vf-part="schedule-${i}"><b>${esc(p.day)} ${/예정/.test(heading)?"일정 · 예정":"일정"}</b>${p.lines.map(noticeLine).join("")}${senior}</div>
-  ${canWrite?`<button type="button" class="vf-write" data-vf-write="${i}">${esc(p.day)} 활동지 작성하기<span aria-live="polite"></span></button><small class="vf-small">선택은 자동 저장되지 않아요. 활동지에 기업이 하는 일을 직접 적고 질문을 내 말로 다듬어 제출하세요.</small>`:""}
+  ${canWrite?`<button type="button" class="vf-write" data-vf-write="${i}">${esc(p.day)} 활동지 작성하기<span aria-live="polite"></span></button><small class="vf-small">회사 조사와 조직도를 기업별로 적거나, 직접 그린 조직도 사진을 첨부하세요. 제출 전에는 저장되지 않아요.</small>`:""}
   <button type="button" class="vf-up" data-vf-jump="top">↑ 날짜 선택</button></section>`;
  }).join("");
  const rest=parts.filter(p=>!p.day).map(p=>`<details class="nt-section" open><summary>${esc(p.label)}</summary><div>${p.lines.map(noticeLine).join("")}</div></details>`).join("");
  return `<div class="vf" data-vf-notice="${esc(n.id)}">
- <div class="vf-top" data-vf-part="top" tabindex="-1"><h4>기업에서 무엇을 볼까?</h4>
- ${lead?`<p>${esc(lead)}</p>`:""}<p>방문할 기업마다 하는 일 한 줄, 물어볼 질문 하나를 준비하세요.</p><div class="vf-nav">${nav}<button type="button" data-vf-jump="end">준비물 · 자기소개 · 안전 수칙</button></div></div>
+ <div class="vf-top" data-vf-part="top" tabindex="-1"><h4>방문 전 준비할 두 가지</h4>
+ ${lead?`<p>${esc(lead)}</p>`:""}<p>① 회사 조사 · 대표 제품과 쓰임을 찾아보세요.<br>② 조직도 · 부서가 어디에 속하고 어떤 일을 하는지 알아보세요.</p><div class="vf-nav">${nav}<button type="button" data-vf-jump="end">준비물 · 자기소개 · 안전 수칙</button></div></div>
  ${stream}<section class="vf-end" data-vf-part="end" tabindex="-1"><h4>출발 전 마지막 확인</h4>
  <p><b>30초 자기소개 예시</b><br>“안녕하세요. 경기항공고 로봇자동화과에서 공부하는 ○○○입니다. 팀 과제에서 센서 배선을 맡았어요. 신호가 안 들어와 도면을 다시 보고 잘못 꽂힌 선을 찾았습니다. 현장에서는 이런 실수를 어떻게 찾는지 배우고 싶습니다.”</p>
  ${rest}<p><b>체험 후 한 줄</b><br>“나는 ___하는 일이 잘 맞았다. ___할 때 특히 재미있었기 때문이다. 다음 실습에서는 ___을 연습하겠다.”</p>
@@ -2241,19 +2257,9 @@ function visitFeedClick(b){
   const rows=[];
   for(const panel of b.closest(".vf-day").querySelectorAll("[data-vf-key]")){
    const c=visitCompanies(day).find(v=>v.key===panel.dataset.vfKey),checked=panel.querySelector(".vf-question input:checked");
-   if(c&&checked&&c.qs[checked.value])rows.push(c.name+"\n하는 일: \n질문: "+c.qs[checked.value]);
+   if(c&&checked)rows.push(c.name+" 질문: "+visitQuestions(c)[checked.value]);
   }
   submitNoticeDlg(n,day.day,rows.join("\n\n"));
-  if(rows.length){
-   const before=form.querySelector('[name=before]'),select=form.querySelector('[name=day]');
-   before.style.height="min(34vh,240px)";
-   before.style.lineHeight="1.6";
-   const warning=document.createElement("p");
-   warning.className="vf-small";warning.setAttribute("role","status");
-   warning.textContent="‘하는 일’을 한 줄씩 채우고, 질문을 내 말로 바꿔 보세요.";
-   before.before(warning);
-   select.addEventListener("change",()=>{warning.textContent=select.value===day.day?"‘하는 일’을 한 줄씩 채우고, 질문을 내 말로 바꿔 보세요.":"참여일이 바뀌었어요. 아래 기업과 질문이 선택한 날짜에 맞는지 확인하세요.";});
-  }
  }
 }
 document.addEventListener("change",e=>{
@@ -2296,10 +2302,34 @@ function noticeAnswerView(a){
  return Object.entries(NOTICE_FIELDS).map(([k,label])=>a[k]?'<div class="nt-answer"><b>'+esc(label)+'</b><div>'+esc(a[k])+'</div></div>':'').join("");
 }
 const noticeAccept=".pdf,.png,.jpg,.jpeg,.heic,.webp,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip";
+function visitResearchFields(days){
+ return days.map(p=>`<div data-vf-for="${esc(p.day)}" hidden>${visitCompanies(p).map(c=>`<fieldset class="vf-research">
+  <legend>${esc(c.name)}</legend>
+  <label class="fld"><span>① 회사 조사 · 대표 제품과 쓰임</span><textarea data-vf-company maxlength="400" placeholder="무엇을 만들어 누가 어디에 쓰나요?"></textarea></label>
+  <label class="fld"><span>② 조직도 · 상위 조직 → 부서 → 하는 일</span><textarea data-vf-org maxlength="400" placeholder="공개 자료가 없으면 ‘현장 확인’과 물어볼 내용을 적으세요."></textarea></label>
+  <label class="fld"><span>조사한 곳</span><input type="text" data-vf-source maxlength="200" placeholder="회사 소개, 제품 안내 등"></label>
+  </fieldset>`).join("")}</div>`).join("");
+}
+function visitResearchText(question){
+ const rows=[];
+ for(const box of form.querySelectorAll("[data-vf-for]:not([hidden]) .vf-research")){
+  const lines=[];
+  for(const [key,label] of [["company","회사 조사"],["org","조직도"],["source","출처"]]){
+   const value=box.querySelector("[data-vf-"+key+"]").value.trim();
+   if(value)lines.push(label+": "+value);
+  }
+  if(lines.length)rows.push([box.querySelector("legend").textContent,...lines].join("\n"));
+ }
+ if(question.trim())rows.push(question.trim());
+ const result=rows.join("\n\n");
+ if(result.length>2000)throw Error("회사 조사, 조직도, 출처와 질문은 제목을 포함해 2,000자까지 제출할 수 있어요. 긴 내용은 파일로 첨부하세요.");
+ return result;
+}
 function submitNoticeDlg(n,day="",before=""){
  const visit=n.submission==="visit",days=noticeParts(n.body).parts.filter(p=>p.day),request=newUid();
  const when=days.length?sel('참여일','day',[['','참여 날짜 선택'],...days.map(p=>[p.day,p.day])],day).replace('name="day"','name="day" required'):field('참여일','day',day,'date');
- const fields=visit?when+area('출발 전 · 기업이 하는 일과 궁금한 점','before',before,2000)+area('현장 · 본 작업과 검사 기준, 질문에 대한 답','onsite','',2000)+area('체험 후 · 관심 직무와 다음에 연습할 기술','after','',2000):area("작성 내용","answer","",2000);
+ const research=visit&&days.some(p=>visitCompanies(p).length);
+ const fields=visit?when+(research?'<p class="vf-small" role="status"></p>'+visitResearchFields(days):"")+area('출발 전 · 회사 조사와 조직도, 질문','before',before,2000).replace('<span>','<span data-vf-label>')+area('현장 · 본 작업과 검사 기준, 질문에 대한 답','onsite','',2000)+area('체험 후 · 관심 직무와 다음에 연습할 기술','after','',2000):area("작성 내용","answer","",2000);
  openDlg(visit?"활동지 작성·제출":"공지에 제출",
   '<strong>'+esc(n.title)+'</strong><p class="ev-s">지금 작성한 부분만 내거나 사진·파일로 제출하세요. 나중에 추가로 낼 수 있습니다. 본인과 선생님만 볼 수 있습니다.</p>'+
   fields+filePicker(5,"",true).replace(FILE_ACCEPT,noticeAccept)+
@@ -2307,6 +2337,7 @@ function submitNoticeDlg(n,day="",before=""){
   '제출하기',async fd=>{
    const status=form.querySelector('.nt-error'),ok=form.querySelector('#dlgOk');
    try{
+    if(research)fd.before=visitResearchText(fd.before);
     if(!draftFiles.length&&!['answer','before','onsite','after'].some(k=>String(fd[k]||'').trim()))throw Error('내용을 적거나 파일을 선택해 주세요.');
     if(draftFiles.some(f=>f.size>8388608||!noticeAccept.split(',').includes('.'+f.name.split('.').pop().toLowerCase())))throw Error('지원하는 형식과 파일당 8MB 제한을 확인해 주세요.');
     status.textContent="";
@@ -2321,6 +2352,27 @@ function submitNoticeDlg(n,day="",before=""){
     return false;
    }catch(err){status.textContent=err.message;status.scrollIntoView({block:"center"});return false;}
   });
+ if(research){
+  const select=form.querySelector("[name=day]"),question=form.querySelector("[name=before]");
+  const drafts=new Map(),notes=[question,form.querySelector("[name=onsite]"),form.querySelector("[name=after]")];
+  let active=day;
+  const showDay=()=>{
+   const selected=select.value;
+   for(const panel of form.querySelectorAll("[data-vf-for]"))panel.hidden=panel.dataset.vfFor!==selected;
+   const hasCompanies=!!form.querySelector("[data-vf-for]:not([hidden]) .vf-research");
+   form.querySelector("[data-vf-label]").textContent=hasCompanies?"현장에서 물어볼 질문 · 선택 사항":"출발 전 · 회사 조사와 조직도, 질문";
+   form.querySelector(".vf-small").textContent=(day&&selected!==day?"참여일이 바뀌었어요. ":"")+(hasCompanies?"기업별로 적거나 조직도를 사진으로 첨부하세요. 선택한 날짜의 글과 첨부한 모든 파일이 제출됩니다.":selected?"회사 조사와 조직도를 아래에 적거나 사진으로 첨부하세요.":"참여일을 선택하면 해당 기업의 조사 칸이 열립니다.");
+   question.style.height=hasCompanies?"6em":"";
+  };
+  select.addEventListener("change",()=>{
+   if(active)drafts.set(active,notes.map(el=>el.value));
+   const saved=drafts.get(select.value);
+   notes.forEach((el,i)=>{el.value=saved?saved[i]:active?"":el.value;});
+   active=select.value;
+   showDay();
+  });
+  showDay();
+ }
 }
 async function noticeHistoryDlg(n){
  const teacher=T(),owner=D.me.name;
