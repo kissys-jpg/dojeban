@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="6f4c5c4">
+<meta name="dj-build" content="7245375">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -619,6 +619,9 @@ a.btn{text-decoration:none;color:var(--ink);display:inline-flex;align-items:cent
 @keyframes ld{0%{transform:scaleX(0)}50%{transform:scaleX(.7)}100%{transform:scaleX(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.loading{animation:none}}
 @media (max-width:560px){ .mat{flex-wrap:wrap} .mat a.open{flex-basis:100%;padding-left:42px} #logoutTop{display:inline-flex} }
+.lunch-order{margin-top:10px;border-top:1px solid var(--line,#dae3eb);padding-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.lunch-order>div{max-width:430px;display:grid;grid-template-columns:2em 1fr auto 1fr auto 1fr;align-items:center;text-align:center;gap:2px;margin-top:5px}
+.lunch-order strong{font-size:13px;text-align:left}.lunch-order i{font-style:normal;opacity:.65}.lunch-order span{padding:4px 0;background:rgba(35,154,119,.09);border-radius:6px;white-space:nowrap}
 .meal{margin:6px 0}.meal .dishes{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}.meal.big .dishes{font-size:1.05em}
 .meals{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:6px}.mealday{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px}.mealday.now,table.tt .now{background:rgba(80,140,255,.10)}
 table.tt{width:100%;border-collapse:collapse;margin-top:6px}table.tt th,table.tt td{border:1px solid var(--line,#ddd);padding:6px 4px;text-align:center;font-size:.92em}table.tt tbody th{width:3.2em}table.tt td.chg,.chg-key{background:rgba(255,170,0,.22)}table.tt td small{font-size:.82em}
@@ -3900,11 +3903,20 @@ function schoolMon(){ if (schWeek) return schWeek; const d = parse(TODAY), w = d
 function mealsInto(list){ (list || []).forEach(m => { if (!m || m.error || !m.date) return; const a = mealStore.get(m.date) || []; if (!a.some(x => x.kind === m.kind)) a.push(m); mealStore.set(m.date, a); }); }
 function mealsError(){ const e = (D.meals || []).find(m => m && m.error); return e ? e.error : ""; }
 function mealCard(m, big){ return `<div class="meal${big ? " big" : ""}"><div class="row"><span class="chip">${esc(m.kind || "급식")}</span>${m.cal ? `<span class="meta">${esc(m.cal)}</span>` : ""}</div><div class="dishes">${m.dishes.map(x => `<span>${esc(x)}</span>`).join("")}</div></div>`; }
+ 
+function lunchOrder(date){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return "";
+  const day = (Date.parse(date+"T00:00:00Z")-Date.UTC(2026,7,24))/86400000;
+  if(!Number.isInteger(day)||day<0||day>=140||day%7>=5)return "";
+  const first = Math.floor(day/7)%3;
+  const row = (floor,groups) => `<div><strong>${floor}층</strong>${[0,1,2].map(i=>`<span>${groups[(first+i)%3]}</span>`).join('<i>→</i>')}</div>`;
+  return `<div class="lunch-order"><b>점심 급식 순서</b>${row(2,['301·304','201·202','203·204'])}${row(3,['302·303','101·102','103·104'])}</div>`;
+}
 function todayMeal(){
   mealsInto(D.meals);
   const a = (mealStore.get(TODAY) || []).filter(m => /중식|석식|조식/.test(m.kind || "급식"));
   if (!a.length) return "";
-  return `<section class="panel home-meal"><div class="pad"><div class="row"><span class="label">오늘 급식</span><span class="spacer"></span><button class="btn sm ghost" data-school-section="mealResult">이번 주 급식 보기</button></div>${a.map(m => mealCard(m, true)).join("")}</div></section>`;
+  return `<section class="panel home-meal"><div class="pad"><div class="row"><span class="label">오늘 급식</span><span class="spacer"></span>${TODAY>='2026-12-28'&&TODAY<='2026-12-31'?'<a class="btn sm" href="https:\/\/kissys-jpg.github.io/dojeban/winter-clock.html" target="_blank" rel="noopener noreferrer">단축수업 칠판</a>':''}<button class="btn sm ghost" data-school-section="mealResult">이번 주 급식 보기</button></div>${a.map(m => mealCard(m, true)).join("")}${a.some(m=>m.kind==='중식')?lunchOrder(TODAY):''}</div></section>`;
 }
 function schoolLinks(){ const s = D.school || {}; return `<div class="row">${s.comciUrl ? `<a class="btn sm" href="${esc(s.comciUrl)}" target="_blank" rel="noopener">컴시간알리미 열기</a>` : ""}${s.mealUrl ? `<a class="btn sm" href="${esc(s.mealUrl)}" target="_blank" rel="noopener">학교 홈페이지 식단</a>` : ""}</div>`; }
 function needFetch(key, fn) {
@@ -3954,7 +3966,7 @@ function vSchool(){
   if (days.some(d => d < TODAY || d > lastKnown) && !mealDone.has(mkey)){ mealDone.add(mkey); setTimeout(async () => { try { mealsInto(await call("meals", { from: mon })); } catch (e) { toast(e.message); } if (tab === "school") refreshSchoolResults(); }, 0); }
   const err = mealsError();
   const mealRows = days.map(d => { const a = (mealStore.get(d) || []).slice().sort((x, y) => ["조식","중식","석식"].indexOf(x.kind) - ["조식","중식","석식"].indexOf(y.kind)); return `<div class="mealday${d === TODAY ? " now" : ""}"><b>${fmtMD(d)}</b>${a.length ? a.map(m => mealCard(m)).join("") : `<span class="ev-s">급식 정보 없음</span>`}</div>`; }).join("");
-  h += `<section class="panel" id="mealResult"><div class="pad"><span class="label">급식</span>${err ? `<div class="banner">${esc(err)}</div>` : ""}<div class="meals">${mealRows}</div><p class="ev-s">알레르기 번호는 학교 홈페이지 식단에서 확인하세요.</p></div></section>`;
+  h += `<section class="panel" id="mealResult"><div class="pad"><span class="label">급식</span>${err ? `<div class="banner">${esc(err)}</div>` : ""}${days.some(d=>(mealStore.get(d)||[]).some(m=>m.kind==='중식'))?lunchOrder(mon):''}<div class="meals">${mealRows}</div><p class="ev-s">알레르기 번호는 학교 홈페이지 식단에서 확인하세요.</p></div></section>`;
   return h;
 }
 function settingsDlg(){const s=D.settings;openDlg('연동 설정',field('전용 캘린더 ID','calendarId',s.calendarId)+`<label class="check"><input type="checkbox" name="calendarImport" ${s.calendarImport?'checked':''}> 캘린더에서 만든 일정도 교사 화면에 가져오기</label><label class="check"><input type="checkbox" name="calendarPersonal" ${s.calendarPersonal?'checked':''}> 학생 개인 일정도 교사 캘린더에 내보내기</label><p class="ev-s">가져온 일정은 교사만 봅니다. 앱 일정의 원본은 시트이며 캘린더에서 바꿔도 앱 일정은 바뀌지 않습니다. 개인 일정 내보내기는 비공개 교사 캘린더에서만 켜세요.</p>`+field('NEIS 인증키 (선택 · 지우려면 삭제 입력)','neisKey','','password','autocomplete="off" placeholder="'+(s.neisSet?'저장됨 · 바꿀 때만 입력':'open.neis.go.kr 에서 무료 발급')+'"')+`<p class="ev-s">시간표는 컴시간알리미 기준입니다. 학생 시간표는 명단의 학년반(예: 2-3)으로 찾습니다.</p>`+field('자료실 드라이브 폴더 (이 폴더의 파일이 자료실에 자동 표시)','materialFolder',s.materialFolder||'')+`<p class="ev-s">폴더 안에 ‘학습근로자’, ‘예비’, ‘예비2’, ‘예비1’ 폴더를 만들면 그 대상에게만 보이고, 그 밖의 폴더 이름은 분류로 쓰입니다. 알림판을 배포한 계정이 접근할 수 있는 폴더를 연결하세요. 파일을 올리려면 편집 권한이 필요합니다.</p>`+driveShareHelp()+field('노션 토큰 (secret_… 또는 ntn_… · 지우려면 삭제 입력)','notionToken','','password','autocomplete="off" placeholder="'+(s.notionSet?'저장됨 · 바꿀 때만 입력':'노션 통합 토큰')+'"')+field('노션 페이지 또는 데이터베이스 주소','notionRoot',s.notionRoot||'')+`<p class="ev-s">노션: 설정 → 연결 → 통합 만들기에서 토큰을 복사하고, 연결할 페이지 ··· → 연결 추가에서 그 통합을 고르세요. 자료실의 원본 노션 링크는 노션 열람 권한을 따릅니다. 진로의 학과 노션 연결에서는 웹 공개 없이 로그인 사용자에게 본문을 표시할 수 있습니다.</p>`+field('업로드 파일 저장 폴더 (프로젝트 자료실·포트폴리오 · 비우면 자동 생성)','driveRoot',s.driveCustom?s.driveRoot:'')+`<p class="ev-s">학생 프로젝트 파일·포트폴리오·자료실 첨부가 이 폴더 아래 ‘팀프로젝트/자료실/포트폴리오’ 폴더로 정리됩니다. 바꾸면 이후 올리는 파일부터 새 폴더에 저장됩니다.</p>`+field('교사 알림 이메일','teacherEmail',s.teacherEmail,'email')+field('배포한 웹 앱 주소','webUrl',s.webUrl)+`<label class="check"><input type="checkbox" name="mailEnabled" ${s.mailEnabled?'checked':''}> 이메일 알림 사용 <span class="ev-s">(익명게시판 새 글은 올라오는 즉시 선생님 이메일로)</span></label><p class="ev-s">메일에는 확인 안내만 보냅니다. 기존 미확인 공지도 최초 발송 대상이 됩니다. 카카오와 브라우저 푸시는 포함하지 않습니다.</p>`,'저장',fd=>act('saveSettings',fd,'연동 설정을 저장했습니다'));}
