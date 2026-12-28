@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="3c79b91">
+<meta name="dj-build" content="375ecb4">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -956,7 +956,7 @@ function importClass3Dlg(){openDlg('1~3학년 3반 학생 계정 등록','<p>교
 $('#main').addEventListener('click',e=>{if(e.target.closest('[data-student-password],[data-staff-password]'))studentPasswordDlg();if(e.target.closest('[data-public-access]'))act('setPublicAccess',{enabled:!D.publicAccess},D.publicAccess?'로그인 필수로 잠갔습니다':'자유 접속을 허용했습니다');if(e.target.closest('[data-setup-staff]'))setupStaffDlg();if(e.target.closest('[data-staff-list]'))staffAccountsDlg();if(e.target.closest('[data-import-class3]'))importClass3Dlg();if(e.target.closest('[data-exclude-students]')&&A())excludeStudentsDlg();if(e.target.closest('[data-student-reset]')&&A())studentResetDlg();if(e.target.closest('[data-account-save]')){if(!cred||!cred.session)return;storeStudentSession(cred.session,$('#studentAccountKeep').checked);lsSet(T()?'dj.teacher.name':'dj.name',D.me.name);toast('내 로그인 정보를 저장했습니다');}});
  
 function talkContact(){
-  return '<a class="btn sm talk-contact" href="https:\/\/open.kakao.com/o/sIQtMjSi" target="_blank" rel="noopener noreferrer" aria-label="담당 선생님에게 카카오톡 1:1 문의 (새 창)">카카오톡 1:1 문의 <span aria-hidden="true">↗</span></a>';
+  return '<a class="btn sm talk-contact" href="https:\/\/pf.kakao.com/_gfPkX/chat" target="_blank" rel="noopener noreferrer" aria-label="경기항공고 도제반 카카오톡 1:1 문의 (새 창)">카카오톡 1:1 문의 <span aria-hidden="true">↗</span></a>';
 }
 function gate(msg){
   resetAccountMedia();
