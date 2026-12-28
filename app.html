@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="7245375">
+<meta name="dj-build" content="58d559f">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -620,6 +620,7 @@ a.btn{text-decoration:none;color:var(--ink);display:inline-flex;align-items:cent
 @media (prefers-reduced-motion:reduce){.loading{animation:none}}
 @media (max-width:560px){ .mat{flex-wrap:wrap} .mat a.open{flex-basis:100%;padding-left:42px} #logoutTop{display:inline-flex} }
 .lunch-order{margin-top:10px;border-top:1px solid var(--line,#dae3eb);padding-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.lunch-order mark{color:#fff;background:#105bc4;font-weight:800;border-radius:4px;padding:1px 2px}
 .lunch-order>div{max-width:430px;display:grid;grid-template-columns:2em 1fr auto 1fr auto 1fr;align-items:center;text-align:center;gap:2px;margin-top:5px}
 .lunch-order strong{font-size:13px;text-align:left}.lunch-order i{font-style:normal;opacity:.65}.lunch-order span{padding:4px 0;background:rgba(35,154,119,.09);border-radius:6px;white-space:nowrap}
 .meal{margin:6px 0}.meal .dishes{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}.meal.big .dishes{font-size:1.05em}
@@ -3909,7 +3910,8 @@ function lunchOrder(date){
   const day = (Date.parse(date+"T00:00:00Z")-Date.UTC(2026,7,24))/86400000;
   if(!Number.isInteger(day)||day<0||day>=140||day%7>=5)return "";
   const first = Math.floor(day/7)%3;
-  const row = (floor,groups) => `<div><strong>${floor}층</strong>${[0,1,2].map(i=>`<span>${groups[(first+i)%3]}</span>`).join('<i>→</i>')}</div>`;
+  const highlight = pair => pair.split("·").map(n=>["103","203","303"].includes(n)?`<mark>${n}</mark>`:n).join("·");
+  const row = (floor,groups) => `<div><strong>${floor}층</strong>${[0,1,2].map(i=>`<span>${highlight(groups[(first+i)%3])}</span>`).join('<i>→</i>')}</div>`;
   return `<div class="lunch-order"><b>점심 급식 순서</b>${row(2,['301·304','201·202','203·204'])}${row(3,['302·303','101·102','103·104'])}</div>`;
 }
 function todayMeal(){
