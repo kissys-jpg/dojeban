@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="df50d56">
+<meta name="dj-build" content="b8a2917">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -579,6 +579,12 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 
 
 .home-activity-videos{border-color:#ead0b6;border-top:4px solid #ac591f}.home-activity-videos .label{color:#854114;font-weight:700;margin:0}.activity-feed-post{padding:16px;border-top:1px solid var(--line)}.activity-feed-post h3{margin:4px 0 12px;overflow-wrap:anywhere}.activity-feed-more{margin:12px 16px}
+.activity-feed-post [data-feed-player]{display:grid;place-items:center;margin-top:10px;aspect-ratio:16/9;width:100%;max-height:65vh;border-radius:10px;overflow:hidden;background:#162734;color:#e2ebf4;font-size:13px}
+.activity-feed-post [data-feed-player]:empty:after{content:"화면에 들어오면 소리 없이 재생됩니다"}
+.activity-feed-post .inline-video{width:100%;height:100%;margin:0;padding:0;border:0;display:grid;place-items:center;grid-template-rows:minmax(0,1fr);min-height:0}
+.activity-feed-post .inline-video .ev-s{display:none}
+.activity-feed-post .inline-video video,.activity-feed-post .inline-video.yt iframe,.activity-feed-post .inline-video.yt.short iframe{height:100%;width:100%;max-height:65vh;aspect-ratio:auto;object-fit:contain}
+.activity-feed-post .inline-video-wait{background:transparent}
 .home-notices{border-color:#d4c6ef;border-top:4px solid #7652a7}.home-notices>.row .label,.home-notices>.pad .label{color:#694394;font-weight:700}
 .home-events{border-color:#b9d4ef;border-top:4px solid #286aa7}.home-events>.pad .label{color:#205c93;font-weight:700}
 .home-meal{border-color:#b7dccc;border-top:4px solid #287d59}.home-meal>.pad .label{color:var(--ok);font-weight:700}
@@ -1756,7 +1762,7 @@ let accountMediaEpoch=0;
 function mediaOwner(){return accountMediaEpoch+"|"+JSON.stringify(cred||{});}
 function checkMediaOwner(owner){if(owner!==mediaOwner())throw Error("계정이 변경되어 자료 불러오기를 중단했습니다");}
 function resetAccountMedia(){
- photoBoxPicked.clear();boxGroup="album";
+ pcSession=null;photoBoxPicked.clear();boxGroup="album";
  const inbox=$("#helpDesk");if(inbox)inbox.remove();
  appHistoryEntries.clear();appHistoryCurrent=null;resetActivityFeed();
  accountMediaEpoch++;careerNotionDepartment=true;careerNotionSelected='';notionResumePending=false;careerNotionReset();selectPtechSchool('tukorea');
@@ -2297,6 +2303,7 @@ function todayTodo(){
 let activityFeed={items:[],pending:false,done:false,error:false};
 let activityFeedObserver=null;
 function resetActivityFeed(){
+ stopActivityClip();
  activityFeed={items:[],pending:false,done:false,error:false};
  if(activityFeedObserver)activityFeedObserver.disconnect();
 }
@@ -2327,6 +2334,7 @@ function activityFeedEnd(more=true){
  return '<button type="button" class="btn sm activity-feed-more" data-feed-more>'+ (activityFeed.error?'다시 불러오기':'지난 영상 더 보기')+'</button>';
 }
 function hydrateActivityFeed(){
+ focusActivityClip();
  if(activityFeedObserver)activityFeedObserver.disconnect();
  const more=$('[data-feed-more]');
  if(!more||activityFeed.error||typeof IntersectionObserver!=='function')return;
@@ -2365,17 +2373,55 @@ async function loadActivityFeed(){
   }
  }
 }
+let activeFeedButton=null,feedTimer=0;
+function stopActivityClip(){
+ clearTimeout(feedTimer);
+ const button=activeFeedButton;
+ activeFeedButton=null;
+ if(!button)return;
+ const player=button.closest('article').querySelector('[data-feed-player]');
+ player.querySelectorAll('video').forEach(v=>v.pause());
+ player.replaceChildren();button.disabled=false;button.hidden=false;button.textContent='영상 재생';
+}
+function focusActivityClip(){
+ clearTimeout(feedTimer);
+ if(document.hidden||!scrollY||!$('[data-feed-items]')){stopActivityClip();return;}
+ if(document.fullscreenElement)return;
+ let best=null,distance=Infinity;
+ for(const player of document.querySelectorAll('[data-feed-player]')){
+  const r=player.getBoundingClientRect(),visible=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
+  if(visible<Math.min(r.height,innerHeight)*0.55)continue;
+  const d=Math.abs(r.top+r.height/2-innerHeight/2);
+  if(d<distance){best=player.closest('article').querySelector('[data-feed-play]');distance=d;}
+ }
+ if(best===activeFeedButton)return;
+ stopActivityClip();
+ if(best)feedTimer=setTimeout(()=>{if(best.isConnected&&!document.hidden)playActivityFeed(best);},240);
+}
+window.addEventListener('scroll',focusActivityClip,{passive:true});
+window.addEventListener('resize',focusActivityClip);
+document.addEventListener('visibilitychange',focusActivityClip);
 async function playActivityFeed(button){
+ stopActivityClip();
+ activeFeedButton=button;
  const player=button.closest('article').querySelector('[data-feed-player]'),owner=mediaOwner();
+ const run=Symbol();player.playRun=run;
+ const valid=()=>player.isConnected&&player.playRun===run&&activeFeedButton===button&&owner===mediaOwner()&&!document.hidden;
  button.disabled=true;player.textContent='영상을 준비하는 중…';
  try{
   const data=await call('activityVideoPage',{id:button.dataset.feedPlay});
-  if(!player.isConnected||owner!==mediaOwner())return;
-  player.innerHTML=youtubeEmbedsHtml(...data.youtube)+videoCardsHtml(data.files,'board');
-  if(!player.firstChild)player.textContent='재생할 영상이 없습니다.';
-  hydrateInlineVideos();button.hidden=true;
- }catch(e){if(player.isConnected&&owner===mediaOwner())player.textContent=e.message;}
- finally{button.disabled=false;}
+  if(!valid())return;
+  const yt=youtubeEmbedsHtml(...data.youtube);
+  if(yt){
+   const temp=document.createElement('template');temp.innerHTML=yt;
+   const clip=temp.content.firstElementChild,frame=clip.querySelector('iframe');
+   frame.src+='&autoplay=1&mute=1';
+   player.replaceChildren(clip);
+  }else player.innerHTML=videoCardsHtml(data.files.filter(isVideoFile).slice(0,1),'board');
+  if(!player.firstChild)throw Error('재생할 영상이 없습니다.');
+  hydrateInlineVideos();button.textContent='다시 재생';
+ }catch(e){if(valid())player.textContent=e.message;}
+ finally{if(player.playRun===run)button.disabled=false;}
 }
 $("#main").addEventListener("click",e=>{
  const btn=e.target.closest("[data-feed-more],[data-feed-play],[data-home-video],[data-home-videos]");
@@ -3095,7 +3141,8 @@ function noticeCard(n){
  
 const featureHistory=[
  ["2026-12-29",[
-  ["사진·영상 한 번에 올리기","자료실 → 사진첩에서 여러 파일을 선택하세요. 선생님이 분류하면 행사별 앨범에 모여요."],
+  ["활동 영상 자동 재생","오늘 화면 아래로 내리면 화면에 들어온 영상이 소리 없이 재생돼요. 소리는 영상에서 켤 수 있어요."],
+  ["사진·영상 한 번에 올리기","자료실 → 사진첩에서 여러 파일을 고르면 선생님 PC로 전송돼요. 선생님이 분류하면 행사별 앨범에 모여요."],
   ["교실 미니게임 6종","학습실 → 미니게임에서 그림을 눌러 시작하세요. 30초 숫자 질주부터 두 사람이 즐기는 체스까지 있어요."],
   ["중요 공지","오늘과 공지에서 주황색 중요 표시와 마지막 날을 확인하세요. 기간이 지나면 상단 고정이 자동으로 풀려요."],
   ["1:1 문의","로그인 후 오늘에서 1:1 문의를 누르세요. 질문과 답변은 본인과 담당 관리자만 볼 수 있어요."]
@@ -4136,7 +4183,7 @@ $('#main').addEventListener('click',e=>{const b=e.target.closest('[data-document
 async function drvDownload(root, id){
   try {
     const parts = []; let off = 0, r, mime = "", name = "";
-    do { r = await call(root === "notice" ? "noticeDownload" : "driveDownload", { root, id, offset: off }); const b = Uint8Array.from(atob(r.base64 || ""), c => c.charCodeAt(0)); parts.push(b); off += b.length; mime = r.mime; name = r.name;
+    do { r = root==='photoBox'?await pcTransfer({op:'read',id,offset:off}):await call(root === "notice" ? "noticeDownload" : "driveDownload", { root, id, offset: off }); const b = Uint8Array.from(atob(r.base64 || ""), c => c.charCodeAt(0)); parts.push(b); off += b.length; mime = r.mime; name = r.name;
       if (!r.done && r.size > 4194304) toast(name + " 받는 중 " + Math.round(off / r.size * 100) + "%"); } while (!r.done && off < r.size);
     const url = URL.createObjectURL(new Blob(parts, { type: mime || "application/octet-stream" })), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) { toast(e.message); }
@@ -4155,6 +4202,64 @@ let photoMediaFilter="all",photoByFilter="all",photoQuery="",photoActor="",photo
 let photoUploadRun=null,photoFailedJobs=[],photoWake=null,photoWakePending=false,photoWakeInfo="";
 const photoState={data:null,folder:"",loading:false,error:"",ticket:0,limit:60},photoCache=new Map();
 let photoObserver=null,photoActive=0;const photoQueue=[];
+let pcSession=null;
+async function pcTransfer(meta,chunk=new Uint8Array()){
+ const owner=mediaOwner(),enc=new TextEncoder(),pack=(...parts)=>{
+  const data=new Uint8Array(parts.reduce((n,p)=>n+p.byteLength,0));let at=0;
+  for(const p of parts){data.set(new Uint8Array(p),at);at+=p.byteLength;}return data;
+ };
+ if(!boxAccess())throw Error('로그인 후 이용해 주세요.');
+ if(!window.crypto?.subtle)throw Error('보안 연결을 지원하는 브라우저에서 다시 열어 주세요.');
+ if(!pcSession||pcSession.owner!==owner||Date.now()>pcSession.refresh){
+  pcSession={owner,refresh:Date.now()+480000,ready:call('photoPcTicket',{}).then(async t=>{
+   if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(t.url))throw Error('PC 연결 주소를 확인해 주세요.');
+   t.aes=await crypto.subtle.importKey('raw',Uint8Array.from(atob(t.key),c=>c.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt']);
+   return t;
+  })};
+ }
+ const current=pcSession;
+ let t;
+ try{t=await current.ready;}catch(e){if(current===pcSession)pcSession=null;throw e;}
+ checkMediaOwner(owner);
+ const iv=crypto.getRandomValues(new Uint8Array(12)),opts={name:'AES-GCM',iv,additionalData:enc.encode(t.id+'/in')};
+ const data=pack(enc.encode(JSON.stringify({...meta,who:t.who,proof:t.proof})+'\n'),chunk);
+ const body=pack(enc.encode(t.id+'\n'),iv,await crypto.subtle.encrypt(opts,t.aes,data));
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+ let result;
+ try{
+  checkMediaOwner(owner);
+  const res=await fetch(t.url+'/transfer',{method:'POST',body,headers:{'Content-Type':'text/plain'},credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+  if(!res.ok)throw Error();
+  const answer=new Uint8Array(await res.arrayBuffer());
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:answer.slice(0,12),additionalData:pack(enc.encode(t.id+'/out'),iv)},t.aes,answer.slice(12));
+  result=JSON.parse(new TextDecoder().decode(plain));
+ }catch(e){
+  if(current===pcSession)pcSession=null;
+  throw Error('선생님 PC에 연결되지 않았습니다. PC가 켜져 있는지 확인하고 다시 시도해 주세요.');
+ }finally{clearTimeout(timer);}
+ checkMediaOwner(owner);
+ if(result.error)throw Error(result.error);
+ return result;
+}
+async function pcUpload(job,index){
+ const file=job.file,id=job.resume.pcId||(job.resume.pcId=crypto.randomUUID().replaceAll('-',''));
+ const owner=mediaOwner();
+ upSet(index,{state:'run',text:'PC 접수 준비',pct:0});
+ const start=await pcTransfer({op:'start',id,name:file.name,size:file.size});
+ if(start.done)return start;
+ let offset=start.offset;
+ while(offset<file.size){
+  const pct=Math.floor(offset/file.size*100);
+  upSet(index,{state:'run',text:'PC 전송 중 '+pct+'%',pct});
+  const part=await file.slice(offset,offset+2097152).arrayBuffer();
+  checkMediaOwner(owner);
+  const r=await pcTransfer({op:'put',id,offset},part);
+  if(r.done)return r;
+  if(r.offset!==offset+part.byteLength)break;
+  offset=r.offset;
+ }
+ throw Error('전송을 완료하지 못했습니다. 다시 시도해 주세요.');
+}
 const photoBoxPicked=new Set();
 let boxGroup="album";
 function boxAccess(){return D&&!isGuest()&&!isViewer()&&!D.loginDisabled;}
@@ -4180,7 +4285,7 @@ function paintBox(el,d){
  const names=[...groups.keys()];if(boxGroup==='album')names.sort((a,b)=>Number(!!a)-Number(!!b));
  const options=[['album','앨범별'],['date','올린 날짜별'],['media','사진·영상별']];if(teacher)options.push(['by','올린 사람별']);
  let html='<div class="row"><h3>사진·영상 한 번에 올리기</h3><span class="spacer"></span>'+(teacher?boxLink():'')+'<button class="btn sm" data-photo-folder="">기존 사진첩</button></div>'+
- '<p class="ev-s">앨범을 고르지 않고 여러 파일을 함께 올려도 됩니다. 선생님이 분류한 뒤에만 로그인한 학생에게 보입니다.</p>'+
+ '<p class="ev-s">선생님 PC로 바로 전송됩니다. 저장이 끝날 때까지 창을 열어 두세요. 선생님이 분류한 자료만 로그인한 학생에게 보입니다.</p>'+
  '<input type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,image/heic,video/mp4,video/quicktime,.heic,.mov" hidden id="photoFiles">'+
  '<button type="button" class="photo-drop-target box-drop" data-photo-drop data-photo-drop-pick><strong>사진·영상 선택하기</strong><span>여러 파일 선택 · 파일당 '+sizeLimitText()+' 이하</span></button><div class="photo-queue-status ev-s" data-photo-queue-status role="status"></div>'+
  '<div class="row box-tools"><h3>'+(teacher?'접수함 · 미분류 '+d.photos.filter(f=>!f.album).length+'개':'우리 반 앨범')+'</h3><span class="spacer"></span><button class="btn sm" data-photo-refresh>새로고침</button></div>'+
@@ -4207,7 +4312,7 @@ function assignBox(){
  '<label class="fld" id="boxNew"><span>새 앨범 이름</span><input name="label" maxlength="60" required placeholder="예시 · 겨울 로봇 실습"></label>','분류 저장',async fd=>{
   try{
    const label=fd.target==='new'?fd.label:albums[Number(fd.target)];
-   await call('photoBoxClassify',{items,label,hide:fd.target==='hide'});
+   await pcTransfer({op:'sort',items,label,hide:fd.target==='hide'});
    if(photoState.data===d){boxGroup='album';await loadPhotos('collect');}
    toast(items.length+'개를 분류했습니다.');return true;
   }catch(e){toast(e.message);return false;}
@@ -4233,7 +4338,7 @@ async function loadPhotos(folder){
  photoBoxPicked.clear();if(folder!=='collect'||photoState.folder!=='collect')boxGroup='album';
  if(folder!==photoState.folder){photoState.data=null;const el=$('#photoGallery');if(el)el.innerHTML='<p class="ev-s">불러오는 중…</p>';}
  const st=photoState,ticket=++st.ticket;const wasFolder=st.folder;photoMediaFilter="all";photoByFilter="all";photoQuery="";st.folder=folder||"";st.loading=true;st.error="";st.limit=60;
- try{const data=await call("photoBrowse",{folder:st.folder});if(ticket!==st.ticket)return;st.data=data;st.folder=data.folder||"";if(tab==="photos"){if(!wasFolder&&!folder)appHistoryReplace=true;syncShareAddress();}}
+ try{const data=st.folder==='collect'?await pcTransfer({op:'list'}):await call("photoBrowse",{folder:st.folder});if(ticket!==st.ticket)return;st.data=data;st.folder=data.folder||"";if(tab==="photos"){if(!wasFolder&&!folder)appHistoryReplace=true;syncShareAddress();}}
  catch(e){if(ticket!==st.ticket)return;st.error=e.message;st.data=null;}finally{if(ticket===st.ticket){st.loading=false;paintPhotos();}}
 }
 function photoThumb(attrs,label){return '<span class="photo-picture"><img '+attrs+' alt="'+esc(label)+'" hidden><span class="photo-status ev-s">사진</span></span>';}
@@ -4241,7 +4346,7 @@ function photoFiltered(){const list=photoState.data?.photos||[];return list.filt
 function paintPhotos(){
  const el=$("#photoGallery"),st=photoState,d=st.data;if(!el)return;
  const intro=$('#photoGalleryIntro');if(intro)intro.hidden=st.folder==='collect';
- if(st.error){el.innerHTML='<p class="ev-s">'+esc(st.error)+'</p><button class="btn" data-photo-refresh>다시 불러오기</button>';return;}
+ if(st.error){el.innerHTML='<p class="ev-s">'+esc(st.error)+'</p><button class="btn" data-photo-refresh>다시 불러오기</button>'+(st.folder==='collect'?'<button class="btn" data-photo-folder="">기존 사진첩</button>'+(T()?boxLink():''):'');return;}
  if(!d)return;
  if(d.box){paintBox(el,d);return;}
  if(!d.connected){el.innerHTML='<h3>사진첩을 준비해 주세요</h3><p class="ev-s">선생님이 구글 드라이브 사진 폴더를 연결하면 앨범과 사진이 여기에 표시됩니다.</p>'+(T()?'<div class="row"><button class="btn pri" data-photo-default>사진첩 폴더 만들기</button><button class="btn" data-photo-setup>기존 Drive 폴더 연결</button></div>':"");return;}
@@ -4264,7 +4369,7 @@ function queuePhotoThumbs(el){
 async function pumpPhotoThumbs(){
  if(photoActive>=3)return;const img=photoQueue.shift();if(!img)return;if(!img.isConnected){pumpPhotoThumbs();return;}photoActive++;
  const owner=mediaOwner(),p=img.dataset.photoCover?{album:img.dataset.photoCover}:{id:img.dataset.photoImg,box:!!img.dataset.boxPhoto},key=JSON.stringify(p)+(img.dataset.photoUpdated||"");
- try{let r=photoCache.get(key);if(!r){r=await call("photoImage",p);checkMediaOwner(owner);photoCache.set(key,r);if(photoCache.size>64)photoCache.delete(photoCache.keys().next().value);}if(img.isConnected){const status=img.parentElement.querySelector('.photo-status');if(r.empty){status.textContent="사진 표지 없음";}else{img.src='data:'+r.mime+';base64,'+r.base64;img.hidden=false;status.hidden=true;}}}
+ try{let r=photoCache.get(key);if(!r){r=p.box?await pcTransfer({op:'image',id:p.id}):await call("photoImage",p);checkMediaOwner(owner);photoCache.set(key,r);if(photoCache.size>64)photoCache.delete(photoCache.keys().next().value);}if(img.isConnected){const status=img.parentElement.querySelector('.photo-status');if(r.empty){status.textContent="사진 표지 없음";}else{img.src='data:'+r.mime+';base64,'+r.base64;img.hidden=false;status.hidden=true;}}}
  catch(e){if(img.isConnected){const status=img.parentElement.querySelector('.photo-status');status.textContent='미리보기 준비 중';status.title=e.message;}}
  finally{photoActive--;pumpPhotoThumbs();}pumpPhotoThumbs();
 }
@@ -4310,9 +4415,13 @@ async function drainPhotoUploads(r){
    if(!f.size||f.size>MAX_MB*1024*1024)throw Error(sizeLimitText()+' 이하의 파일을 선택해 주세요');
    if(upBatch!==r.batch)upBatch=r.batch;
    index=r.batch.items.findIndex(x=>x.name===f.name&&x.size===f.size&&x.state==='wait');
-   job.progressIndex=index;const upload=job.upload||(job.upload=await toUpload(f,job.resume));
+   job.progressIndex=index;let result;
+   if(job.folder==='collect')result=await pcUpload(job,index);
+   else{
+   const upload=job.upload||(job.upload=await toUpload(f,job.resume));
    if(JSON.stringify(cred||{})!==r.owner)throw Error('로그인 계정이 바뀌어 업로드하지 않았습니다');
-   const result=await call('photoUpload',{folder:job.folder,upload});
+   result=await call('photoUpload',{folder:job.folder,upload});
+   }
    upDone(f);if(result&&result.duplicate){r.skipped++;if(index>=0)upSet(index,{text:'동일한 파일이 있어 건너뜀',state:'ok',pct:100});}else r.ok++;
   }catch(e){r.bad++;if(job.upload?.staged&&/올린 파일을 찾지|시간.*지났/.test(e.message)){job.upload=null;job.resume={};}job.error=e.message;if(!photoFailedJobs.includes(job))photoFailedJobs.push(job);upDone(f,e.message);}
   r.done++;paintPhotoQueueStatus();
@@ -4325,13 +4434,13 @@ async function photoViewer(id){
  const files=photoFiltered(),i=files.findIndex(f=>f.id===id),f=files[i];if(!f)return;
  if(f.video)return photoVideoViewer(f);
  openDlg(f.name,'<div class="row" style="margin-bottom:10px"><button type="button" class="btn sm" data-photo-prev="'+esc(files[(i-1+files.length)%files.length].id)+'" '+(files.length<2?'disabled':'')+'>‹ 이전</button><span class="ev-s">'+(i+1)+' / '+files.length+(f.by?' · 올린 사람 '+esc(f.by):'')+(f.uploadedAt?' · 올린 시각 '+esc(f.uploadedAt):'')+'</span><button type="button" class="btn sm" data-photo-next="'+esc(files[(i+1)%files.length].id)+'" '+(files.length<2?'disabled':'')+'>다음 ›</button><span class="spacer"></span><button type="button" class="btn sm" data-photo-dl="'+esc(f.id)+'">원본 받기</button></div><div class="photo-full"><img id="photoFull" alt="'+esc(f.name)+'" hidden><span id="photoFullStatus" class="ev-s">사진을 불러오는 중…</span></div>',"닫기",()=>{});
- const target=$('#photoFull');try{const r=await call('photoImage',{id,original:true,box:!!f.box});if(!target.isConnected)return;target.src='data:'+r.mime+';base64,'+r.base64;target.hidden=false;$('#photoFullStatus').textContent=r.original?'':'큰 사진은 Drive 미리보기입니다. 원본 받기로 전체 해상도를 확인하세요.';}catch(e){if(target.isConnected)$('#photoFullStatus').textContent=e.message;}
+ const target=$('#photoFull');try{const r=f.box?await pcTransfer({op:'image',id,original:true}):await call('photoImage',{id,original:true});if(!target.isConnected)return;target.src='data:'+r.mime+';base64,'+r.base64;target.hidden=false;$('#photoFullStatus').textContent=r.original?'':'큰 사진은 Drive 미리보기입니다. 원본 받기로 전체 해상도를 확인하세요.';}catch(e){if(target.isConnected)$('#photoFullStatus').textContent=e.message;}
 }
 async function photoVideoViewer(f){
  if(photoVideoUrl){URL.revokeObjectURL(photoVideoUrl);photoVideoUrl="";}
  openDlg(f.name,'<p class="ev-s">'+(f.by?'올린 사람 '+esc(f.by)+' · ':'')+esc(f.uploadedAt||'')+'</p><div id="photoVideoBox"><p>영상 재생을 준비하는 중…</p></div><div class="row"><button type="button" class="btn" data-photo-dl="'+esc(f.id)+'">원본 받기</button>'+(f.box?'':'<a class="btn" href="https:\/\/drive.google.com/file/d/'+encodeURIComponent(f.id)+'/preview" target="_blank" rel="noopener">Drive에서 재생</a>')+'</div>',"닫기",()=>true);
  const box=$('#photoVideoBox');if(f.size>32*1024*1024){box.innerHTML=f.box?'<p>큰 영상은 원본 받기로 저장한 뒤 재생해 주세요.</p>':'<p>32MB를 넘는 영상은 Drive에서 재생하거나 원본을 받아 주세요. Drive 재생에는 해당 Google 계정의 파일 열람 권한이 필요합니다.</p>';return;}
- try{const parts=[];let offset=0;for(;;){const r=await call('driveDownload',{root:f.box?'photoBox':'photos',id:f.id,offset});if(!dlg.open||!box.isConnected)return;const bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0));if(!bytes.length&&!r.done)throw Error('영상을 불러오지 못했습니다');parts.push(bytes);offset+=bytes.length;if(r.done)break;box.textContent='영상 불러오는 중 · '+Math.round(offset/f.size*100)+'%';}
+ try{const parts=[];let offset=0;for(;;){const r=f.box?await pcTransfer({op:'read',id:f.id,offset}):await call('driveDownload',{root:'photos',id:f.id,offset});if(!dlg.open||!box.isConnected)return;const bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0));if(!bytes.length&&!r.done)throw Error('영상을 불러오지 못했습니다');parts.push(bytes);offset+=bytes.length;if(r.done)break;box.textContent='영상 불러오는 중 · '+Math.round(offset/f.size*100)+'%';}
  if(!dlg.open||!box.isConnected)return;photoVideoUrl=URL.createObjectURL(new Blob(parts,{type:f.mime}));box.innerHTML='<video controls playsinline preload="metadata" style="width:100%;max-height:65vh" src="'+photoVideoUrl+'"></video><p class="ev-s">재생되지 않으면 원본을 받거나 Drive에서 열어 주세요.</p>';
  }catch(e){if(box.isConnected)box.textContent=e.message;}
 }
