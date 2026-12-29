@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="cbc126a">
+<meta name="dj-build" content="cd8d400">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1055,7 +1055,7 @@ function showUpdated(){const el=$("#updAt"),u=D&&D.lastUpdate;if(!el)return;if(D
 async function reload(freshSchedule=false){ resetActivityFeed();drvStale(); const epoch=fullLoadEpoch,owner=JSON.stringify(cred||{});try { const data=await call("load", {deferLinks:true,homeOnly:!!(D&&D.homeOnly),freshSchedule:freshSchedule===true});if(epoch!==fullLoadEpoch||owner!==JSON.stringify(cred||{}))return;if(data.homeOnly&&D&&!D.homeOnly)return;setData(data); } catch (e) { if (/PIN|비밀번호|이름|로그인|등록된/.test(e.message)) { logout(e.message); } else toast(e.message); } }
 async function act(action, payload, msg){
   if(isViewer()){toast("보기 전용입니다. 로그인하면 쓸 수 있습니다.");return false;}
-  try { const r = await callRaw(action, payload, null, true); if (msg) toast(msg); if (r.load) setData(r.load); else await reload(); return true; }
+  try { const r = await callRaw(action, payload, null, true); if (msg) toast(({ok:"저장했습니다 · 학부모 알림판 반영",pending:"저장했습니다 · 학부모 알림판 동기화 대기",review:"저장했습니다 · 학부모 공개 필드를 다시 확인해 주세요"})[r.familyDelivery]||msg); if (r.load) setData(r.load); else await reload(); return true; }
   catch (e) { toast(e.message); return false; }
 }
 
@@ -5275,13 +5275,26 @@ const targetSel = cur => `<label class="fld"><span>대상</span><select name="ta
 function eventDlg(e){
   e = e || { date: calSel };
   openDlg(e.id ? "일정 수정" : "일정 추가", `<label class="fld"><span>일정명</span><input type="text" name="title" id="f-etitle" required maxlength="80" value="${esc(e.title || "")}"></label>
-    <div class="fgrid"><label class="fld"><span>종류</span><select name="kind" id="f-kind">${KINDS.slice(0, 6).map(k => opt(k.k, e.kind || "OJT", k.label)).join("")}</select></label>${targetSel(e.target)}</div>
+    <div class="fgrid"><label class="fld"><span>종류</span><select name="kind" id="f-kind">${KINDS.slice(0, 6).map(k => opt(k.k, e.kind || "EVT", k.label)).join("")}</select></label>${targetSel(e.target)}</div>
     <div class="fgrid"><label class="fld"><span>시작일</span><input type="date" name="date" id="f-date" required value="${esc(e.date || TODAY)}"></label>
       <label class="fld"><span>종료일 (여러 날)</span><input type="date" name="endDate" id="f-end" value="${esc(e.endDate || "")}"></label>
       <label class="fld"><span>시간</span><input type="text" name="time" id="f-time" maxlength="30" value="${esc(e.time || "")}" placeholder="09:00–16:00"></label></div>
     <label class="fld"><span>장소</span><input type="text" name="place" id="f-place" maxlength="80" value="${esc(e.place || "")}"></label>
-    <label class="fld"><span>메모</span><input type="text" name="note" id="f-note" maxlength="300" value="${esc(e.note || "")}"></label>`,
+    <label class="fld"><span>메모</span><input type="text" name="note" id="f-note" maxlength="300" value="${esc(e.note || "")}"></label>
+    <div style="border:1px solid #bad8cf;background:#effaf6;color:#164a42;border-radius:14px;padding:12px 14px;margin-top:12px">
+      <label style="display:flex;gap:9px;align-items:center;font-weight:800;cursor:pointer"><input id="f-family" style="width:20px;height:20px;accent-color:#147463;margin:0" type="checkbox" name="familyPublic" ${e.familyPublic?"checked":""}>학부모 공개</label>
+      <div id="family-info" aria-live="polite" style="margin:6px 0 0 29px;font-size:13px;line-height:1.55"></div>
+    </div>`,
     "저장", fd => act("saveEvent", { id: e.id, ...fd, endDate: fd.endDate > fd.date ? fd.endDate : "" }, "저장했습니다"));
+  const box=form.querySelector("#f-family"),info=form.querySelector("#family-info");
+  function familyHint(){
+    const val=k=>form.elements.namedItem(k).value,d=val("date"),before=d<"2027-03-01";
+    const reason=!["EVT","PRJ","SCH"].includes(val("kind"))?"행사·기타, 팀프로젝트, 학교수업만 공개할 수 있습니다.":!(before?["all","pre","pre2"]:["all","learner"]).includes(val("target"))?"이 일정의 대상은 현재 학부모 알림판과 다릅니다.":!d||(val("endDate")||d)<TODAY||d>="2028-03-01"?"해당 학년의 오늘 이후 일정을 선택하세요.":"";
+    box.disabled=!!reason;
+    if(reason)box.checked=false;
+    info.textContent=(e.familyPublic&&!box.checked?"저장하면 학부모 알림판에서 내려갑니다. ":"")+(reason||"일정명·날짜·시간·장소만 공유합니다. 메모는 제외됩니다. "+(box.checked?"등록·변경 시 알림을 신청한 학부모에게 바로 알립니다.":"체크하면 학부모 알림판에 함께 올라갑니다."));
+  }
+  ["kind","target","date","endDate","familyPublic"].forEach(k=>form.elements.namedItem(k).addEventListener("change",familyHint));familyHint();
 }
 function peventDlg(item,opts){
   const e=item||{},t=T();
