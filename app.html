@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="53c260e">
+<meta name="dj-build" content="7e2a9ac">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -588,7 +588,12 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 .album-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}.photo-drop-target.drive-direct{padding:7px;min-height:0;font-size:12px;border:1px dashed var(--line);margin-bottom:10px}.drive-direct strong,.drive-direct span{display:inline;margin:0 5px;font-size:12px}#albumHeading + .upload-quick{margin:6px 0 14px}.album-heading small{color:var(--muted);font-size:12px;font-weight:500}
 #pcInbox[hidden]{display:none}.upload-quick.drag{outline:2px dashed var(--accent);outline-offset:-6px}
 .upload-confirm{display:block;padding:10px 12px;margin-top:10px;color:#135b3b;background:#ecf8f2;border-radius:8px;line-height:1.6}
-.receipt-tip{font-size:14px;font-weight:700;margin:8px 0 0}.upload-confirm.warn{background:#fff4df;color:#80410d}.upload-confirm summary{cursor:pointer;font-weight:700}.upload-confirm ul{padding-left:18px;margin:6px 0 0}
+.receipt-tip{font-size:14px;font-weight:700;margin:8px 0 0}#shell.drop-only header.bar{display:none}.drop-only main{max-width:560px;padding-top:clamp(16px,7vh,72px)}
+.qr-drop{padding:clamp(18px,5vw,32px);border-top:4px solid var(--accent);word-break:keep-all;line-height:1.65}
+.qr-drop h1{font-size:25px;margin:22px 0 8px}.qr-drop .mark{display:inline-grid;place-items:center;margin-right:10px}
+.qr-drop p{margin:6px 0 10px}.qr-drop [data-pc-pick]{width:100%;min-height:54px;font-size:18px;margin:10px 0}
+.qr-drop.drag{outline:3px dashed var(--accent)}.qr-nav{text-align:center;padding:16px}
+.upload-confirm.warn{background:#fff4df;color:#80410d}.upload-confirm summary{cursor:pointer;font-weight:700}.upload-confirm ul{padding-left:18px;margin:6px 0 0}
 .upload-quick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;padding:10px 0;margin-bottom:10px}
 .upload-quick.panel{padding:10px 16px;border-left:4px solid var(--accent);margin:0 0 14px}
 .upload-quick-body{min-width:0}.upload-quick .row,.upload-direct{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -918,7 +923,7 @@ function applyShareRoute(){
  const r=sharePending;sharePending=null;if(r.kind==='notice'&&(D.contestResources||[]).some(n=>n.id===r.id)){tab='contest';noticeOpen=r.id;boardOpen=null;return;}
  const p=r.kind==='board'&&!D.homeOnly?(D.boardPosts||[]).find(p=>p.id===r.id):null;
  const k=r.kind==='page'?r.id:r.kind==='notice'?'notices':r.kind==='material'?'materials':r.kind==='album'?'photos':p&&p.category==='대회'?'contest':p&&p.category==='자격증'?'cert':'projects';
- if(r.kind==='album'&&r.id==='collect'&&!boxAccess()){sharePending=r;gate('사진·영상을 올리려면 학생 또는 교사로 로그인해 주세요.');return;}
+ if(r.kind==='album'&&r.id==='collect'&&!boxAccess()){showPhotoDrop();return;}
  if(!routeAllowed(k)){sharePending=r;gate('공유받은 페이지는 로그인 후 볼 수 있습니다.');return;}
  tab=k;noticeOpen=null;boardOpen=null;materialOpen=null;navHistory=[];
  if(r.kind==='notice'){noticeOpen=r.id;noticeQuery='';noticeFilter='all';}
@@ -973,7 +978,10 @@ function restoreBrowserRoute(state){
 window.addEventListener('popstate',e=>{if(!D)return;if(!restoreBrowserRoute(e.state)&&readShareRoute()){
  appHistoryCurrent=null;appHistoryReplace=true;sharePending=readShareRoute();render();scrollTo(0,0);
 }});
-window.addEventListener('hashchange',()=>{const state=history.state;if(state?.dojeSession===appHistorySession&&state.dojeId===appHistoryCurrent?.id&&state.dojeHash===location.hash)return;
+window.addEventListener('hashchange',()=>{
+ if(dropSender){if(!isDropLink()&&!photoUploadRun?.running)location.reload();return;}
+ if(isDropLink()&&!D){showPhotoDrop();return;}
+ const state=history.state;if(state?.dojeSession===appHistorySession&&state.dojeId===appHistoryCurrent?.id&&state.dojeHash===location.hash)return;
  sharePending=readShareRoute();if(sharePending&&D){appHistoryCurrent=null;appHistoryReplace=true;render();scrollTo(0,0);}
 });
 document.addEventListener('click',()=>{
@@ -1108,12 +1116,13 @@ function mountHelpDesk(){
 }
 
 function gate(msg){
+  if(isDropLink()){showPhotoDrop();return;}
   resetAccountMedia();
   navHistory=[];navAnchor='';
   $("#startupScreen").hidden=true;
   $("#shell").hidden = true; $("#gate").hidden = false;
   const mode = lsGet("dj.mode") || "student";
-  if(sharePending?.kind==='album'&&sharePending.id==='collect'&&!msg)msg="사진·영상 올리기 · 로그인하면 바로 사진첩이 열립니다.";
+
   $("#gate").innerHTML = `<div class="gate"><div class="mark" aria-hidden="true">도</div><h1>도제반 알림판</h1><p>경기항공고 로봇자동화과 · 전자기기생산 L2 도제</p>
     ${msg ? `<div class="banner">${esc(msg)}</div>` : ""}
     <div class="row">${[["student","학생"],["teacher","선생님"]].map(([k,l]) => `<button class="chipbtn" data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join("")}</div>
@@ -3156,7 +3165,7 @@ function noticeCard(n){
  
 const featureHistory=[
  ["2026-12-29",[
-  ["사진첩에서 바로 올리기","QR로 사진첩을 열어 큰 영상도 그대로 올려요. 선생님 PC에 저장된 파일만 확인 후 태블릿에서 삭제하세요."],
+  ["사진첩에서 바로 올리기","QR로 열면 로그인 없이 큰 영상도 그대로 보낼 수 있어요. 선생님 PC에 저장된 파일만 확인 후 태블릿에서 삭제하세요."],
   ["활동 영상 자동 재생","오늘 화면 아래로 내리면 화면에 들어온 영상이 소리 없이 재생돼요. 소리는 영상에서 켤 수 있어요."],
   ["교실 미니게임 6종","학습실 → 미니게임에서 그림을 눌러 시작하세요. 30초 숫자 질주부터 두 사람이 즐기는 체스까지 있어요."],
   ["중요 공지","오늘과 공지에서 주황색 중요 표시와 마지막 날을 확인하세요. 기간이 지나면 상단 고정이 자동으로 풀려요."],
@@ -3973,7 +3982,7 @@ function upPaint(){
   if (!upBatch) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement("section"); el.id = "upPanel"; el.className = "up-panel"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
   const b = upBatch, done = b.items.filter(x => x.state === "ok" || x.state === "bad").length, sec = s0 => Math.max(0, Math.round((Date.now() - s0) / 1000));
-  const head = b.closed ? b.msg : "Google Drive에 올리는 중 " + done + "/" + b.items.length + (b.photoQueue?" · "+upPercent(b)+"%":"") + " · " + sec(b.t0) + "초";
+  const head = b.closed ? b.msg : (b.photoQueue?"사진·영상 올리는 중 ":"Google Drive에 올리는 중 ") + done + "/" + b.items.length + (b.photoQueue?" · "+upPercent(b)+"%":"") + " · " + sec(b.t0) + "초";
   const expanded=!!el.querySelector('[data-up-files]')?.open;
   const rows=b.items.map(it => {
     const busy = it.state === "run" || it.state === "save", ind = busy && it.pct == null;
@@ -4218,15 +4227,43 @@ let photoUploadRun=null,photoFailedJobs=[],photoWake=null,photoWakePending=false
 const photoState={data:null,folder:"",loading:false,error:"",ticket:0,limit:60},photoCache=new Map();
 let photoObserver=null,photoActive=0;const photoQueue=[];
 let pcSession=null;
+let dropSender='';
+function isDropLink(){return location.hash==='#album/collect';}
+function canSendPhotos(){return !!dropSender||boxAccess();}
+function showPhotoDrop(){
+ resetAccountMedia();D=null;cred=null;sharePending=null;tab='photos';
+ dropSender=crypto.randomUUID().replaceAll('-','');
+ $('#startupScreen').hidden=true;$('#shell').hidden=false;$('#gate').hidden=true;
+ $('#shell').classList.add('drop-only');
+ $('#main').innerHTML='<section class="panel pad qr-drop" data-pc-drop aria-label="사진·영상 보내기">'+
+ '<div class="row"><span class="mark" aria-hidden="true">도</span><strong>경기항공고 도제반</strong></div>'+
+ '<h1>사진·영상 보내기</h1><p>태블릿으로 찍은 사진과 영상을 한꺼번에 선택하세요. 선택하면 선생님 PC로 바로 전송됩니다.</p>'+
+ '<input type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,image/heic,video/mp4,video/quicktime,.heic,.mov" hidden id="pcPhotoFiles">'+
+ '<button type="button" class="btn pri" data-pc-pick>사진·영상 올리기</button>'+
+ '<div class="photo-queue-status" data-photo-queue-status role="status" aria-live="polite"></div>'+
+ '<p class="ev-s">큰 영상도 그대로 올리세요. 전송이 끝날 때까지 이 화면을 열어 두세요.</p>'+
+ '<strong>저장 완료를 확인한 파일만 태블릿에서 삭제하세요.</strong></section>'+
+ '<div class="qr-nav"><button type="button" class="btn sm" data-open-albums>로그인하고 행사 앨범 보기</button></div>';
+ scrollTo(0,0);
+}
+function leavePhotoDrop(){
+ if(photoUploadRun?.running){toast('전송이 끝난 후 앨범을 열어 주세요.');return;}
+ history.replaceState(null,'','#page/photos');
+ sharePending=readShareRoute();dropSender='';tab='today';
+ $('#shell').classList.remove('drop-only');
+ photoUploadRun=null;photoFailedJobs=[];upBatch=null;upPaint();
+ gate('행사 앨범을 보려면 로그인해 주세요.');
+}
+
 async function pcTransfer(meta,chunk=new Uint8Array()){
  const owner=mediaOwner(),enc=new TextEncoder(),pack=(...parts)=>{
   const data=new Uint8Array(parts.reduce((n,p)=>n+p.byteLength,0));let at=0;
   for(const p of parts){data.set(new Uint8Array(p),at);at+=p.byteLength;}return data;
  };
- if(!boxAccess())throw Error('로그인 후 이용해 주세요.');
+ if(!canSendPhotos()||(dropSender&&!['start','put'].includes(meta.op)))throw Error('이 화면에서는 전송만 가능합니다.');
  if(!window.crypto?.subtle)throw Error('보안 연결을 지원하는 브라우저에서 다시 열어 주세요.');
  if(!pcSession||pcSession.owner!==owner||Date.now()>pcSession.refresh){
-  pcSession={owner,refresh:Date.now()+480000,ready:call('photoPcTicket',{}).then(async t=>{
+  pcSession={owner,refresh:Date.now()+480000,ready:(dropSender?call('photoDropTicket',{sender:dropSender},{}):call('photoPcTicket',{})).then(async t=>{
    if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(t.url))throw Error('PC 연결 주소를 확인해 주세요.');
    t.aes=await crypto.subtle.importKey('raw',Uint8Array.from(atob(t.key),c=>c.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt']);
    return t;
@@ -4311,8 +4348,9 @@ async function refreshPcInbox(){
  }
 }
 $('#main').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||!boxAccess())return;
+ const b=e.target.closest('button');if(!b||!canSendPhotos())return;
  if(b.hasAttribute('data-pc-pick'))return $('#pcPhotoFiles').click();
+ if(dropSender){if(b.hasAttribute('data-open-albums'))leavePhotoDrop();return;}
  if(b.hasAttribute('data-pc-toggle')){
   const el=$('#pcInbox');el.hidden=!el.hidden;b.setAttribute('aria-expanded',String(!el.hidden));
   if(el.hidden){pcListTicket++;pcList=null;el.replaceChildren();}
@@ -4493,12 +4531,12 @@ function paintPhotoQueueStatus(){
  +(failed.length?'<button class="btn sm" data-photo-retry="all" '+(r?.running?'disabled':'')+'>중단된 파일 모두 이어 올리기 ('+failed.length+'개)</button>'+failed.map(({job,i})=>'<div style="margin-top:8px">'+esc(job.file.name)+'<span style="display:block">'+esc(job.error||'업로드 중단')+' · 전송 '+Math.floor((job.resume?.offset||0)/Math.max(1,job.file.size)*100)+'%</span><button class="btn sm" data-photo-retry="'+i+'" '+(r?.running?'disabled':'')+'>이어 올리기</button></div>').join('')+'<p>이 페이지가 열려 있는 동안 중단 파일을 이어 올릴 수 있습니다. 페이지를 닫았으면 파일을 다시 선택해 주세요.</p>':'');
 }
 function retryPhotoFiles(index){
- const owner=JSON.stringify(cred||{});if(photoUploadRun?.running||tab!=='photos'||!(boxAccess()||photoState.data?.canUpload))return;
+ const owner=JSON.stringify(cred||{});if(photoUploadRun?.running||tab!=='photos'||!(canSendPhotos()||photoState.data?.canUpload))return;
  const jobs=index==='all'?photoFailedJobs.filter(j=>j.owner===owner):[photoFailedJobs[Number(index)]].filter(j=>j&&j.owner===owner);if(!jobs.length)return;
  photoFailedJobs=photoFailedJobs.filter(j=>!jobs.includes(j));photoUploadFiles([],jobs);
 }
 async function photoUploadFiles(list,resumeJobs,pc=false){
- if(tab!=='photos'||(pc?!boxAccess():!resumeJobs&&!photoState.data?.canUpload))return;const files=resumeJobs?resumeJobs.map(j=>j.file):Array.from(list||[]);if(!files.length)return;
+ if(tab!=='photos'||(pc?!canSendPhotos():!resumeJobs&&!photoState.data?.canUpload))return;const files=resumeJobs?resumeJobs.map(j=>j.file):Array.from(list||[]);if(!files.length)return;
  const owner=JSON.stringify(cred||{}),folder=pc?'collect':photoState.data?.folder;let r=photoUploadRun;
  if(r&&r.running&&r.owner!==owner){toast('이전 계정의 업로드가 끝난 후 다시 추가해 주세요.');return;}
  const items=files.map(f=>({name:f.name,size:f.size,pct:0,text:'대기 중',state:'wait',t0:0}));
@@ -4570,7 +4608,7 @@ $('#main').addEventListener('change',e=>{
  const files=Array.from(e.target.files||[]);e.target.value='';photoUploadFiles(files,null,id==='pcPhotoFiles');
 });
 for(const type of ['dragenter','dragover','dragleave','drop'])$('#main').addEventListener(type,e=>{
- const zone=e.target.closest('[data-pc-drop]');if(!zone||!boxAccess())return;
+ const zone=e.target.closest('[data-pc-drop]');if(!zone||!canSendPhotos())return;
  e.preventDefault();if(type==='dragleave'&&zone.contains(e.relatedTarget))return;
  zone.classList.toggle('drag',type==='dragenter'||type==='dragover');
  if(type==='drop')photoUploadFiles(e.dataTransfer.files,null,true);
@@ -4772,7 +4810,7 @@ $('#main').addEventListener('click',async e=>{
 const SUB_ROUTES = {};
 function render(){
   if (!D) return;
-  applyShareRoute();checkSharedItem();
+  applyShareRoute();if(!D)return;checkSharedItem();
   if (tab === 'requests') tab = 'anon';
   const tabs = tabsFor(), learnerOpen = tabs.some(([k]) => k === 'learner') && isLearnerTab(tab);
   if (!routeAllowed(tab)) tab='today';
@@ -5145,12 +5183,12 @@ form.addEventListener("click",e=>{if(!e.target.closest("[data-mh-reset]"))return
 (async () => {
   let saved = null; try { saved = JSON.parse(lsGet("dj.cred") || sessionStorage.getItem("dj.session") || "null"); } catch {}
   if(sharePending?.kind==='album'&&sharePending.id==='collect'&&!(saved?.session||saved?.teacher||saved?.name)){
-    gate();return;
+    showPhotoDrop();return;
   }
   const quick = sharePending?.kind==="album"||!saved||!(saved.session||saved.teacher||saved.name)||lsGet("dj.login.required")==="true"?null:cachedHome(saved);
   if (quick) { cred = saved || {}; $("#gate").hidden = true; $("#shell").hidden = false; setData(Object.assign({}, quick, { fromCache: true })); }
   try { const data = await call("load", {deferLinks:true,homeOnly:true}, saved || {}); cred = saved || {}; $("#gate").hidden = true; $("#shell").hidden = false; if (D && !D.homeOnly && !D.fromCache) return; setData(data); }
-  catch (e) { if(location.hash==='#intro'&&!e.loginRequired&&!e.studentLoginRequired){introDeepPending=false;$("#startupScreen").hidden=true;publicIntroEntry();return;} if (quick && !e.loginRequired && !e.studentLoginRequired && !/PIN|비밀번호|학번|이름|로그인/.test(e.message)) { toast(e.message); return; } lsSet("dj.cred", null);try{sessionStorage.removeItem("dj.session");}catch{}lsSet(HOME_KEY, null); D = null; gate(e.message); }
+  catch (e) { if(isDropLink()){showPhotoDrop();return;} if(location.hash==='#intro'&&!e.loginRequired&&!e.studentLoginRequired){introDeepPending=false;$("#startupScreen").hidden=true;publicIntroEntry();return;} if (quick && !e.loginRequired && !e.studentLoginRequired && !/PIN|비밀번호|학번|이름|로그인/.test(e.message)) { toast(e.message); return; } lsSet("dj.cred", null);try{sessionStorage.removeItem("dj.session");}catch{}lsSet(HOME_KEY, null); D = null; gate(e.message); }
 })();
 setInterval(() => { if (D && document.visibilityState === "visible" && !dlg.open) reload(); }, 120000);
 })();
