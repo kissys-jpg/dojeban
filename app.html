@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="5edf3ee">
+<meta name="dj-build" content="d6ee8ec">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -630,6 +630,21 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 .study-practice a{display:inline-block;padding:4px 0;color:var(--brand);text-decoration:underline;text-underline-offset:3px}
 .study-practice a:hover{color:var(--accent)}
 @media(max-width:560px){.study-practice-group{grid-template-columns:minmax(0,1fr)}}
+[data-sky]{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;background:var(--sky-bg);color:var(--sky-ink);min-height:106px;border-radius:20px;overflow:hidden;margin:0 0 16px;text-align:left;padding:0;box-sizing:border-box;container-type:inline-size}
+[data-sky] .sky-copy{position:relative;z-index:1;padding:16px 0 16px 5%;width:59%;box-sizing:border-box;line-height:1.3;letter-spacing:-.05em;word-break:keep-all}
+[data-sky] .sky-copy span{display:block;color:var(--sky-accent);font-size:14px;font-weight:700;letter-spacing:-.025em;margin-bottom:6px}
+[data-sky] .sky-copy strong{display:block;color:var(--sky-ink);font-size:clamp(17px,5.7cqw,27px);font-weight:900;line-height:1.3}
+[data-sky] svg.sky-art{width:auto;height:100%;position:absolute;bottom:-1px;right:-2px;pointer-events:none;max-width:53%;overflow:visible;object-fit:contain}
+[data-sky=student],[data-sky=company]{min-height:84px;margin:0 0 12px;border-radius:16px}
+[data-sky=student] .sky-copy,[data-sky=company] .sky-copy{padding:12px 0 12px 24px}
+[data-sky=student] .sky-copy strong,[data-sky=company] .sky-copy strong{font-size:clamp(16px,5cqw,22px)}
+[data-sky=company]{width:min(1240px,calc(100% - 48px));margin:12px auto 0}
+@container(max-width:360px){[data-sky] .sky-copy span{font-size:12px}[data-sky] .sky-copy{padding-left:4.5%}[data-sky] svg.sky-art{height:auto;width:54%}}
+@media(min-width:760px){[data-sky=family]{min-height:145px}[data-sky=company] .sky-art,[data-sky=student] .sky-art{right:3%}}
+@media(max-width:600px){[data-sky=company]{width:calc(100% - 32px)}}
+@media(prefers-reduced-motion:no-preference){.sky-jet{animation:skyflight 6s ease-in-out infinite alternate}.sky-speck:nth-child(odd){animation:skytwinkle 3.8s ease-in-out infinite alternate}}
+@keyframes skyflight{to{translate:5px -3px}}@keyframes skytwinkle{to{opacity:.38}}
+@media print{[data-sky]{display:none!important}}
 .student-projects{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}.student-projects summary{cursor:pointer;font-weight:700}.student-projects a{display:block;padding:12px 2px}
 #photoGallery{scroll-margin-top:160px}#photoGallery .album-search{width:100%;min-height:40px;margin:0 0 5px;border-radius:12px;padding:9px 13px}
 #photoGallery .albums>div{min-width:0}
@@ -2485,13 +2500,82 @@ $("#main").addEventListener("click",e=>{
  boardFilter="활동 영상";boardQuery="";boardOpen=btn.dataset.homeVideo||null;projSub="board";
  go("projects");
 });
+ 
+const gahsSky=(()=>{
+ const themes={
+ spring:['봄','#ffede8','#752346','#d34169','#ff96ab','#f7c7cb','#ef7c92'],
+ summer:['여름','#d6f7fc','#05485c','#006a75','#ffb845','#7ddddd','#29afa4'],
+ fall:['가을','#ffebcd','#68300e','#a13f0a','#f7733f','#ffbc68','#dc6830'],
+ winter:['겨울','#deefff','#173d70','#2354aa','#ff765a','#a9d9ef','#75acd7'],
+ night:['연말','#202c60','#fff9ed','#ffdfa2','#ff8562','#455698','#383e7b'],
+ pine:['크리스마스','#07493f','#fffbf2','#ffdfa2','#ff6651','#207968','#12604f'],
+ fest:['행사','#efe5ff','#3b2466','#7134a8','#ffab43','#d1aff5','#9269ca']
+ }
+ const ranges=[
+ ['0101','0107','winter','새해 복 많이 받으세요'],
+ ['0302','0308','spring','새 학기를 응원합니다'],
+ ['0505','0505','fest','어린이날'],['0508','0508','spring','어버이날'],['0515','0515','spring','스승의 날'],
+ ['1009','1009','fall','한글날'],['1220','1225','pine','메리 크리스마스'],['1226','1231','night','한 해를 마무리하며']
+ ]
+  
+ const events=[]
+ const kst=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
+ const clean=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+ function pick(day,local=''){
+  const n=day.slice(5).replace('-',''),m=Number(n.slice(0,2))
+  const fixed=ranges.find(([a,b])=>a<=n&&n<=b)
+  const name=local||events.find(([a,b])=>a<=day&&day<=b)?.[2]
+  return name?['fest',name]:fixed?fixed.slice(2):[m<3||m===12?'winter':m<6?'spring':m<9?'summer':'fall','']
+ }
+ function paint(node,day=kst()){
+  const who=node.dataset.sky,local=node.dataset.day===day?node.dataset.daytitle:''
+  const [key,title]=pick(day,local),[season,bg,ink,accent,pop,far,near]=themes[key]
+  const night=key==='pine'||key==='night',snow=night||key==='winter'
+  const month=Number(day.slice(5,7))
+  const line=who==='company'?'도제학교 기업 참여 안내':who==='student'?'도제반의 오늘':who==='gate'?'도제반 학부모 알림판':'우리 아이들의 이야기'
+  const top=title||month+'월의 '+season
+  node.dataset.theme=key
+  node.style.cssText='--sky-bg:'+bg+';--sky-ink:'+ink+';--sky-accent:'+accent+';--sky-pop:'+pop
+  const scene='<svg class="sky-art" aria-hidden="true" preserveAspectRatio="xMaxYMax meet" viewBox="0 0 250 150" fill="none">'+
+   '<circle cx="180" cy="68" r="45" fill="'+(night?'#fff1b9':'#fff9df')+'"/>'+
+   (night?'<circle cx="162" cy="57" r="42" fill="'+bg+'"/>':'')+
+   '<path d="M10 150Q62 124 96 129Q160 77 200 105Q242 71 275 93V162H10" fill="'+far+'"/><path d="M46 158Q138 114 186 132Q221 107 265 110V160" fill="'+near+'"/>'+
+   '<path d="M0 110Q68 117 89 56C104 16 49 40 76 61Q97 76 184 28" stroke="'+ink+'" stroke-width="1.25" opacity=".5" stroke-dasharray="4 5"/>'+
+   '<g class="sky-jet" transform="translate(176 32) rotate(-24)"><path d="M-8 4L0 0H45Q59 5 45 9H-5L-13 -6H-7Z" fill="white" stroke="#345478" stroke-width="1.5"/><path d="M13 2L1 -15H9L33 2M9 7L-5 21H5L31 7" fill="'+pop+'" stroke="#345478" stroke-width="1.5" stroke-linejoin="round"/><path d="M39 3H46" stroke="#3266a3" stroke-width="3"/></g>'+
+   (snow?'<g fill="'+(night?'#b7dfec':'#faffff')+'"><path d="M231 59l-15 32h6l-16 26h50l-17-26h6zM61 86L46 116h7l-14 21h44L67 116h7z"/></g>':
+   '<g stroke="'+ink+'" stroke-width="2"><path d="M218 144V92M60 150V111"/><circle cx="218" cy="94" r="24" fill="'+near+'"/><circle cx="60" cy="111" r="14" fill="'+far+'"/></g>')+
+   [[29,75],[111,23],[145,40],[224,49],[82,89],[19,29],[199,103],[45,48]].map(([x,y],i)=>'<g class="sky-speck" transform="translate('+x+' '+y+') rotate('+i*25+')">'+
+     (key==='spring'?'<path d="M0 7Q-10 0 0-5Q9-1 0 7" fill="#ff88aa"/>':key==='fall'?'<path d="M0 8Q-12-3 4-8Q10 4 0 8" fill="#f28630"/>':key==='fest'?'<rect x="-2" y="-4" width="5" height="11" rx="1" fill="'+(i%2?pop:accent)+'"/>':'<path d="M0-6L1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z" fill="'+(i%2?'#fff':night?'#ffda78':near)+'"/>')+'</g>').join('')+
+   (who==='company'?'<path d="M66 146L108 109H188L243 146M149 120V151" stroke="white" stroke-width="3" stroke-dasharray="10 6"/>':
+   '<g stroke="#143454" stroke-width="3" stroke-linejoin="round" transform="rotate(-7 133 109)"><path d="M99 160V136Q103 113 128 119Q163 111 168 158" fill="white"/><path d="M163 133Q191 133 189 98" stroke="#143454" stroke-width="15"/><path d="M163 133Q191 133 189 98" stroke="white" stroke-width="8"/><path d="M181 103Q166 91 171 87Q175 83 181 89L180 78Q185 71 189 87L194 78Q201 79 197 93L199 96Q194 109 181 103Z" fill="white"/>'+
+   '<path d="M127 67V49"/><circle cx="127" cy="48" r="6" fill="'+pop+'"/><rect x="76" y="79" width="102" height="26" rx="11" fill="'+pop+'"/><rect x="84" y="59" width="86" height="65" rx="29" fill="#fff"/><rect x="94" y="75" width="66" height="37" rx="17" fill="#173457"/><path d="M108 95q5-12 10 0m17 0q5-12 10 0" stroke="#8cf3ff" stroke-width="4" stroke-linecap="round"/><path d="M102 101h9m31 0h9" stroke="#ff9678" stroke-width="4" stroke-linecap="round"/>'+
+   (snow?'<path d="M108 121L85 149L100 152L122 133" fill="'+pop+'"/><rect x="96" y="119" width="65" height="14" rx="7" fill="'+pop+'"/>':'<path d="M107 122L127 141L147 122" fill="'+pop+'"/>')+
+   '<path d="M120 68h14" stroke="#6cb2d8" stroke-width="3" stroke-linecap="round"/></g>')+'</svg>'
+  node.innerHTML='<div class="sky-copy"><span>'+clean(top)+'</span><strong>'+line+'</strong></div>'+scene
+ }
+ function refresh(){document.querySelectorAll('[data-sky]').forEach(x=>paint(x))}
+ let day=kst()
+ function tick(){if(day!==kst()){day=kst();refresh()}}
+ document.addEventListener('visibilitychange',tick);window.addEventListener('pageshow',tick);setInterval(tick,60000)
+ return {paint,refresh,pick,kst}
+})()
+;
+function studentSeason(todays){
+ const sky=document.createElement('div');
+ sky.dataset.sky='student';sky.dataset.day=TODAY;
+ const labels=['잡마켓','직무체험','입학식','졸업식','체육대회','발대식','성과공유회','설명회','현장견학','교류회','축제','경진대회'];
+ const event=labels.find(t=>todays.some(x=>String(x.title||'').includes(t)));
+ if(event)sky.dataset.daytitle=event+' 당일';
+ gahsSky.paint(sky);
+ return sky.outerHTML;
+}
 function vToday(){
   const visibleEvents=allEvents().filter(e=>!isScheduleTrainingTime(e));
   const todays = sortEv(visibleEvents.filter(e => e.date <= TODAY && (e.endDate || e.date) >= TODAY));
   const soon = sortEv(visibleEvents.filter(e => e.date > TODAY && e.date <= addDays(TODAY, 14)));
   const notices = recentHomeNotices();
   const sub = isGuest() ? "로그인 없이 보는 중 · 공지·일정·방과후·공유글·대회·자격증·기업 안내·자료를 볼 수 있습니다." : T() ? "오늘 일정과 최근 공지입니다." : `${esc(D.me.name)} · ${esc(GROUP[myGroup()] || "")}에 해당하는 일정과 공지만 보여 줍니다.`;
-  let h = `<div class="sec-h home-heading"><div><h2>${fmtMD(TODAY)} 오늘</h2><p>${sub}</p></div><div class="row">${talkContact()}${isGuest()?'<button class="btn sm pri" data-login>로그인</button>':""}${!isGuest()&&!T()?'<button class="btn sm pri" data-intro-entry>자기소개서 파일 제출</button>':""}</div></div>`;
+  let h = studentSeason(todays)+`<div class="sec-h home-heading"><div><h2>${fmtMD(TODAY)} 오늘</h2><p>${sub}</p></div><div class="row">${talkContact()}${isGuest()?'<button class="btn sm pri" data-login>로그인</button>':""}${!isGuest()&&!T()?'<button class="btn sm pri" data-intro-entry>자기소개서 파일 제출</button>':""}</div></div>`;
   const cards={
     todo:()=>todayTodo(),
     notices:()=>`<section class="panel home-notices"><div class="pad row" style="padding-bottom:0"><span class="label">최근 공지</span><span class="spacer"></span><button class="btn sm ghost" data-go="notices">전체 보기</button></div>${notices.length ? notices.map(todayNoticeRow).join("") : emptyBox("아직 공지가 없습니다")}</section>`,
