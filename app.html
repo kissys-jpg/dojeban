@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="2516338">
+<meta name="dj-build" content="b0487ff">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -606,7 +606,7 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 @media(max-width:560px){.upload-quick,.upload-quick.panel{gap:0 8px;padding:10px}.upload-qr img{width:88px;height:88px}.upload-quick-body{display:contents}.upload-quick .row,.upload-quick p{grid-column:1;gap:5px}.upload-quick .row .btn{padding:7px 9px;font-size:13px}.upload-qr{grid-column:2;grid-row:1/3}.upload-direct{display:contents}.upload-quick .upload-qr{grid-row:1/4}.upload-direct a{grid-column:1/-1;grid-row:4;font-size:12px;margin-top:8px;word-break:break-all}.upload-direct .btn{grid-column:1;grid-row:3;justify-self:start;font-size:12px;padding:6px 10px;margin-top:5px}.upload-quick p{font-size:12px;margin-top:4px}}
 .home-notices{border-color:#d4c6ef;border-top:4px solid #7652a7}.home-notices>.row .label,.home-notices>.pad .label{color:#694394;font-weight:700}
 .home-events{border-color:#b9d4ef;border-top:4px solid #286aa7}.home-events>.pad .label{color:#205c93;font-weight:700}
-.home-meal{border-color:#b7dccc;border-top:4px solid #287d59}.home-meal>.pad .label{color:var(--ok);font-weight:700}
+.home-meal{border:2px solid var(--ok);border-top-width:4px}.home-meal>.pad .label{color:var(--ok);font-weight:700}
 .career-notion{overflow-wrap:anywhere}.career-notion h2,.career-notion h3,.career-notion h4{margin:16px 0 10px}.career-notion p{white-space:pre-wrap;margin:10px 0}.career-notion pre{white-space:pre-wrap;padding:12px;background:var(--sunk)}.career-notion blockquote{margin:12px 0;padding:8px 12px;border-left:3px solid var(--line)}.career-list{padding-left:16px;margin:6px 0}.career-table{overflow:auto}.career-table table{border-collapse:collapse}.career-table td{border:1px solid var(--line);padding:8px;min-width:90px}
 
 .home-soon{border-color:#b6dadd;border-top:4px solid #287c86}.home-soon>.pad .label{color:var(--ink);font-weight:700}
@@ -732,8 +732,34 @@ a.btn{text-decoration:none;color:var(--ink);display:inline-flex;align-items:cent
 @media(max-width:720px){.lunch-order{flex-grow:1}}
 @media(max-width:360px){.lunch-order{padding:6px;font-size:12px}.lunch-order mark{padding:0 2px}}
 .meal{margin:6px 0}.meal .dishes{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}.meal.big .dishes{font-size:1.05em}
-.meals{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:6px}.mealday{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px}.mealday.now,table.tt .now{background:rgba(80,140,255,.10)}
+.meals{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:6px}.mealday{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px}
 table.tt{width:100%;border-collapse:collapse;margin-top:6px}table.tt th,table.tt td{border:1px solid var(--line,#ddd);padding:6px 4px;text-align:center;font-size:.92em}table.tt tbody th{width:3.2em}table.tt td.chg,.chg-key{background:rgba(255,170,0,.22)}table.tt td small{font-size:.82em}
+ 
+table.tt .now{border-inline:2px solid var(--info)}
+table.tt thead th.now{background:var(--info);color:var(--surface);font-weight:700;border-top:2px solid var(--info)}
+table.tt th.now small{color:inherit}
+table.tt td.now:not(.chg){background:color-mix(in srgb,var(--info) 9%,var(--surface))}
+table.tt tbody tr:last-child td.now{border-bottom:2px solid var(--info)}
+table.tt .today-tag,.mealday .today-tag{display:inline-block;font-size:12px;line-height:1.5;font-weight:800;padding:0 6px;border-radius:5px}
+table.tt .today-tag{background:var(--surface);color:var(--info);margin-right:5px}
+.mealday.now{border:2px solid var(--ok);padding:7px;background:color-mix(in srgb,var(--ok) 7%,var(--surface))}
+.mealday.now>b{display:flex;align-items:center;gap:7px;color:var(--ok)}
+.mealday .today-tag{background:var(--ok);color:var(--surface)}
+.home-meal>.pad .label,#ttLabel,#mealResult .meal-copy>.label{font-size:15px;letter-spacing:0;font-weight:750}
+#ttLabel{color:var(--info)}#mealResult .meal-copy>.label{color:var(--ok)}
+@media(max-width:940px){
+ .meals>.mealday.now{order:-1;grid-column:1/-1}
+}
+@media(max-width:680px){
+ table.tt{table-layout:fixed}
+ table.tt thead th:first-child{width:39px}
+ table.tt th,table.tt td{white-space:normal;overflow-wrap:anywhere;text-wrap:balance;padding:6px 2px}
+ table.tt thead th{font-size:12px;line-height:1.45}
+ table.tt .tt-date,table.tt .today-tag{display:block;white-space:nowrap}
+ table.tt .today-tag{margin:0 auto 2px;width:fit-content}
+ table.tt .tt-weekday{white-space:nowrap}
+ table.tt td small{font-size:11px}
+}
 </style>
 
 <div id="startupScreen" data-ui-shell="v1" data-home-boot="v1" aria-busy="true"><header class="startup-header"><b>도제반 알림판</b><span>경기항공고 로봇자동화과</span></header><main class="startup-main"><h2>오늘</h2><div class="sp" aria-live="polite"><div class="sp-bar" aria-hidden="true"><i id="spFill"></i></div><ol class="sp-steps"><li class="done">화면 준비</li><li class="now" id="spNet">구글 서버에서 공지·급식·일정 받는 중 <b id="spSec">0.0초</b></li><li id="spDraw">화면 그리기</li></ol><p id="spNote">보통 2~4초 걸립니다.</p></div><div class="startup-placeholder" aria-hidden="true"></div><div class="startup-placeholder" aria-hidden="true"></div></main></div>
@@ -5084,14 +5110,22 @@ function vSchool(){
   if (tt.classes && tt.classes.length) ttClasses = tt.classes;
   const cell = c => !c ? "" : typeof c === "string" ? esc(c) : `<b>${esc(c.s)}</b>${c.t ? `<br><small class="muted">${esc(c.t)}</small>` : ""}`;
   const chg = c => c && typeof c === "object" && c.ch;
+  const todayTag = '<span class="today-tag">오늘</span>';
+  const dayHead = d => {
+    const [date,weekday] = fmtMD(d).split(" ");
+    const off = !(tt.days?.[d] || []).some(Boolean);
+    return '<th scope="col"' + (d===TODAY ? ' class="now" aria-current="date">' + todayTag : '>') +
+      '<span class="tt-date">'+date+'</span> <span class="tt-weekday">'+weekday+'</span>' +
+      (off ? '<br><small class="muted">수업 없음</small>' : '') + '</th>';
+  };
   const checked = tt.capturedAt ? new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(tt.capturedAt)) : "";
   let body;
   if (tt.loading && !tt.days && !tt.error) body = `<p class="ev-s">시간표를 불러오는 중…</p>`;
   else if (tt.error) body = `<div class="banner">${esc(tt.error)} · 당일 변경은 위의 ‘컴시간알리미 열기’에서 경기항공고를 검색해 확인하세요.</div><button class="btn sm ghost" data-tt-retry="${esc(tkey)}">다시 불러오기</button>`;
   else {
     const n = Math.max(0, ...days.map(d => (tt.days && tt.days[d] || []).length));
-    const off = d => !(tt.days[d] || []).some(Boolean), pl = i => { const t = String((tt.times || [])[i] || ""), m = t.match(/\((\d+:\d+)\)/); return `${i + 1}${m ? `<br><small class="muted">${m[1]}</small>` : ""}`; };
-    body = n ? `<div class="tbl-wrap"><table class="tt"><thead><tr><th></th>${days.map(d => `<th${d === TODAY ? ' class="now"' : ""}>${fmtMD(d)}${off(d) ? "<br><small class=\"muted\">수업 없음</small>" : ""}</th>`).join("")}</tr></thead><tbody>${Array.from({length:n}, (_, i) => `<tr><th>${pl(i)}</th>${days.map(d => { const c = (tt.days[d] || [])[i]; const cl = [d === TODAY ? "now" : "", chg(c) ? "chg" : ""].filter(Boolean).join(" "); return `<td${cl ? ` class="${cl}"` : ""}>${cell(c)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div><p class="ev-s">${tt.source ? esc(tt.source) + " 기준" : ""}${checked ? ` · 마지막 확인 ${esc(checked)}` : ""}${Object.values(tt.days || {}).some(l => (l || []).some(chg)) ? ' · <span class="chg-key">색칠된 칸</span>은 바뀐 수업' : ""}${tt.note ? ` · ${esc(tt.note)}` : ""}</p>` : emptyBox("이 주에는 시간표 자료가 없습니다", "컴시간알리미에서 해당 주 시간표를 확인해 주세요.");
+    const pl = i => { const t = String((tt.times || [])[i] || ""), m = t.match(/\((\d+:\d+)\)/); return `${i + 1}${m ? `<br><small class="muted">${m[1]}</small>` : ""}`; };
+    body = n ? `<div class="tbl-wrap"><table class="tt"><thead><tr><th></th>${days.map(dayHead).join("")}</tr></thead><tbody>${Array.from({length:n}, (_, i) => `<tr><th>${pl(i)}</th>${days.map(d => { const c = (tt.days[d] || [])[i]; const cl = [d === TODAY ? "now" : "", chg(c) ? "chg" : ""].filter(Boolean).join(" "); return `<td${cl ? ` class="${cl}"` : ""}>${cell(c)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div><p class="ev-s">${tt.source ? esc(tt.source) + " 기준" : ""}${checked ? ` · 마지막 확인 ${esc(checked)}` : ""}${Object.values(tt.days || {}).some(l => (l || []).some(chg)) ? (tt.source || checked ? ' · ' : '') + '<span class="chg-key">주황색 칸</span>은 바뀐 수업' : ""}${tt.note ? ` · ${esc(tt.note)}` : ""}</p>` : emptyBox("이 주에는 시간표 자료가 없습니다", "컴시간알리미에서 해당 주 시간표를 확인해 주세요.");
   }
   if (tt.stale) body = `<div class="banner">시간표 갱신이 지연되고 있습니다. 당일 변경은 위의 ‘컴시간알리미 열기’에서 확인하세요.</div>` + body;
   h += `<section class="panel"><div class="pad"><div class="row"><span class="label" id="ttLabel">시간표${tt.grade ? ` · ${esc(tt.grade)}학년 ${esc(tt.cls)}반` : ""}${tt.dept ? ` · ${esc(tt.dept)}` : ""}</span><span class="spacer"></span>${sel}</div>${T()?'<p class="ev-s">선택한 학년·반을 이 브라우저에 자동으로 기억합니다.</p>':""}<div id="ttResult">${body}</div></div></section>`;
@@ -5101,7 +5135,7 @@ function vSchool(){
   const lastKnown = addDays(TODAY, 6);
   if (days.some(d => d < TODAY || d > lastKnown) && !mealDone.has(mkey)){ mealDone.add(mkey); setTimeout(async () => { try { mealsInto(await call("meals", { from: mon })); } catch (e) { toast(e.message); } if (tab === "school") refreshSchoolResults(); }, 0); }
   const err = mealsError();
-  const mealRows = days.map(d => { const a = (mealStore.get(d) || []).slice().sort((x, y) => ["조식","중식","석식"].indexOf(x.kind) - ["조식","중식","석식"].indexOf(y.kind)); return `<div class="mealday${d === TODAY ? " now" : ""}"><b>${fmtMD(d)}</b>${a.length ? a.map(m => mealCard(m)).join("") : `<span class="ev-s">급식 정보 없음</span>`}</div>`; }).join("");
+  const mealRows = days.map(d => { const a = (mealStore.get(d) || []).slice().sort((x, y) => ["조식","중식","석식"].indexOf(x.kind) - ["조식","중식","석식"].indexOf(y.kind)); return `<div class="mealday${d === TODAY ? " now" : ""}"${d === TODAY ? ' aria-current="date"' : ""}><b>${d === TODAY ? todayTag : ""}${fmtMD(d)}</b>${a.length ? a.map(m => mealCard(m)).join("") : `<span class="ev-s">급식 정보 없음</span>`}</div>`; }).join("");
   h += `<section class="panel" id="mealResult"><div class="pad"><div class="meal-split"><div class="meal-copy"><span class="label">급식</span><p class="ev-s">알레르기 번호는 학교 홈페이지 식단에서 확인하세요.</p></div>${err ? `<div class="banner">${esc(err)}</div>` : ""}${days.some(d=>(mealStore.get(d)||[]).some(m=>m.kind==='중식'))?lunchOrder(mon):''}</div><div class="meals">${mealRows}</div></div></section>`;
   return h;
 }
