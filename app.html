@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="d6ee8ec">
+<meta name="dj-build" content="cbc126a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -630,6 +630,10 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 .study-practice a{display:inline-block;padding:4px 0;color:var(--brand);text-decoration:underline;text-underline-offset:3px}
 .study-practice a:hover{color:var(--accent)}
 @media(max-width:560px){.study-practice-group{grid-template-columns:minmax(0,1fr)}}
+.wx-note,.sky-copy a.wx-note,.season29 a.wx-note{display:block;color:inherit;font-size:11px;line-height:1.5;font-weight:500;letter-spacing:-.02em;text-decoration:underline;text-underline-offset:2px;margin-top:6px;width:fit-content;max-width:100%}
+.feature29 .season29 [data-sky]{white-space:normal}.feature29 .season29 .wx-art{width:53px;height:24px;display:inline-block;vertical-align:middle;margin-left:6px}.feature29 .season29 .wx-note{margin-top:2px}
+@media(prefers-reduced-motion:no-preference){.wx-drop{animation:wx-rain 1.7s linear infinite}.wx-letter{animation:wx-bob 2.3s ease-in-out infinite alternate}}
+@keyframes wx-rain{0%{opacity:0;transform:translate(0,-7px)}28%,70%{opacity:1}100%{opacity:0;transform:translate(-5px,13px)}}@keyframes wx-bob{to{transform:translate(2px,-5px)}}
 [data-sky]{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;background:var(--sky-bg);color:var(--sky-ink);min-height:106px;border-radius:20px;overflow:hidden;margin:0 0 16px;text-align:left;padding:0;box-sizing:border-box;container-type:inline-size}
 [data-sky] .sky-copy{position:relative;z-index:1;padding:16px 0 16px 5%;width:59%;box-sizing:border-box;line-height:1.3;letter-spacing:-.05em;word-break:keep-all}
 [data-sky] .sky-copy span{display:block;color:var(--sky-accent);font-size:14px;font-weight:700;letter-spacing:-.025em;margin-bottom:6px}
@@ -2512,7 +2516,7 @@ const gahsSky=(()=>{
  fest:['행사','#efe5ff','#3b2466','#7134a8','#ffab43','#d1aff5','#9269ca']
  }
  const ranges=[
- ['0101','0107','winter','새해 복 많이 받으세요'],
+ ['0301','0301','fest','삼일절'],['0606','0606','winter','현충일'],['0717','0717','summer','제헌절'],['0815','0815','fest','광복절'],['1003','1003','fall','개천절'],['0101','0107','winter','새해 복 많이 받으세요'],
  ['0302','0308','spring','새 학기를 응원합니다'],
  ['0505','0505','fest','어린이날'],['0508','0508','spring','어버이날'],['0515','0515','spring','스승의 날'],
  ['1009','1009','fall','한글날'],['1220','1225','pine','메리 크리스마스'],['1226','1231','night','한 해를 마무리하며']
@@ -2552,7 +2556,56 @@ const gahsSky=(()=>{
    (snow?'<path d="M108 121L85 149L100 152L122 133" fill="'+pop+'"/><rect x="96" y="119" width="65" height="14" rx="7" fill="'+pop+'"/>':'<path d="M107 122L127 141L147 122" fill="'+pop+'"/>')+
    '<path d="M120 68h14" stroke="#6cb2d8" stroke-width="3" stroke-linecap="round"/></g>')+'</svg>'
   node.innerHTML='<div class="sky-copy"><span>'+clean(top)+'</span><strong>'+line+'</strong></div>'+scene
+  decorate(node,day)
  }
+ let sky='',checked=0,pending=false
+ const source='https:\/\/open-meteo.com\/'
+ const names={sun:'맑음',moon:'맑은 밤',cloud:'구름',rain:'비',storm:'뇌우',snow:'눈',fog:'안개'}
+ const days={'0101':'새해','0301':'삼일절','0505':'어린이날','0508':'어버이날','0515':'스승의 날','0606':'현충일','0717':'제헌절','0815':'광복절','1003':'개천절','1009':'한글날','1225':'크리스마스'}
+ function decorate(node,day){
+  const md=day.slice(5).replace('-',''),biz=node.dataset.sky==='company'
+  const label=days[md]||'',hangul=md==='1009',heart=['0508','0515'].includes(md),flag=['0301','0815','1003','0717','0606'].includes(md)
+  const w=day===kst()?sky:''
+  const cloud='<path d="M12 41C-2 41 1 24 14 25C14 9 39 7 44 23C62 18 67 41 53 41Z" fill="#fff" stroke="#819bb9" stroke-width="1.4"/>'
+  const sun='<circle cx="31" cy="30" r="16" fill="#ffc54c" stroke="#df8728" stroke-width="2"/><path d="M31 2v6m0 44v6M3 30h6m44 0h6M11 10l5 5m30 30 5 5M11 50l5-5m30-30 5-5" stroke="#efa432" stroke-width="4" stroke-linecap="round"/>'
+  let symbol=w==='sun'?sun:w==='moon'?'<path d="M39 6A25 25 0 1 0 55 40A24 24 0 0 1 39 6" fill="#ffdb72" stroke="#de9c42" stroke-width="1.5"/>':w?cloud:''
+  if(w==='storm')symbol+='<path fill="#ffbd35" d="M30 31L19 49H29L24 62L46 40H35L42 31Z"/>'
+  if(w==='fog')symbol+='<path stroke="#afbdcf" stroke-width="4" d="M6 48h45M18 55h39"/>'
+  const wet=['rain','snow','storm'].includes(w)
+  if(wet)for(let i=0;i<4;i++)symbol+='<g class="wx-drop" style="animation-delay:-'+i*.39+'s">'+(w==='snow'?'<circle cx="'+(11+i*13)+'" cy="49" r="3.5" fill="white" stroke="#77a6d3"/>':'<path d="M'+(12+i*13)+' 46l-3 7" stroke="#47c3fc" stroke-width="4" stroke-linecap="round"/>')+'</g>'
+  const special=hangul?['ㄱ','ㅎ','ㅏ','ㄴ','글']:heart?['♥','✿','♥']:md==='0505'?['★','✦','★']:md==='0101'?['✧','福','✧']:[]
+  const emblem=flag?'<g transform="translate(3 5)"><circle cx="26" cy="26" r="24" fill="#2365ae"/><path d="M2 26a24 24 0 0 1 48 0a12 12 0 0 0-24 0a12 12 0 0 1-24 0" fill="#e44055"/></g>':''
+  if(biz){
+   node.querySelector('.wx-art')?.remove()
+   if(special.length||flag||symbol)node.insertAdjacentHTML('beforeend','<svg class="wx-art" aria-hidden="true" viewBox="0 0 140 65">'+(emblem||'<text x="0" y="47" font-size="40" font-weight="900" fill="currentColor">'+special.slice(0,2).join('')+'</text>')+'<g transform="translate(78 0)">'+symbol+'</g></svg>')
+  }else{
+   const art=node.querySelector('.sky-art')
+   if(w)art.insertAdjacentHTML('beforeend','<g transform="translate(28 7) scale(.76)">'+symbol+'</g>')
+   if(flag)art.insertAdjacentHTML('beforeend','<g transform="translate(186 58) scale(.64)">'+emblem+'</g>')
+   if(wet)for(let i=0;i<10;i++)art.insertAdjacentHTML('beforeend','<g transform="translate('+(10+i*26)+' '+(18+(i*57)%97)+')"><g class="wx-drop" style="animation-delay:-'+i*.36+'s">'+(w==='snow'?'<circle r="3" fill="white" stroke="#92b9dc"/>':'<path d="M0 0l-4 10" stroke="#55b5f0" stroke-width="2.3" stroke-linecap="round"/>')+'</g></g>')
+   special.forEach((c,i)=>art.insertAdjacentHTML('beforeend','<text aria-hidden="true" class="wx-letter" style="animation-delay:-'+i*.43+'s" x="'+[63,103,134,205,217][i]+'" y="'+[68,30,45,69,95][i]+'" font-size="23" font-weight="900" stroke="#fff" stroke-width="2" paint-order="stroke" fill="'+['#df405e','#25779b','#7845ad','#de7738','#9952aa'][i]+'">'+c+'</text>'))
+   if(hangul)node.querySelector('.sky-copy span').textContent=node.dataset.day===day&&node.dataset.daytitle?'한글날 · '+node.dataset.daytitle:'10월 9일 · 한글날'
+  }
+  if(w){
+   const a=document.createElement('a');a.className='wx-note';a.href=source;a.target='_blank';a.rel='noreferrer noopener'
+   a.textContent='광명 '+names[w]+' · Open-Meteo';a.title='광명 지역 예보를 그림으로 표시 · Open-Meteo CC BY 4.0'
+   ;(biz?node:node.querySelector('.sky-copy')).appendChild(a)
+  }
+  node.dataset.weather=w
+ }
+ async function forecast(){
+  if(pending||Date.now()-checked<900000||document.hidden)return
+  pending=true;checked=Date.now()
+  let next=''
+  try{
+   const r=await fetch('https:\/\/dojeban-family-gallery.electronics-l2-learning.workers.dev\/sky.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7500)})
+   if(r.ok){const x=await r.json();if(Object.hasOwn(names,x.sky)&&Math.abs(Date.now()/1000-x.at)<5400)next=x.sky}
+  }catch(e){}
+  pending=false
+  if(sky!==next){sky=next;refresh()}
+ }
+ setTimeout(forecast,0);setInterval(forecast,60000);document.addEventListener('visibilitychange',forecast)
+
  function refresh(){document.querySelectorAll('[data-sky]').forEach(x=>paint(x))}
  let day=kst()
  function tick(){if(day!==kst()){day=kst();refresh()}}
