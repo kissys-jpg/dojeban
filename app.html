@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="7e2a9ac">
+<meta name="dj-build" content="5edf3ee">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -630,6 +630,36 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 .study-practice a{display:inline-block;padding:4px 0;color:var(--brand);text-decoration:underline;text-underline-offset:3px}
 .study-practice a:hover{color:var(--accent)}
 @media(max-width:560px){.study-practice-group{grid-template-columns:minmax(0,1fr)}}
+.student-projects{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}.student-projects summary{cursor:pointer;font-weight:700}.student-projects a{display:block;padding:12px 2px}
+#photoGallery{scroll-margin-top:160px}#photoGallery .album-search{width:100%;min-height:40px;margin:0 0 5px;border-radius:12px;padding:9px 13px}
+#photoGallery .albums>div{min-width:0}
+#photoGallery .albums button.photo-card{border:none;background:none;border-radius:0}
+#photoGallery .albums .photo-caption{font-size:14px;font-weight:700;line-height:1.4;padding:7px 1px 11px}
+#photoGallery .albums .photo-picture{aspect-ratio:5/4;border-radius:14px}
+#photoGallery .photo-card:active{opacity:.8}
+#photoGallery .film,.box-movie{background:#19354f;color:white;font-size:15px;font-weight:700}
+#photoGallery .photo-grid:not(.albums),#pcInbox .photo-grid{gap:6px}
+.photo-full{background:#101a27;color:#fff;touch-action:pan-y pinch-zoom}
+#dlg:has(.album-controls){width:min(94vw,980px);max-width:98vw;max-height:96dvh}
+#dlg:has(.album-controls) h3{font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#dlg:has(.album-controls) .dlg-act [data-close]{display:none}
+#dlg .album-controls{justify-content:space-between;gap:5px;margin:8px 0}
+#dlg .album-controls .btn{min-height:38px;padding:6px 9px}
+#photoVideoBox video,#photoVideoBox iframe{display:block;width:100%;background:#101a27;max-height:63dvh;border:0}
+#photoVideoBox iframe{aspect-ratio:16/9}
+@media(max-width:640px){
+ #photoGallery .photo-grid.albums{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #photoGallery .photo-grid:not(.albums),#pcInbox .photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .photo-card .photo-picture{aspect-ratio:1}
+ .photo-card .photo-caption{padding:5px;font-size:11px}
+ .photo-card .photo-by{font-size:11px}
+ #photoGallery .photo-grid:not(.albums) .photo-caption{font-size:0}
+ #photoGallery .photo-grid:not(.albums) .photo-by:last-child{display:none}
+ #dlg:has(.album-controls){padding:10px}
+ #dlg .album-controls .btn{font-size:12px;padding:6px}
+ #dlg .album-controls b{font-size:12px}
+ #photoGallery select,#photoGallery label,#photoGallery input{max-width:100%;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -3165,7 +3195,7 @@ function noticeCard(n){
  
 const featureHistory=[
  ["2026-12-29",[
-  ["사진첩에서 바로 올리기","QR로 열면 로그인 없이 큰 영상도 그대로 보낼 수 있어요. 선생님 PC에 저장된 파일만 확인 후 태블릿에서 삭제하세요."],
+  ["사진첩 · 영상 재생과 자동 넘김","앨범에서 영상을 누르면 바로 재생됩니다. 사진은 4.5초마다 넘어갑니다. QR이나 사진·영상 올리기로 보내고 저장 완료를 확인하세요."],
   ["활동 영상 자동 재생","오늘 화면 아래로 내리면 화면에 들어온 영상이 소리 없이 재생돼요. 소리는 영상에서 켤 수 있어요."],
   ["교실 미니게임 6종","학습실 → 미니게임에서 그림을 눌러 시작하세요. 30초 숫자 질주부터 두 사람이 즐기는 체스까지 있어요."],
   ["중요 공지","오늘과 공지에서 주황색 중요 표시와 마지막 날을 확인하세요. 기간이 지나면 상단 고정이 자동으로 풀려요."],
@@ -4326,8 +4356,9 @@ function albumUpload(){
  '<div class="upload-quick-body"><div class="row">'+
  '<input type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,image/heic,video/mp4,video/quicktime,.heic,.mov" hidden id="pcPhotoFiles">'+
  '<button type="button" class="btn pri" data-pc-pick>사진·영상 올리기</button>'+
- '<button type="button" class="btn sm" data-pc-toggle aria-expanded="false" aria-controls="pcInbox">'+(T()?'받은 파일 분류':'PC 공유 자료')+'</button></div>'+
- '<p>태블릿으로 찍은 사진과 영상을 한꺼번에 올리세요. 큰 영상도 그대로 선택하세요.</p><p><strong>선생님 PC에 저장된 것을 확인한 뒤 태블릿에서 삭제하세요.</strong></p>'+
+ '<button type="button" class="btn sm" data-album-index>앨범 목록</button>'+
+ '<button type="button" class="btn sm" data-pc-toggle aria-expanded="false" aria-controls="pcInbox">'+(T()?'받은 파일 분류':'공유 앨범')+'</button></div>'+
+ '<p>태블릿으로 찍은 사진과 영상을 한꺼번에 올리세요. 큰 영상도 그대로 선택하세요.</p><p><strong>전송 결과를 눌러 ‘저장 완료’가 뜬 파일만 태블릿에서 삭제하세요.</strong></p>'+
  '<div class="upload-direct"><a href="'+link+'">'+link+'</a><button type="button" class="btn sm" data-copy-collect>학생 업로드 링크 복사</button></div></div>'+
  '<button type="button" class="upload-qr" data-upload-qr aria-label="업로드 QR 크게 보기">'+uploadQR()+'<span>QR 크게 보기</span></button>'+
  '<div class="photo-queue-status ev-s" data-photo-queue-status role="status" aria-live="polite"></div></section>'+
@@ -4351,6 +4382,11 @@ $('#main').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!canSendPhotos())return;
  if(b.hasAttribute('data-pc-pick'))return $('#pcPhotoFiles').click();
  if(dropSender){if(b.hasAttribute('data-open-albums'))leavePhotoDrop();return;}
+ if(b.hasAttribute('data-album-index')){
+  const el=$('#photoGallery');
+  if(photoState.data?.path?.length>1)loadPhotos('');
+  el?.scrollIntoView({block:'start'});return;
+ }
  if(b.hasAttribute('data-pc-toggle')){
   const el=$('#pcInbox');el.hidden=!el.hidden;b.setAttribute('aria-expanded',String(!el.hidden));
   if(el.hidden){pcListTicket++;pcList=null;el.replaceChildren();}
@@ -4390,7 +4426,7 @@ function paintBox(el,d){
  const names=[...groups.keys()];if(['album','filed'].includes(boxGroup))names.sort((a,b)=>Number(!!a)-Number(!!b)||a.localeCompare(b,'ko'));
  const options=[['album',teacher?'학생 공유별':'앨범별'],['date','올린 날짜별'],['media','사진·영상별']];if(teacher){options.unshift(['filed','프로젝트·행사별']);options.push(['by','올린 사람별']);}
  let html=
- '<div class="row box-tools"><h3>'+(teacher?'받은 파일 · 미분류 '+d.photos.filter(f=>!filingLabel(f)).length+'개':'PC 공유 자료')+'</h3><span class="spacer"></span><button class="btn sm" data-pc-refresh>새로고침</button></div>'+
+ '<div class="row box-tools"><h3>'+(teacher?'받은 파일 · 미분류 '+d.photos.filter(f=>!filingLabel(f)).length+'개':'공유 앨범')+'</h3><span class="spacer"></span><button class="btn sm" data-pc-refresh>새로고침</button></div>'+
  '<div class="row box-tools">'+options.map(([key,label])=>'<button type="button" class="chipbtn" data-box-group="'+key+'" aria-pressed="'+(boxGroup===key)+'">'+label+'</button>').join('')+
  (teacher?'<button type="button" class="btn sm pri" id="boxAssign" disabled>선택한 파일 분류</button><button type="button" class="btn sm" id="boxShare" disabled>학생 공유 설정</button>':'')+'</div>'+
  (teacher?'<p class="ev-s">선생님 PC에 받은 원본입니다. 프로젝트·행사 분류는 교사만 보며 학생 공유는 따로 설정합니다.</p>':'');
@@ -4482,17 +4518,52 @@ function paintPhotos(){
  const el=$("#photoGallery"),st=photoState,d=st.data;if(!el)return;
  if(st.error){el.innerHTML='<p class="ev-s">'+esc(st.error)+'</p><button class="btn" data-photo-refresh>다시 불러오기</button>';return;}
  if(!d)return;
- const direct=d.canUpload&&(d.path.length>1||!boxAccess());
+ const direct=T()&&!isViewer()&&d.canUpload&&(d.path.length>1||!boxAccess());
  if(!d.connected){el.innerHTML='<h3>사진첩을 준비해 주세요</h3><p class="ev-s">선생님이 구글 드라이브 사진 폴더를 연결하면 앨범과 사진이 여기에 표시됩니다.</p>'+(T()?'<div class="row"><button class="btn pri" data-photo-default>사진첩 폴더 만들기</button><button class="btn" data-photo-setup>기존 Drive 폴더 연결</button></div>':"");return;}
  const files=photoFiltered();
- const crumbs=d.path.length===1?'<h3 class="album-heading">행사별 사진·영상 <small>Google Drive</small></h3>':d.path.map((f,i)=>i===d.path.length-1?'<b>'+esc(f.name)+'</b>':'<button class="btn sm ghost" data-photo-folder="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('<span class="ev-s">›</span>');
+ if(files.some(x=>x.video))prepareMovie();
+ const crumbs=d.path.length===1?'<h3 class="album-heading">앨범 <small>'+d.folders.length+'개</small></h3>':d.path.map((f,i)=>i===d.path.length-1?'<b>'+esc(f.name)+'</b>':'<button class="btn sm ghost" data-photo-folder="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('<span class="ev-s">›</span>');
  el.innerHTML='<div class="row" style="margin-bottom:14px">'+crumbs+'<span class="spacer"></span>'+shareButton('album',d.folder)+(T()&&!isViewer()&&d.path.length>1?'<button class="btn sm" data-photo-rename="'+esc(d.folder)+'">이름 변경</button>':'')+'<button class="btn sm" data-photo-refresh>새로고침</button>'+(d.url?'<a class="btn sm ghost" href="'+esc(d.url)+'" target="_blank" rel="noopener">Drive에서 열기 ↗</a>':"")+(T()&&!isViewer()?'<button class="btn sm" data-photo-album>+ 앨범 만들기</button>':'')+(direct?'<button class="btn sm" data-photo-pick>이 앨범에 직접 추가</button><input type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,image/heic,video/mp4,video/quicktime,.mov" hidden id="photoFiles">':"")+'</div>'
  +(direct?'<button type="button" class="photo-drop-target drive-direct" data-photo-drop data-photo-drop-pick><strong>이 앨범에 직접 저장</strong><span>파일을 여기에 끌어다 놓으세요</span></button>'+(boxAccess()?'':'<div class="photo-queue-status ev-s" data-photo-queue-status role="status"></div>'):'')
- +(d.folders.length?'<div class="photo-grid albums">'+d.folders.map(f=>'<div><button class="photo-card" style="width:100%" data-photo-folder="'+esc(f.id)+'">'+photoThumb('data-photo-cover="'+esc(f.id)+'"',f.name)+'<span class="photo-caption">📁 '+esc(f.name)+'</span></button>'+(T()&&!isViewer()?'<button class="btn sm ghost" data-photo-rename="'+esc(f.id)+'" style="margin-top:5px">이름 변경</button>':'')+'</div>').join('')+'</div>':"")
+ +(d.folders.length?'<input class="album-search" placeholder="앨범 이름으로 찾기" type="search" aria-label="앨범 이름으로 찾기"><div class="photo-grid albums">'+d.folders.map(f=>'<div><button class="photo-card" style="width:100%" data-photo-folder="'+esc(f.id)+'">'+photoThumb('data-photo-cover="'+esc(f.id)+'"',f.name)+'<span class="photo-caption">'+esc(f.name)+'</span></button>'+(T()&&!isViewer()?'<button class="btn sm ghost" data-photo-rename="'+esc(f.id)+'" style="margin-top:5px">이름 변경</button>':'')+'</div>').join('')+'</div>':"")
+ +(d.folders.length?'<p class="ev-s" data-no-album hidden>일치하는 앨범이 없습니다.</p>':'')
  +(d.folders.length&&!d.photos.length?'':'<div class="row" style="margin:16px 0 10px"><h3>사진·영상</h3><span class="ev-s">'+files.length+'개 / '+d.photos.length+'개</span></div>'
  +'<div class="row" style="margin-bottom:12px"><label>종류 <select id="photoMediaFilter">'+[['all','전체'],['photo','사진'],['video','영상']].map(([k,l])=>opt(k,photoMediaFilter,l)).join('')+'</select></label><label>올린 사람 <select id="photoByFilter">'+[['all','전체'],...[...new Set(d.photos.map(f=>f.by).filter(Boolean))].map(n=>[n,n])].map(([k,l])=>opt(k,photoByFilter,l)).join('')+'</select></label><label>파일 찾기 <input id="photoQuery" type="search" value="'+esc(photoQuery)+'" placeholder="파일 이름"></label></div>'
- +'<div '+(direct?'data-photo-drop':'')+' class="photo-drop">'+(files.length?'<div class="photo-grid">'+files.slice(0,st.limit).map(f=>'<button class="photo-card" data-photo-view="'+esc(f.id)+'" aria-label="'+esc(f.name)+' 크게 보기">'+(f.video?'<span class="photo-picture" style="display:grid;place-items:center;font-size:36px" aria-hidden="true">▶</span>':photoThumb('data-photo-img="'+esc(f.id)+'" data-photo-updated="'+esc(f.updated)+'"',f.name))+'<span class="photo-caption">'+esc(f.name)+'<span class="photo-by">'+esc(f.by)+(f.accountUpload?'':' (Drive 등록)')+'</span><span class="photo-by">올린 시각 '+esc(f.uploadedAt||'확인 안 됨')+'</span></span></button>').join('')+'</div>':'<p class="ev-s">표시할 사진·영상이 없습니다. '+(direct?'위에서 이 앨범에 추가할 수 있습니다.':'위에서 앨범을 선택하세요.')+'</p>')+(direct?'<p class="ev-s" style="margin-top:12px">여러 파일을 끌어다 놓으면 이 앨범의 Google Drive 폴더에 저장됩니다. 파일당 '+sizeLimitText()+' 이하 · 올린 사람과 시각은 자동 기록됩니다.</p>':'')+'</div>')
+ +'<div '+(direct?'data-photo-drop':'')+' class="photo-drop">'+(files.length?'<div class="photo-grid">'+files.slice(0,st.limit).map(f=>'<button class="photo-card" data-photo-view="'+esc(f.id)+'" aria-label="'+esc(f.name)+' 크게 보기">'+(f.video?'<span class="photo-picture film" aria-hidden="true">▶ 영상</span>':photoThumb('data-photo-img="'+esc(f.id)+'" data-photo-updated="'+esc(f.updated)+'"',f.name))+'<span class="photo-caption">'+esc(f.name)+'<span class="photo-by">'+esc(f.by||'등록자 미확인')+(f.accountUpload||f.by==='Drive에서 등록'?'':' (Drive 등록)')+'</span><span class="photo-by">올린 시각 '+esc(f.uploadedAt||'확인 안 됨')+'</span></span></button>').join('')+'</div>':'<p class="ev-s">표시할 사진·영상이 없습니다. '+(direct?'위에서 이 앨범에 추가할 수 있습니다.':'위에서 앨범을 선택하세요.')+'</p>')+(direct?'<p class="ev-s" style="margin-top:12px">여러 파일을 끌어다 놓으면 이 앨범의 Google Drive 폴더에 저장됩니다. 파일당 '+sizeLimitText()+' 이하 · 올린 사람과 시각은 자동 기록됩니다.</p>':'')+'</div>')
  +(files.length>st.limit?'<button class="btn" style="margin-top:12px" data-photo-more>사진·영상 더 보기</button>':'')+(d.limited?'<p class="ev-s">폴더당 최대 300개 파일·200개 앨범까지 표시합니다. 대회별 하위 앨범으로 나눠 주세요.</p>':'');
+ if(d.path.length===1){
+  const works=document.createElement('details');works.className='student-projects';works.innerHTML='<summary>학과 작품 영상</summary>';
+  el.append(works);
+  works.ontoggle=async()=>{
+   if(!works.open||works.childElementCount>1)return;
+   const ul=document.createElement('div');works.append(ul);
+   let clips;
+   try{const res=await fetch(SHARE_HOME+'works.json',{credentials:'omit',referrerPolicy:'no-referrer'});clips=await res.json();if(!Array.isArray(clips))throw Error();}catch{clips=[
+  {
+    "id": "yPcArqHGSJM",
+    "title": "거미로봇",
+    "desc": "다리를 번갈아 움직여 걷는 로봇으로 영천 로봇 기술경진대회에 출전했습니다.",
+    "skill": "조립과 동작 제어"
+  },
+  {
+    "id": "TTMu3yxVZWk",
+    "title": "스마트팜",
+    "desc": "학생들이 재배 장치를 조립하고 센서와 제어 장치를 연결하는 과정을 담았습니다.",
+    "skill": "센서와 배선"
+  },
+  {
+    "id": "6GyGIeWmtDI",
+    "title": "학교 간 로봇 교류",
+    "desc": "서울로봇고 학생들에게 직접 만든 로봇을 시연하고 작동 원리를 설명했습니다.",
+    "skill": "시연과 설명"
+  }
+];}
+   for(const c of clips){
+    if(!/^[a-zA-Z0-9_-]{11}$/.test(c?.id))continue;
+    const a=document.createElement('a');a.href='https:\/\/www.youtube.com/watch?v='+c.id;a.target='_blank';a.rel='noopener noreferrer';a.textContent=c.title+' · '+c.skill+' ↗';ul.append(a);
+   }
+  };
+ }
  paintPhotoQueueStatus();queuePhotoThumbs(el);
 }
 function queuePhotoThumbs(el){
@@ -4520,7 +4591,7 @@ window.addEventListener('beforeunload',e=>{if(photoUploadRun?.running){e.prevent
 function photoConfirmation(r){
  const tip=r.results.some(x=>x.destination==='선생님 PC')?'<div class="receipt-tip">'+(r.bad||photoFailedJobs.some(j=>j.owner===r.owner)?'실패하거나 중단된 파일은 지우지 말고 다시 올리세요.':r.skipped?'중복 파일은 선생님과 확인하고, 저장 완료된 파일만 태블릿에서 삭제하세요.':'저장 완료된 사진과 영상만 태블릿에서 삭제하세요.')+'</div>':'';
  const rows=r.results.map(x=>'<li>'+esc(x.name)+' · '+esc(x.destination)+' · '+esc(x.status)+'</li>').join('');
- return '<details class="upload-confirm'+(r.bad?' warn':'')+'"><summary>'+esc(r.message)+' · '+esc(r.summary)+' ('+esc(r.finished)+')</summary><ul>'+rows+'</ul></details>'+tip;
+ return '<details open class="upload-confirm'+(r.bad?' warn':'')+'"><summary>'+esc(r.message)+' · '+esc(r.summary)+' ('+esc(r.finished)+')</summary><ul>'+rows+'</ul></details>'+tip;
 }
 function paintPhotoQueueStatus(){
  const el=$('[data-photo-queue-status]');if(!el)return;const owner=JSON.stringify(cred||{}),r=photoUploadRun?.owner===owner?photoUploadRun:null,failed=photoFailedJobs.map((job,i)=>({job,i})).filter(x=>x.job.owner===owner);
@@ -4581,24 +4652,152 @@ async function drainPhotoUploads(r){
   if($('#pcInbox')?.hidden===false)await refreshPcInbox();
  }
 }
-async function photoViewer(id){
- const files=photoViewingBox?(pcList?.photos||[]):photoFiltered(),i=files.findIndex(f=>f.id===id),f=files[i];if(!f)return;
- if(f.video)return photoVideoViewer(f);
- openDlg(f.name,'<div class="row" style="margin-bottom:10px"><button type="button" class="btn sm" data-photo-prev="'+esc(files[(i-1+files.length)%files.length].id)+'" '+(files.length<2?'disabled':'')+'>‹ 이전</button><span class="ev-s">'+(i+1)+' / '+files.length+(f.by?' · 올린 사람 '+esc(f.by):'')+(f.uploadedAt?' · 올린 시각 '+esc(f.uploadedAt):'')+'</span><button type="button" class="btn sm" data-photo-next="'+esc(files[(i+1)%files.length].id)+'" '+(files.length<2?'disabled':'')+'>다음 ›</button><span class="spacer"></span><button type="button" class="btn sm" data-photo-dl="'+esc(f.id)+'">원본 받기</button></div><div class="photo-full"><img id="photoFull" alt="'+esc(f.name)+'" hidden><span id="photoFullStatus" class="ev-s">사진을 불러오는 중…</span></div>',"닫기",()=>{});
- const target=$('#photoFull');try{const r=f.box?await pcTransfer({op:'image',id,original:true}):await call('photoImage',{id,original:true});if(!target.isConnected)return;target.src='data:'+r.mime+';base64,'+r.base64;target.hidden=false;$('#photoFullStatus').textContent=r.original?'':'미리보기입니다. 원본 받기로 전체 해상도를 확인하세요.';}catch(e){if(target.isConnected)$('#photoFullStatus').textContent=e.message;}
+let albumTimer=0,albumPlaying=false,albumMedia=null,albumPrefetch=null;
+function stopMovie(){
+ albumMedia=null;
+ const v=$('#photoVideoBox video');if(v){v.onerror=null;v.pause();v.removeAttribute('src');v.load();}
+ if(photoVideoUrl)URL.revokeObjectURL(photoVideoUrl);
+ photoVideoUrl='';
 }
+function albumOrder(id){
+ if(!photoViewingBox)return photoFiltered();
+ const list=pcList?.photos||[],f=list.find(x=>x.id===id);
+ return f?list.filter(x=>boxHeading(x)===boxHeading(f)):[];
+}
+function slideSchedule(){
+ clearTimeout(albumTimer);
+ const auto=$('[data-slide-toggle]'),img=$('#photoFull');
+ if(!auto||!dlg.open)return;
+ auto.textContent=albumPlaying?'일시정지':'자동 넘김';
+ auto.setAttribute('aria-pressed',String(albumPlaying));
+ if(!document.hidden&&albumPlaying&&img&&img.naturalWidth&&!img.hidden)
+  albumTimer=setTimeout(()=>{if(img.isConnected&&dlg.open&&albumPlaying&&!document.hidden)photoViewer($('[data-photo-next]').dataset.photoNext);},4500);
+}
+document.addEventListener('visibilitychange',slideSchedule);
+document.addEventListener('keydown',e=>{
+ if(!dlg.open||!$('#photoFull')||!['ArrowLeft','ArrowRight',' '].includes(e.key))return;
+ if(e.key===' '&&e.target.closest('button'))return;
+ e.preventDefault();(e.key===' '?$('[data-slide-toggle]'):$(e.key==='ArrowLeft'?'[data-photo-prev]':'[data-photo-next]'))?.click();
+});
+function photoReadFull(f){
+ const owner=mediaOwner();
+ const task=f.box?pcTransfer({op:'image',id:f.id,original:true}):call('photoImage',{id:f.id,original:true});
+ return task.then(r=>{checkMediaOwner(owner);return r;});
+}
+async function photoViewer(id,first=false){
+ const list=albumOrder(id),f=list.find(x=>x.id===id);if(!f)return;
+ clearTimeout(albumTimer);stopMovie();
+ if(f.video){albumPlaying=false;albumPrefetch=null;return photoVideoViewer(f);}
+ const files=list.filter(x=>!x.video),i=files.indexOf(f),n=files.length,next=files[(i+1)%n];
+ if(first)albumPlaying=n>1;
+ const attr=n>1?'':'disabled';
+ openDlg(f.name,'<div class="row album-controls"><button type="button" class="btn sm" data-photo-prev="'+esc(files[(i+n-1)%n].id)+'" '+attr+'>‹ 이전</button><b>'+(i+1)+' / '+n+'</b><button type="button" class="btn sm" data-photo-next="'+esc(next.id)+'" '+attr+'>다음 ›</button>'+(n>1?'<button type="button" class="btn sm" data-slide-toggle>일시정지</button>':'')+'</div><div class="photo-full"><img id="photoFull" alt="'+esc(f.name)+'" hidden><span id="photoFullStatus" role="status">사진을 불러오는 중…</span></div><div class="row album-controls"><small>'+esc([f.by?'올린 사람 '+f.by:'',f.uploadedAt].filter(Boolean).join(' · '))+'</small><button type="button" class="btn sm" data-photo-dl="'+esc(f.id)+'">원본 받기</button></div>',"닫기",()=>true);
+ const img=$('#photoFull'),status=$('#photoFullStatus'),toggle=$('[data-slide-toggle]'),owner=mediaOwner();
+ if(toggle)toggle.onclick=()=>{albumPlaying=!albumPlaying;slideSchedule();};
+ let touch;
+ img.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null;};
+ img.ontouchend=e=>{if(!touch||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-touch.clientX;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(t.clientY-touch.clientY))$(dx<0?'[data-photo-next]':'[data-photo-prev]').click();touch=null;};
+ slideSchedule();
+ try{
+  const hit=albumPrefetch;albumPrefetch=null;
+  const r=await ((hit?.file===f&&hit.owner===owner?await hit.task:null)||photoReadFull(f));
+  if(!img.isConnected||!dlg.open)return;
+  checkMediaOwner(owner);
+  img.src='data:'+r.mime+';base64,'+r.base64;await img.decode();
+  if(!img.isConnected||!dlg.open)return;
+  img.hidden=false;status.hidden=true;slideSchedule();
+  if(n>1&&!document.hidden)albumPrefetch={file:next,owner,task:photoReadFull(next).catch(()=>null)};
+ }catch(e){if(img.isConnected){status.textContent='사진을 열지 못했습니다. 다음 사진을 눌러 주세요.';albumPlaying=false;slideSchedule();}}
+}
+const playRoot=new URL('./',location.href);
+let movieReady;
+function prepareMovie(){
+ if(!navigator.serviceWorker||location.protocol!=='https:'&&location.hostname!=='localhost'||!location.pathname.startsWith('/dojeban/'))return Promise.resolve(false);
+ return movieReady??=(async()=>{
+  const sw=navigator.serviceWorker;
+  const url=new URL('album-stream.js',playRoot).href;
+  const prior=await sw.getRegistration(playRoot.href);
+  if(prior?.active&&prior.active.scriptURL!==url)return false;
+  await sw.register(url,{scope:playRoot.href});
+  if(sw.controller?.scriptURL===url)return true;
+  return new Promise(resolve=>{
+   function ready(){sw.removeEventListener('controllerchange',ready);clearTimeout(timer);resolve(sw.controller?.scriptURL===url);}
+   const timer=setTimeout(ready,6000);sw.addEventListener('controllerchange',ready);
+  });
+ })().catch(()=>false);
+}
+async function albumBytes(m,offset){
+ checkMediaOwner(m.owner);
+ const f=m.file,step=f.box?2*1024*1024:4*1024*1024,begin=Math.floor(offset/step)*step;
+ if(!m.parts.has(begin)){
+  const job=(f.box?pcTransfer({op:'read',id:f.id,offset:begin}):call('driveDownload',{root:'photos',id:f.id,offset:begin})).then(r=>{
+   checkMediaOwner(m.owner);
+   if(m!==albumMedia||!r.base64)throw Error('closed');
+   const binary=atob(r.base64),buf=new Uint8Array(binary.length);
+   for(let i=0;i<binary.length;i++)buf[i]=binary.charCodeAt(i);
+   if(buf.length!==Math.min(step,Number(f.size)-begin))throw Error('size');
+   return buf;
+  });
+  m.parts.set(begin,job);
+  if(m.parts.size>4)m.parts.delete(m.parts.keys().next().value);
+ }
+ return (await m.parts.get(begin)).subarray(offset-begin);
+}
+navigator.serviceWorker?.addEventListener('message',async e=>{
+ if(e.data?.type!=='album-range'||!e.ports[0]||e.source!==navigator.serviceWorker.controller)return;
+ const m=albumMedia,port=e.ports[0],{key,offset}=e.data;
+ try{
+  if(!m||m.key!==key||!dlg.open||!m.box.isConnected)throw Error('closed');
+  checkMediaOwner(m.owner);
+  if(offset===-1)return port.postMessage({size:Number(m.file.size),mime:m.file.mime});
+  if(!Number.isSafeInteger(offset)||offset<0||offset>=m.file.size)throw Error('range');
+  const b=await albumBytes(m,offset);if(m!==albumMedia)throw Error('closed');
+  port.postMessage(b);
+ }catch{port.postMessage(null);}
+});
 async function photoVideoViewer(f){
- if(photoVideoUrl){URL.revokeObjectURL(photoVideoUrl);photoVideoUrl="";}
- openDlg(f.name,'<p class="ev-s">'+(f.by?'올린 사람 '+esc(f.by)+' · ':'')+esc(f.uploadedAt||'')+'</p><div id="photoVideoBox"><p>영상 재생을 준비하는 중…</p></div><div class="row"><button type="button" class="btn" data-photo-dl="'+esc(f.id)+'">원본 받기</button>'+(f.box?'':'<a class="btn" href="https:\/\/drive.google.com/file/d/'+encodeURIComponent(f.id)+'/preview" target="_blank" rel="noopener">Drive에서 재생</a>')+'</div>',"닫기",()=>true);
- const box=$('#photoVideoBox');if(f.size>32*1024*1024){box.innerHTML=f.box?'<p>큰 영상은 원본 받기로 저장한 뒤 재생해 주세요.</p>':'<p>32MB를 넘는 영상은 Drive에서 재생하거나 원본을 받아 주세요. Drive 재생에는 해당 Google 계정의 파일 열람 권한이 필요합니다.</p>';return;}
- try{const parts=[];let offset=0;for(;;){const r=f.box?await pcTransfer({op:'read',id:f.id,offset}):await call('driveDownload',{root:'photos',id:f.id,offset});if(!dlg.open||!box.isConnected)return;const bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0));if(!bytes.length&&!r.done)throw Error('영상을 불러오지 못했습니다');parts.push(bytes);offset+=bytes.length;if(r.done)break;box.textContent='영상 불러오는 중 · '+Math.round(offset/f.size*100)+'%';}
- if(!dlg.open||!box.isConnected)return;photoVideoUrl=URL.createObjectURL(new Blob(parts,{type:f.mime}));box.innerHTML='<video controls playsinline preload="metadata" style="width:100%;max-height:65vh" src="'+photoVideoUrl+'"></video><p class="ev-s">재생되지 않으면 원본을 받거나 Drive에서 열어 주세요.</p>';
- }catch(e){if(box.isConnected)box.textContent=e.message;}
+ const drive='https:\/\/drive.google.com/file/d/'+encodeURIComponent(f.id)+'/preview';
+ openDlg(f.name,'<div id="photoVideoBox"><video controls playsinline autoplay preload="auto"></video><span role="status">재생 준비 중…</span></div><div class="row album-controls"><small>'+esc([f.by,f.uploadedAt].filter(Boolean).join(' · '))+'</small><button type="button" class="btn sm" data-photo-dl="'+esc(f.id)+'">원본 받기</button>'+(f.box?'':'<a class="btn sm" href="'+drive+'" target="_blank" rel="noopener">Drive에서 재생</a>')+'</div>',"닫기",()=>true);
+ const box=$('#photoVideoBox'),v=box.querySelector('video'),status=box.querySelector('span');
+ const m=albumMedia={file:f,box,owner:mediaOwner(),key:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),parts:new Map()};
+ const current=()=>dlg.open&&box.isConnected&&m===albumMedia;
+ function fallback(){
+  if(!current())return;
+  if(f.box){status.textContent='이 기기에서 영상을 열 수 없습니다. 원본 받기를 이용하세요.';return;}
+  const frame=document.createElement('iframe');frame.title='Drive 영상 재생';frame.src=drive;frame.allow='autoplay; fullscreen';frame.allowFullscreen=true;
+  box.replaceChildren(frame);status.textContent='Drive 미리보기는 해당 파일의 열람 권한이 필요합니다.';box.append(status);
+ }
+ try{
+  v.onplaying=()=>{status.textContent='';};
+  if(await prepareMovie()){
+   if(!current())return;
+   v.onerror=fallback;v.src=new URL('__album_play__/'+m.key,playRoot).href;
+  }else{
+   if(!current())return;
+   if(f.size>96*1024*1024)return fallback();
+   let offset=0;const parts=[];
+   while(offset<f.size){
+    const b=await albumBytes(m,offset);if(!current())return;
+    parts.push(b);offset+=b.length;status.textContent='불러오는 중 · '+Math.floor(100*offset/f.size)+'%';
+   }
+   photoVideoUrl=URL.createObjectURL(new Blob(parts,{type:f.mime}));v.src=photoVideoUrl;
+  }
+  try{await v.play();}catch(e){
+   if(!current()||!v.isConnected)return;
+   if(e.name==='NotAllowedError'){v.muted=true;try{await v.play();}catch{status.textContent='재생 버튼을 눌러 주세요.';}}
+   else status.textContent='이 기기에서 재생되지 않으면 원본을 받아 확인하세요.';
+  }
+ }catch{fallback();}
 }
-$('#dlg').addEventListener('close',()=>{if(photoVideoUrl){URL.revokeObjectURL(photoVideoUrl);photoVideoUrl="";}});
+$('#dlg').addEventListener('close',()=>{if(!dlg.open){clearTimeout(albumTimer);albumPrefetch=null;albumPlaying=false;stopMovie();}});
+
 $('#main').addEventListener('change',e=>{if(e.target.id==='photoMediaFilter'){photoMediaFilter=e.target.value;paintPhotos();}if(e.target.id==='photoByFilter'){photoByFilter=e.target.value;paintPhotos();}});
-$('#main').addEventListener('input',e=>{if(e.target.id!=='photoQuery')return;photoQuery=e.target.value;const pos=e.target.selectionStart;paintPhotos();const input=$('#photoQuery');if(input){input.focus();input.setSelectionRange(pos,pos);}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-photo-view],[data-photo-prev],[data-photo-next],[data-photo-dl]');if(!b)return;const x=b.dataset;if(x.photoView)photoViewingBox=!!b.closest('#pcInbox');if(x.photoDl)return drvDownload(photoViewingBox?'photoBox':'photos',x.photoDl);return photoViewer(x.photoView||x.photoPrev||x.photoNext);});
+$('#main').addEventListener('input',e=>{if(e.target.matches('.album-search')){
+ const q=e.target.value.trim().toLocaleLowerCase();let count=0;
+ document.querySelectorAll('#photoGallery .albums>div').forEach(card=>{card.hidden=!card.querySelector('.photo-caption').textContent.toLocaleLowerCase().includes(q);if(!card.hidden)count++;});
+ $('[data-no-album]').hidden=!!count;return;
+ }if(e.target.id!=='photoQuery')return;photoQuery=e.target.value;const pos=e.target.selectionStart;paintPhotos();const input=$('#photoQuery');if(input){input.focus();input.setSelectionRange(pos,pos);}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-photo-view],[data-photo-prev],[data-photo-next],[data-photo-dl]');if(!b)return;const x=b.dataset;if(x.photoView)photoViewingBox=!!b.closest('#pcInbox');if(x.photoDl)return drvDownload(photoViewingBox?'photoBox':'photos',x.photoDl);return photoViewer(x.photoView||x.photoPrev||x.photoNext,!!x.photoView);});
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
  if(x.photoRename)return photoRenameDlg(x.photoRename);if(x.photoRetry!==undefined)return retryPhotoFiles(x.photoRetry);if(x.photoFolder!==undefined)return loadPhotos(x.photoFolder);if(x.photoRefresh!==undefined){photoCache.clear();return loadPhotos(photoState.folder);}if(x.photoSetup!==undefined)return photoSetupDlg();if(x.photoAlbum!==undefined)return photoAlbumDlg();if(x.photoPick!==undefined||x.photoDropPick!==undefined)return $('#photoFiles')?.click();if(x.photoMore!==undefined){photoState.limit+=60;return paintPhotos();}
  if(x.photoDefault!==undefined){b.disabled=true;try{await call('photoSetup',{create:true});await loadPhotos('');}catch(e){toast(e.message);b.disabled=false;}}
