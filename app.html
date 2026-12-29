@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="7455917">
+<meta name="dj-build" content="4a2ac04">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -493,6 +493,13 @@ body{margin:0} [hidden]{display:none!important}
 .photo-drop-target strong{display:block;font-size:17px;margin-bottom:6px}.photo-drop-target span{display:block}.photo-drop-target.drag{background:var(--bg);outline:3px solid var(--accent);outline-offset:2px}
 .photo-queue-status{margin:8px 0;overflow-wrap:anywhere}.photo-drop.drag{outline:2px dashed var(--accent);outline-offset:5px}
 @media(max-width:390px){.photo-grid,.photo-grid.albums{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.notice-important{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin-right:7px;white-space:nowrap;font-size:13px;font-weight:700;color:#a43217}
+.notice-important b{padding:2px 8px;border-radius:5px;background:#b63315;color:#fff;line-height:1.5}
+.notice.important,.today-notice.important>summary{background:#fff8f1;box-shadow:inset 4px 0 #ce481a}
+.notice-priority-name{font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.today-notice.important .today-notice-title{display:block}
+button[data-edit-important]{border-color:#e9b29f;color:#993119}
+@media(max-width:580px){.today-notice-title .notice-important{display:flex;margin-bottom:4px}}
 .today-notice{border-top:1px solid var(--line)}
 .today-notice:first-of-type{border-top:0}
 .today-notice>summary{display:flex;align-items:center;gap:10px;list-style:none;padding:10px 16px;cursor:pointer;min-height:44px;box-sizing:border-box}
@@ -774,6 +781,58 @@ const GUEST_TABS = ["today","notices","schedule","after","school","projects","bo
  
  
 const noticeLastDay = (n,includeFallback=true) => {const at=String(n.at||"").slice(0,10),days=[n.due,n.eventEnd,n.eventDate].filter(Boolean).map(d=>String(d).slice(0,10)),okAt=/^\d{4}-\d\d-\d\d$/.test(at),re=/(?:^|[^\d])(?:(\d{4})\s*[.\/-]\s*)?(1[0-2]|0?[1-9])\s*(?:\/|\.|월\s*)(3[01]|[12]\d|0?[1-9])(?![\dA-Za-z])/g;let t;while((t=re.exec(String(n.title||"")))){if(!t[1]&&!okAt)continue;const mo=Number(t[2]),day=Number(t[3]),y=t[1]?Number(t[1]):Number(at.slice(0,4))+(mo<Number(at.slice(5,7))-6?1:0),d=new Date(y,mo-1,day);if(d.getFullYear()===y&&d.getMonth()===mo-1&&d.getDate()===day)days.push(y+"-"+String(mo).padStart(2,"0")+"-"+String(day).padStart(2,"0"));}if(days.length)return days.sort().pop();return okAt&&includeFallback!==false?addDays(at,7):"";};
+const noticeImportant = n => Boolean(n.importantUntil&&n.importantUntil>=TODAY);
+function advanceNoticeDay(){
+ if(!D||!D.notices?.some(noticeImportant))return;
+ const day=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ if(day<=TODAY)return;
+ TODAY=day;
+ if(tab==='today'||tab==='notices')render();
+}
+function noticeMidnight(){
+ const ms=86400000;
+ setTimeout(()=>{advanceNoticeDay();noticeMidnight();},ms-(Date.now()+9*3600000)%ms+100);
+}
+noticeMidnight();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)advanceNoticeDay();});
+function importantBadge(n){
+ return noticeImportant(n)?'<span class="notice-important"><b>중요</b><span>'+esc(fmtMD(n.importantUntil))+'까지</span></span>':'';
+}
+function recentHomeNotices(){
+ const list=D.notices.filter(n=>!noticeReadingInfo(n)),newest=(a,b)=>String(b.at).localeCompare(String(a.at));
+ const important=list.filter(noticeImportant).sort(newest);
+ const normal=list.filter(n=>!noticeImportant(n)&&noticeLive(n)).sort(newest);
+ return important.concat(orderNoticeReading(normal).slice(0,Math.max(0,3-important.length)));
+}
+function importantForm(n){
+ const active=noticeImportant(n),last=noticeLastDay(n,false);
+ const suggested=active?n.importantUntil:last&&last>=TODAY?last:'';
+ openDlg(active?'중요 공지 관리':'중요 공지 설정',
+  '<p class="notice-priority-name">'+esc(n.title)+'</p>'+
+  field('중요 표시 마지막 날','until',suggested,'date','id="important-end" required min="'+TODAY+'"')+
+  '<p class="ev-s">선택한 날까지 오늘과 공지 맨 위에 표시합니다. 다음 날 자동 해제되며 확인 기한은 바뀌지 않습니다.</p>'+
+  (noticePinned(n)?'<p class="ev-s">기존 일반 고정은 이 설정으로 교체됩니다.</p>':'')+
+  (active?'<button type="button" class="btn sm danger" id="clearImportant">중요 해제</button>':''),
+  active?'기간 저장':'중요 공지로 지정',async fd=>{
+   try{
+    const owner=D;
+    const result=await call("setNoticeImportant",{id:n.id,title:n.title,at:n.at,previous:n.importantUntil||'',wasPinned:!!n.pinned,clear:fd.clear==='1',until:fd.until});
+    if(owner.me.role!==D?.me?.role||!T())return true;
+    lsSet(HOME_KEY,null);
+    for(const item of allNoticeItems())if(item.id===result.id)Object.assign(item,result);
+    render();
+    toast(result.importantUntil?fmtMD(result.importantUntil)+'까지 중요 공지로 표시합니다.':'중요 표시를 해제했습니다.');
+    if(D.homeOnly)reload();
+    return true;
+   }catch(err){form.querySelector('[name="clear"]')?.remove();const input=form.querySelector('#important-end');if(input)input.disabled=false;toast(err.message);return false;}
+  });
+ if(active)form.querySelector('#clearImportant').onclick=()=>{
+  if($('#dlgOk').disabled)return;
+  form.querySelector('#important-end').disabled=true;
+  const hidden=document.createElement('input');hidden.type='hidden';hidden.name='clear';hidden.value='1';form.append(hidden);
+  form.requestSubmit();
+ };
+}
 const noticeEnded = n => {const day=noticeLastDay(n,false);return Boolean(day&&day<TODAY);};
 const noticePinned = n => Boolean(n.pinned)&&!noticeEnded(n);
 const noticeLive = n => { const d = noticeLastDay(n); return !d || d >= TODAY; };
@@ -2212,7 +2271,7 @@ function openNoticeItem(id){noticeOpen=id;boardOpen=null;return go((D.trainingNo
 function allNoticeItems(){return [...(D.notices||[]),...(D.contestResources||[]),...(D.trainingNotices||[])];}
 function todayNoticeRow(n){
  const guide=noticeParts(n.body),info=noticeReadingInfo(n),context=info?info.context:(n.subject||n.relationLabel||n.category||""),summary=info?info.summary:guide.parts.length>=2?[guide.lead,guide.parts.filter(p=>!p.day).slice(0,3).map(p=>p.label).join(" · ")].filter(Boolean).join(" — ").slice(0,120):String(n.body||"").replace(/\s+/g," ").trim().slice(0,160);
- return '<details class="today-notice" name="today-notices" data-today-notice="'+esc(n.id)+'"><summary title="'+esc(n.title)+'"><span class="today-notice-copy">'+(context?'<span class="today-notice-context">'+esc(context)+(info?' <span class="notice-ai">AI 작성·정리</span>':"")+'</span>':"")+'<span class="today-notice-title">'+esc(n.title)+(["visit","work"].includes(n.submission)&&noticeSubmitBar(n)?'<span class="chip ok">제출 가능</span>':"")+(consentPending(n)?'<span class="consent-badge">동의 필요</span>':"")+'</span>'+(summary?'<span class="today-notice-preview">'+esc(summary)+'</span>':"")+'</span><time class="meta">'+esc(String(n.at||"").slice(5,10).replace("-","/"))+'</time><span class="today-notice-arrow" aria-hidden="true">▸</span></summary><div data-today-notice-content></div></details>';
+ return '<details class="today-notice'+(noticeImportant(n)?' important':'')+'" name="today-notices" data-today-notice="'+esc(n.id)+'"><summary title="'+esc(n.title)+'"><span class="today-notice-copy">'+(context?'<span class="today-notice-context">'+esc(context)+(info?' <span class="notice-ai">AI 작성·정리</span>':"")+'</span>':"")+'<span class="today-notice-title">'+importantBadge(n)+esc(n.title)+(["visit","work"].includes(n.submission)&&noticeSubmitBar(n)?'<span class="chip ok">제출 가능</span>':"")+(consentPending(n)?'<span class="consent-badge">동의 필요</span>':"")+'</span>'+(summary?'<span class="today-notice-preview">'+esc(summary)+'</span>':"")+'</span><time class="meta">'+esc(String(n.at||"").slice(5,10).replace("-","/"))+'</time><span class="today-notice-arrow" aria-hidden="true">▸</span></summary><div data-today-notice-content></div></details>';
 }
 
 document.addEventListener("toggle",e=>{const el=e.target;if(!el.matches?.('[data-today-notice]')||!el.open)return;const body=el.querySelector('[data-today-notice-content]'),n=allNoticeItems().find(n=>n.id===el.dataset.todayNotice);if(body&&!body.children.length&&n){body.innerHTML=noticeCard(n);hydrateNoticeImages();hydrateFileImages();hydrateInlineVideos();hydrateNoticeEmbeds();}},true);
@@ -2326,7 +2385,7 @@ function vToday(){
   const visibleEvents=allEvents().filter(e=>!isScheduleTrainingTime(e));
   const todays = sortEv(visibleEvents.filter(e => e.date <= TODAY && (e.endDate || e.date) >= TODAY));
   const soon = sortEv(visibleEvents.filter(e => e.date > TODAY && e.date <= addDays(TODAY, 14)));
-  const notices = orderNoticeReading(D.notices.filter(n=>!noticeReadingInfo(n)).filter(noticeLive).sort((a,b)=>String(b.at).localeCompare(String(a.at)))).slice(0, 3);
+  const notices = recentHomeNotices();
   const sub = isGuest() ? "로그인 없이 보는 중 · 공지·일정·방과후·공유글·대회·자격증·기업 안내·자료를 볼 수 있습니다." : T() ? "오늘 일정과 최근 공지입니다." : `${esc(D.me.name)} · ${esc(GROUP[myGroup()] || "")}에 해당하는 일정과 공지만 보여 줍니다.`;
   let h = `<div class="sec-h home-heading"><div><h2>${fmtMD(TODAY)} 오늘</h2><p>${sub}</p></div><div class="row">${talkContact()}${isGuest()?'<button class="btn sm pri" data-login>로그인</button>':""}${!isGuest()&&!T()?'<button class="btn sm pri" data-intro-entry>자기소개서 파일 제출</button>':""}</div></div>`;
   const cards={
@@ -2410,13 +2469,23 @@ function noticeDlg(n={}){
  +area('관련 링크 (한 줄에 하나, 최대 8개)','linksText',(n.links||[]).join('\n'),8000)+'<button type="button" class="btn sm ghost" data-notice-extract-links>본문에서 링크 가져오기</button>'
  +'<details '+(n.eventDate?'open':'')+'><summary>일정 달력에도 표시하기</summary><p class="ev-s">행사·시험·제출일 등 날짜가 확실한 경우 입력하세요. 같은 공지가 달력에 연결되며 중복 글은 만들지 않습니다.</p><div class="fgrid">'+field('일정 시작일','eventDate',n.eventDate||'','date')+field('일정 종료일 (여러 날)','eventEnd',n.eventEnd||'','date')+'</div>'+field('장소','place',n.place||'','text','maxlength="150"')+'</details>'
  +filePicker(10,'사진·도면·문제·엑셀 등')+files
- +'<div class="fgrid">'+field('확인 기한 (선택)','due',n.due||'','date','id="f-due"')+'<label class="check"><input type="checkbox" name="pinned" id="f-pinned" '+(noticePinned(n)?'checked':'')+'> 맨 위에 고정 (기한·일정 종료 시 해제)</label></div>',
+ +'<div class="fgrid">'+field('확인 기한 (선택)','due',n.due||'','date','id="f-due"')+'<label class="check"><input type="checkbox" name="pinned" id="f-pinned" '+(noticeImportant(n)?'disabled':noticePinned(n)?'checked':'')+'> 맨 위에 고정 (기한·일정 종료 시 해제)</label></div>'
+ +(n.id?(noticeImportant(n)?'<p class="ev-s">'+importantBadge(n)+' · 기간 변경과 해제는 공지의 중요 관리에서 하세요.</p>':''):field('중요 공지로 상단에 표시할 마지막 날 (선택)','importantUntil','','date','min="'+TODAY+'"')),
  '저장',async fd=>{try{const uploads=await readDraftUploads(),keepFiles=[...form.querySelectorAll('[name="keepNoticeFile"]:checked')].map(x=>x.value),links=fd.linksText.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);const embeds=[...form.querySelectorAll('[name="embedBoard"]:checked')].map(x=>({type:'board',id:x.value})).concat([...form.querySelectorAll('[name="embedAlbum"]:checked')].map(x=>({type:'album',id:x.value,name:x.dataset.name||''})));const r=await callRaw('saveNotice',{id:n.id,...fd,links,keepFiles,uploads,embeds},null,true);if(r.load)setData(r.load);else await reload();toast('공지와 전달 자료를 저장했습니다');return true;}catch(e){toast(e.message);return false;}});
+ const importance=form.elements.importantUntil;
+ if(importance)importance.oninput=()=>{
+  const pin=form.elements.pinned;pin.disabled=!!importance.value;if(pin.disabled)pin.checked=false;
+ };
  loadEmbedAlbums();
  form.querySelector('[name="relation"]').addEventListener('change',e=>{const category=form.querySelector('[name="category"]');if(e.target.value.startsWith('cert:'))category.value='자격증·시험';if(e.target.value.startsWith('project:'))category.value='프로젝트·설계';});
 }
 $('#main').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+ if(x.editImportant){
+  const n=T()&&!isViewer()&&!D.loginDisabled&&D.notices.find(item=>item.id===x.editImportant);
+  if(n)importantForm(n);
+  return;
+ }
  if(x.unpinNotice){
   const n=T()&&D.notices.find(item=>item.id===x.unpinNotice);
   if(!n||!noticePinned(n)||b.disabled)return;
@@ -2445,7 +2514,7 @@ $('#main').addEventListener('click',async e=>{
 $('#main').addEventListener('input',e=>{if(e.target.id!=='noticeQuery')return;noticeQuery=e.target.value;const pos=e.target.selectionStart;render();const input=$('#noticeQuery');if(input){input.focus();input.setSelectionRange(pos,pos);}});
 
  
-const sortedNotices = () => orderNoticeReading([...D.notices].filter(n=>!noticeReadingInfo(n)).sort((a,b) => (noticePinned(b)?1:0) - (noticePinned(a)?1:0) || String(b.at).localeCompare(String(a.at))));
+const sortedNotices = () => orderNoticeReading([...D.notices].filter(n=>!noticeReadingInfo(n)).sort((a,b) => (noticeImportant(b)?2:noticePinned(b)?1:0) - (noticeImportant(a)?2:noticePinned(a)?1:0) || String(b.at).localeCompare(String(a.at))));
  
 const consentPending = n => !!(n.consent && D.me && D.me.role === 'student' && !n.myConsent);
 function consentBoxHtml(n){
@@ -3010,12 +3079,13 @@ function noticeCard(n){
     const targets = D.roster.filter(r => matches(n.target, r.group));
     const seen = D.acks.filter(a => a.id === n.id && targets.some(r=>r.name===a.name));
     foot = `<div class="row"><button class="btn sm" data-readers="${esc(n.id)}">확인 ${seen.length}명 / 대상 ${targets.length}명</button><span class="spacer"></span>
+      ${!isViewer()&&!D.loginDisabled&&D.notices.some(item=>item.id===n.id)?`<button type="button" class="btn sm" data-edit-important="${esc(n.id)}">${noticeImportant(n)?'중요 관리':'중요 설정'}</button>`:""}
       ${noticePinned(n)?`<button type="button" class="btn sm" data-unpin-notice="${esc(n.id)}">고정 해제</button>`:""}<button class="btn sm ghost" data-editnotice="${esc(n.id)}">수정</button><button class="btn sm ghost danger" data-del="notices|${esc(n.id)}">삭제</button></div>`;
     if(D.homeOnly)foot='<button class="btn sm" data-home-details>확인 현황·공지 관리 불러오기</button>';
     if (!D.homeOnly&&openReaders.has(n.id)) { const un = targets.filter(r => !seen.some(a => a.name === r.name)).map(r => r.name);
       foot += `<div class="readers"><b>확인</b> ${seen.length ? seen.map(a => `${esc(a.name)} <span class="num">${esc(a.at.slice(5))}</span>`).join(" · ") : "없음"}<br><b>미확인</b> ${un.length ? esc(un.join(", ")) : "없음"}</div>`; }
   } else foot = isGuest()||!matches(n.target,myGroup()) ? "" : D.myAcks.includes(n.id) ? `<span class="ack-ok">✓ 확인함</span>` : `<div><button class="btn sm pri" data-ack="${esc(n.id)}">확인했어요</button></div>`;
-  return `<article class="notice"><div class="row">${noticePinned(n) ? '<span class="chip pin">고정</span>' : noticeEnded(n)?'<span class="chip">종료된 안내</span>':""}${targetChip(n.target)}<span class="meta">${esc(n.at)}${n.due ? ` · 기한 ${esc(fmtMD(n.due))}` : ""}</span></div>
+  return `<article class="notice${noticeImportant(n)?' important':''}"><div class="row">${noticeImportant(n)?importantBadge(n):noticePinned(n) ? '<span class="chip pin">고정</span>' : noticeEnded(n)?'<span class="chip">종료된 안내</span>':""}${targetChip(n.target)}<span class="meta">${esc(n.at)}${n.due ? ` · 기한 ${esc(fmtMD(n.due))}` : ""}</span></div>
     ${noticeReadingHeading(n)}${shareButton("notice",n.id)}<h3><button class="notice-title" data-notice-open="${esc(n.id)}">${esc(n.title)}</button></h3>${youtubeEmbedsHtml(n.body,n.links||[])}${videoCardsHtml(n.files||[],'notice')}${consentBoxHtml(n)}${noticeSubmitBar(n)}${noticeGuide(n)}${noticeEmbedsHtml(n)}${noticeExtras(n)}${foot}</article>`;
 }
 function vNotices(){
