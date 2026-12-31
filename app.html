@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="069ed17">
+<meta name="dj-build" content="58b3ee9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -679,6 +679,34 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
  #dlg .album-controls b{font-size:12px}
  #photoGallery select,#photoGallery label,#photoGallery input{max-width:100%;min-width:0}
 }
+.mk-head,.mk-bar,.mk-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#jobMarket{word-break:keep-all;overflow-wrap:anywhere}
+#jobMarket h2{margin:0;font-size:19px}.mk-head b{font-size:13px;color:var(--muted)}
+.mk-filters{margin:12px 0}.mk-top{margin:20px 0 10px;justify-content:flex-start}
+#jobMarket .chipbtn[aria-pressed=true]{background:#19364e;color:white}
+.mk-grid,.mk-detail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mk-grid .mk-tile{display:flex;align-items:center;gap:9px;padding:8px;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer;margin:0}
+.mk-grid .mk-tile[hidden]{display:none}
+.mk-tile:hover,.mk-tile:focus-visible{border-color:#cc5219}
+.mk-tile[aria-pressed=true]{background:#183650;color:white;border-color:#183650;box-shadow:inset 0 -3px #ec6921}
+.mk-cover{width:43px;height:43px;flex:none;background:#e8f0f7;color:#30516e;display:grid;place-items:center;font-size:15px;font-weight:700;border-radius:6px;overflow:hidden}
+.mk-cover img,.mk-strip img{width:100%;height:100%;object-fit:cover;min-width:0;min-height:0}
+.mk-copy{flex:1;min-width:0;display:grid;gap:2px}
+.mk-copy strong{font-size:15px;line-height:1.35}.mk-copy small{font-size:12px;opacity:.84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-note{margin:12px 0}
+.mk-state{font-size:11px;font-weight:700;color:#425973;background:#e8eff6;border-radius:6px;padding:3px 7px}
+.mk-state[data-status="확정"]{background:#dcf6ec;color:#086145}.mk-state[data-status="대기"]{background:#fff0da;color:#8e450a}
+.mk-lead{font-size:13px;color:var(--muted)}
+.mk-detail{align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.mk-detail.mk-text{display:block}.mk-detail>.panel{min-width:0;margin:0}
+.mk-detail h3{font-size:16px;margin:10px 0}.mk-info h3:first-child{margin-top:0}.mk-info p{line-height:1.7;font-size:15px;margin:4px 0 16px}.mk-ask{border-left:3px solid #d95513;padding:12px 14px;background:#fff6ec;color:#462817;border-radius:0 8px 8px 0}.mk-ask p{margin-bottom:0}.mk-info details,.mk-info button{margin-top:14px}.mk-info summary{cursor:pointer;font-weight:700}
+.mk-stage{border-radius:9px;background:#14283b;overflow:hidden;color:white}.mk-stage [data-mk-image]{height:clamp(215px,55vw,335px);display:grid;place-items:center;touch-action:pan-y pinch-zoom}
+.mk-stage img{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain}
+.mk-bar{margin:10px 0;font-size:14px}.mk-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.mk-strip button{cursor:pointer;aspect-ratio:1;overflow:hidden;border-radius:7px;border:2px solid transparent;padding:1px;background:transparent;display:grid}
+.mk-strip button[aria-pressed=true]{border-color:#d95513}
+.mk-strip img{border-radius:4px}.mk-film{margin-top:14px}
+@media(max-width:720px){.mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.mk-detail{grid-template-columns:minmax(0,1fr)}.mk-grid .mk-tile{gap:6px;padding:5px;min-height:41px}.mk-top{gap:6px;margin-top:14px}.mk-filters{gap:4px;margin:8px 0}.mk-filters button{font-size:12px;padding:7px 5px}.mk-filters{flex-wrap:wrap}.mk-copy strong{font-size:14px}.mk-copy small{display:none}.mk-detail>.panel{padding:12px}.mk-cover{width:30px;height:30px}.mk-bar{gap:5px}.mk-head b{font-size:12px}.mk-lead{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -1021,7 +1049,7 @@ function saveHome(d){ if(!d||!d.homeOnly)return; if(JSON.stringify(cred||{})!==(
 function cachedHome(c){ try{const x=JSON.parse(lsGet(HOME_KEY)||"null");if(!x||x.who!==credTag(c)||x.day!==ymd(new Date())||Date.now()-x.at>43200000)return null;return x.data;}catch{return null;} }
  
 const SHARE_HOME="https:\/\/kissys-jpg.github.io/dojeban/";
-const SHARE_PAGES=['today','notices','schedule','school','projects','contest','cert','company','careerNotion','materials','photos','tools','study','ptech','play'];
+const SHARE_PAGES=['today','notices','schedule','school','projects','contest','cert','company','market','careerNotion','materials','photos','tools','study','ptech','play'];
 function readShareRoute(){
  const m=location.hash.match(/^#(page|notice|board|material|album)\/([A-Za-z0-9_-]{1,120})$/);
  return m&&(m[1]!=='page'||SHARE_PAGES.includes(m[2]))?{kind:m[1],id:m[2]}:null;
@@ -1043,7 +1071,7 @@ function applyShareRoute(){
  const k=r.kind==='page'?r.id:r.kind==='notice'?'notices':r.kind==='material'?'materials':r.kind==='album'?'photos':p&&p.category==='대회'?'contest':p&&p.category==='자격증'?'cert':'projects';
  if(r.kind==='album'&&r.id==='collect'&&!boxAccess()){showPhotoDrop();return;}
  if(!routeAllowed(k)){sharePending=r;gate('공유받은 페이지는 로그인 후 볼 수 있습니다.');return;}
- tab=k;noticeOpen=null;boardOpen=null;materialOpen=null;navHistory=[];
+ tab=k;noticeOpen=null;boardOpen=null;materialOpen=null;navHistory=[];if(k==='market'){marketPick='';marketFilter='체험 기업';}
  if(r.kind==='notice'){noticeOpen=r.id;noticeQuery='';noticeFilter='all';}
  if(r.kind==='board'){boardOpen=r.id;projSub='board';}
  if(r.kind==='material'){materialOpen=r.id;matQ='';matCategory='all';}
@@ -1065,7 +1093,7 @@ const appHistorySession=Date.now().toString(36)+Math.random().toString(36).slice
 let appHistoryId=0,appHistoryCurrent=null,appHistoryReplace=false;
 function browserRouteKey(v){
  if(v.boardOpen&&['board','projects','contest','cert'].includes(v.tab))return 'board:'+v.boardOpen;
- const detail={projects:[v.projSub||'overview',v.projSub==='board'?v.boardFilter:''],notices:[v.noticeOpen],contest:[v.noticeOpen],cert:[v.certSelected,v.certView],company:[v.companySub,v.companySelected],careerNotion:[v.department,v.notionStudent],schedule:[v.schedMode],materials:[v.materialOpen],photos:[v.album],anon:[v.anonOpen]};
+ const detail={projects:[v.projSub||'overview',v.projSub==='board'?v.boardFilter:''],notices:[v.noticeOpen],contest:[v.noticeOpen],cert:[v.certSelected,v.certView],company:[v.companySub,v.companySelected],market:[],careerNotion:[v.department,v.notionStudent],schedule:[v.schedMode],materials:[v.materialOpen],photos:[v.album],anon:[v.anonOpen]};
  return JSON.stringify([v.tab,...(detail[v.tab]||[])]);
 }
 function syncShareAddress(){
@@ -1293,7 +1321,7 @@ function rootOf(k){
  if(['schedule','school'].includes(k))return 'schedule';
  if(['projects','board','purchases','equipment'].includes(k))return 'projects';
  if(['contest','cert'].includes(k))return 'contest';
- if(['company','portfolio','intro','careerNotion','ptech'].includes(k))return 'company';
+ if(['company','market','portfolio','intro','careerNotion','ptech'].includes(k))return 'company';
  if(['materials','photos','tools'].includes(k))return 'materials';
  if(k==='learner'||isLearnerTab(k))return 'learner';
  if(['roster','register'].includes(k)||k==='me'&&T())return 'roster';
@@ -1312,11 +1340,11 @@ function tabsFor(){
  const order=[...new Set((h.tabs||[]).map(rootOf))],pos=k=>order.includes(k)?order.indexOf(k):100+t.findIndex(x=>x[0]===k);
  return t.filter(([k])=>!hidden.has(k)).sort((a,b)=>pos(a[0])-pos(b[0]));
 }
-function routeAllowed(k){if(k==='helpdesk')return !!(D&&!D.loginDisabled&&!isViewer()&&(D.me.role==='student'||A()));if(k==='play'||String(k).startsWith('play-'))return k==='play'||Object.hasOwn(playCatalog,k.slice(5));if(k==='ptech'&&!canReadPtechGuide())return false;if(k==='careerNotion'&&(isGuest()||isViewer()))return false;if(isGuest())return GUEST_TABS.includes(k);if(k==='me')return !isViewer();return baseTabs().some(([r])=>r===rootOf(k));}
+function routeAllowed(k){if(k==='market')return !!(D&&!D.loginDisabled&&!isViewer()&&!isGuest()&&['teacher','student'].includes(D.me.role));if(k==='helpdesk')return !!(D&&!D.loginDisabled&&!isViewer()&&(D.me.role==='student'||A()));if(k==='play'||String(k).startsWith('play-'))return k==='play'||Object.hasOwn(playCatalog,k.slice(5));if(k==='ptech'&&!canReadPtechGuide())return false;if(k==='careerNotion'&&(isGuest()||isViewer()))return false;if(isGuest())return GUEST_TABS.includes(k);if(k==='me')return !isViewer();return baseTabs().some(([r])=>r===rootOf(k));}
 let navHistory=[],navCaptured=false,navScroll=null,navAnchor='';
-function navState(){return {tab,materialOpen,projSub,boardOpen,boardFilter,boardQuery,noticeOpen,noticeFilter,noticeQuery,companySub,companySelected,certSelected,certView,schedMode,calSel,calMonth:+calMonth,matQ,matCategory,matSort,anonOpen,anonFilter,learnerTab,album:photoState.folder,department:careerNotionDepartment,notionStudent:careerNotionSelected,scroll:scrollY};}
+function navState(){return {tab,materialOpen,projSub,boardOpen,boardFilter,boardQuery,noticeOpen,noticeFilter,noticeQuery,companySub,companySelected,marketPick,marketFilter,certSelected,certView,schedMode,calSel,calMonth:+calMonth,matQ,matCategory,matSort,anonOpen,anonFilter,learnerTab,album:photoState.folder,department:careerNotionDepartment,notionStudent:careerNotionSelected,scroll:scrollY};}
 function pushNav(v=navState()){navHistory.push(v);if(navHistory.length>30)navHistory.shift();}
-function restoreNavView(v){if(!v)return;if(photoState.folder!==v.album){photoState.ticket++;photoState.folder=v.album||"";photoState.loading=false;photoState.data=null;photoState.error="";}if(careerNotionDepartment!==v.department||careerNotionSelected!==v.notionStudent){careerNotionDepartment=v.department;careerNotionSelected=v.notionStudent;careerNotionReset();}({tab,materialOpen,projSub,boardOpen,boardFilter,boardQuery,noticeOpen,noticeFilter,noticeQuery,companySub,companySelected,certSelected,certView,schedMode,calSel,matQ,matCategory,matSort,anonOpen,anonFilter,learnerTab}=v);calMonth=new Date(v.calMonth);navScroll=v.scroll;navAnchor='';lsSet('dj.tab',tab);render();}
+function restoreNavView(v){if(!v)return;if(photoState.folder!==v.album){photoState.ticket++;photoState.folder=v.album||"";photoState.loading=false;photoState.data=null;photoState.error="";}if(careerNotionDepartment!==v.department||careerNotionSelected!==v.notionStudent){careerNotionDepartment=v.department;careerNotionSelected=v.notionStudent;careerNotionReset();}({tab,materialOpen,projSub,boardOpen,boardFilter,boardQuery,noticeOpen,noticeFilter,noticeQuery,companySub,companySelected,marketPick,marketFilter,certSelected,certView,schedMode,calSel,matQ,matCategory,matSort,anonOpen,anonFilter,learnerTab}=v);calMonth=new Date(v.calMonth);navScroll=v.scroll;navAnchor='';lsSet('dj.tab',tab);render();}
 function backNav(){
  const v=navHistory.pop();if(!v)return;
  const previous=appHistoryEntries.get(appHistoryCurrent?.previous);
@@ -1333,13 +1361,14 @@ function hubOptionsAll(){
  if(root==='schedule')return [['schedule','달력'],['after','방과후 시간표'],['school','시간표·급식']];
  if(root==='projects')return [['team',T()?'프로젝트 관리':'우리 팀'],['board','결과물 공유'],['purchases','구매요청'],['equipment','기자재 사용']];
  if(root==='contest')return [['contest','대회'],['cert','자격증']];
- if(root==='company')return isViewer()?[['company','기업 안내'],['intro','자기소개서']]:[['careerNotion','노션 포트폴리오'],['company','기업 안내'],['ptech','피텍·후학습']];
+ if(root==='company')return isViewer()?[['company','기업 안내'],['intro','자기소개서']]:[['careerNotion','노션 포트폴리오'],...(routeAllowed('market')?[['market','잡마켓 기업']]:[]),['company','기업 안내'],['ptech','피텍·후학습']];
  if(root==='materials')return [['materials','공통 자료'],['photos','사진첩'],['tools','무료 도구']];
  if(root==='learner')return LEARNER_TABS.filter(([k])=>!isViewer()||k!=='journal');
  if(root==='roster')return [['roster','학생 명단'],['register','통합 출석부'],['me','연동·계정 설정']];
  return [];
 }
 function navRoute(k){
+ if(k==='market'){marketPick='';marketFilter='체험 기업';}
  navHistory=[];
  if(k==='team'||k==='board'){projSub=k;boardOpen=null;if(k==='board'){boardQuery='';boardFilter='프로젝트';}return go('projects');}
  if(k==='after'||k==='afterattendance'){schedMode=k==='after'?'aft':'attendance';return go('schedule');}
@@ -1408,9 +1437,9 @@ const searchNorm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase().replace(
 function globalSearchEntries(){
   if(!D)return [];
   const rows=[],put=(kind,title,detail,route,id,extra="")=>{if(title)rows.push({kind,title:String(title),detail:String(detail||""),route,id,words:searchNorm(title+" "+detail+" "+extra)});};
-  const aliases={today:"홈 메인",notices:"알림 전달 공지사항",schedule:"캘린더 달력 개인일정",school:"시간표 급식 점심 반",purchases:"BOM 부품 구매 신청",anon:"익명게시판 건의 질문 요청",projects:"공유 게시판 팀 관리",contest:"경진대회 공모전 접수",cert:"기능사 시험 자격증",company:"기업 직무체험 취업",photos:"사진 앨범 갤러리",careerNotion:"노션 연결 포트폴리오",portfolio:"포트폴리오 활동 기록",roster:"학생 명단 추가 수정",me:"설정 내 정보"};
+  const aliases={today:"홈 메인",notices:"알림 전달 공지사항",schedule:"캘린더 달력 개인일정",school:"시간표 급식 점심 반",purchases:"BOM 부품 구매 신청",anon:"익명게시판 건의 질문 요청",projects:"공유 게시판 팀 관리",contest:"경진대회 공모전 접수",cert:"기능사 시험 자격증",market:'기업 직무체험 현장 사진 영상 면접',company:"기업 직무체험 취업",photos:"사진 앨범 갤러리",careerNotion:"노션 연결 포트폴리오",portfolio:"포트폴리오 활동 기록",roster:"학생 명단 추가 수정",me:"설정 내 정보"};
   tabsFor().forEach(([route,title])=>put("메뉴",title,"메뉴 바로가기",route,"",aliases[route]));
-  [['school','시간표·급식','일정'],['anon','익명게시판','공지·소통'],['purchases','구매요청','프로젝트'],['equipment','실습기자재','프로젝트'],['cert','자격증','대회·자격증'],['careerNotion','노션 포트폴리오','진로'],['portfolio','활동 기록','진로 → 노션 포트폴리오'],['intro','자기소개서','진로 → 노션 포트폴리오'],['photos','사진첩','자료실'],['me',T()?'연동·계정 설정':'내 정보','설정']].filter(([route])=>routeAllowed(route)).forEach(([route,title,detail])=>put('메뉴',title,detail,route,'',aliases[route]||''));
+  [['school','시간표·급식','일정'],['anon','익명게시판','공지·소통'],['purchases','구매요청','프로젝트'],['equipment','실습기자재','프로젝트'],['cert','자격증','대회·자격증'],['market','잡마켓 기업','진로'],['careerNotion','노션 포트폴리오','진로'],['portfolio','활동 기록','진로 → 노션 포트폴리오'],['intro','자기소개서','진로 → 노션 포트폴리오'],['photos','사진첩','자료실'],['me',T()?'연동·계정 설정':'내 정보','설정']].filter(([route])=>routeAllowed(route)).forEach(([route,title,detail])=>put('메뉴',title,detail,route,'',aliases[route]||''));
   if(T())put('메뉴','학생 명단','교사 관리 → 학생 명단','roster','');
   if(tabsFor().some(([k])=>k==="learner"))LEARNER_TABS.forEach(([route,title])=>put("메뉴",title,"학습근로자",route,""));
   put("메뉴","방과후 시간표","일정 → 방과후 시간표","after");
@@ -1907,7 +1936,7 @@ function resetAccountMedia(){
  pcSession=null;pcList=null;pcListTicket++;photoBoxPicked.clear();boxGroup="filed";
  const inbox=$("#helpDesk");if(inbox)inbox.remove();
  appHistoryEntries.clear();appHistoryCurrent=null;resetActivityFeed();
- accountMediaEpoch++;careerNotionDepartment=true;careerNotionSelected='';notionResumePending=false;careerNotionReset();selectPtechSchool('tukorea');
+ accountMediaEpoch++;marketPick='';marketFilter='체험 기업';marketGuide=null;careerNotionDepartment=true;careerNotionSelected='';notionResumePending=false;careerNotionReset();selectPtechSchool('tukorea');
  [fileImageObserver,noticeObserver,inlineVideoObserver,photoObserver].forEach(o=>{if(o)o.disconnect();});
  document.querySelectorAll("video").forEach(v=>{v.pause();v.removeAttribute("src");v.load();});
  inlineVideos.forEach(u=>URL.revokeObjectURL(u));inlineVideos.clear();inlineVideoLoading.clear();
@@ -3586,7 +3615,7 @@ function noticeCard(n){
 }
  
 const featureHistory=[
- ["2026-12-31",[
+ ["2026-12-31",[["잡마켓 기업","진로에서 기업별 제품과 면접 질문, 직무체험 사진과 영상을 확인하세요."],
   ["오늘의 상식 퀴즈 · 내 풀이 기록","학습실 → 미니게임에서 상·중·하 새 문제를 두 개씩 풀어 보세요. 학생 계정으로 6문제를 마치고 결과를 보면 날짜별 점수, 내 답과 해설이 남아요. 오답 연습은 점수에 포함되지 않아요."]
  ]],
  ["2026-12-29",[
@@ -3754,6 +3783,117 @@ function vTrainingDetails(){
  
 let companySub='info',companySelected='';
 const INTRO_FIELDS={jobInterest:['관심 직무','기업에서 관심 있는 부서·직무나 기술 분야를 적어 주세요.'],headline:['나를 소개하는 한 문장','내 특징과 관심 직무를 한 문장으로 적어 주세요.'],motivation:['관심을 갖게 된 이유','이 직무에 관심을 갖게 된 실제 경험을 적어 주세요.'],strength:['나의 강점과 근거','강점을 보여 주는 행동, 상황, 결과를 적어 주세요.'],experience:['프로젝트 및 실습 경험','활동명, 나의 역할, 사용 도구, 어려움과 해결 과정, 결과를 구분해 적어 주세요.'],skills:['배운 기술과 자격증','직접 해 본 기술과 취득·준비 중인 자격증을 구분해 주세요.'],teamSafety:['협업 및 안전 태도','약속 준수, 협업, 문제 보고, 보호구 착용 등의 경험을 적어 주세요.'],goals:['직무체험에서 배우고 싶은 것','알아보고 싶은 업무와 기업에 묻고 싶은 질문을 적어 주세요.'],portfolio:['포트폴리오 링크','기업에 보여 줄 수 있는 노션·Drive 작업물 링크를 넣어 주세요.'],schoolGrade:['학교·학과·학년','예: 경기항공고 로봇자동화과 2학년'],course:['참여 예정 과정','담당교사에게 안내받은 과정명. 아직 모르겠으면 미정'],skillIndependent:['혼자 가능한 도구·작업','직접 해 본 것만 적으세요. 없으면 없음'],skillGuided:['시범 후 가능한 도구·작업','예: 교사 시범 후 기본 PLC 입출력 배선'],skillNew:['아직 경험 없는 도구·작업','처음이라 기업에서 배우고 싶은 작업'],commute:['통근 방법·시간과 기숙사','예: 버스 약 40분, 기숙사 불필요. 상세 주소는 쓰지 마세요.'],availability:['참여 가능한 일정','가능한 날짜·시간, 학교와 조정할 사항. 미정이면 미정']};
+ 
+let marketPick='',marketFilter='체험 기업',marketGuide=null;
+function vMarket(){
+ return '<div id="jobMarket" aria-label="잡마켓 기업 소개"><p class="ev-s" role="status">기업 소개를 불러오는 중…</p></div>';
+}
+function mountMarket(){
+ const box=$('#jobMarket'),epoch=accountMediaEpoch;
+ if(!box||!routeAllowed('market'))return;
+ const alive=()=>box.isConnected&&epoch===accountMediaEpoch&&tab==='market';
+ const read=async page=>{const result=await call('marketRead',{page});if(!alive())throw Error('닫힘');return result;};
+ const image=b=>'data:image/webp;base64,'+b;
+ const tag=s=>s==='확정'?'도제 참여 확정':s==='대기'?'도제 참여 대기':'체험 기록';
+ function view(data){
+  const {events,rows}=data;
+  const filters=['체험 기업','확정','대기','전체'];
+  const match=(r,f)=>f==='전체'||(f==='체험 기업'?r[5].length>0:r[1]===f);
+  box.innerHTML='<section class="mk-head"><h2>잡마켓 기업</h2><b>1월 13일(수) · 2학년</b></section>'+
+   '<div class="row mk-filters">'+filters.map(f=>'<button class="chipbtn" data-mk-filter="'+f+'">'+(f==='전체'||f==='체험 기업'?f:'참여 '+f)+' '+rows.filter(r=>match(r,f)).length+'</button>').join('')+'</div>'+
+   '<div class="mk-grid" role="group" aria-label="기업 선택">'+rows.map(([name,status,product, , ,keys],i)=>
+    '<button class="panel mk-tile" data-mk-pick="'+i+'" aria-controls="mkCurrent"><span aria-hidden="true" class="mk-cover" '+(keys.length?'data-mk-cover="'+keys[0]+'"':'')+'><span>'+esc(name[0])+'</span></span>'+
+    '<span class="mk-copy"><strong>'+esc(name.includes('에이펄스')?'에이펄스':name)+'</strong><small>'+esc(product)+'</small></span></button>').join('')+'</div>'+
+    '<div id="mkCurrent"></div><p class="ev-s mk-note">12월 31일 기준 도제 참여 현황입니다. 면접 참석 기업과 모집 인원은 별도 안내를 확인하세요.</p>';
+  const picks=Array.from(box.querySelectorAll('[data-mk-pick]'));
+  function select(row){
+   marketPick=row[0];
+   picks.forEach((b,i)=>b.setAttribute('aria-pressed',String(rows[i]===row)));
+   detail(row,events);syncShareAddress();
+  }
+  function filter(f){
+   marketFilter=f;
+   box.querySelectorAll('[data-mk-filter]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.mkFilter===f)));
+   picks.forEach((t,i)=>t.hidden=!match(rows[i],f));
+   const row=rows.find(r=>r[0]===marketPick&&match(r,f))||rows.find(r=>match(r,f));
+   if(marketPick!==row[0]||!box.querySelector('.mk-info'))select(row);else syncShareAddress();
+  }
+  box.querySelectorAll('[data-mk-filter]').forEach(b=>b.onclick=()=>filter(b.dataset.mkFilter));
+  picks.forEach((b,i)=>b.onclick=()=>{if(marketPick!==rows[i][0])select(rows[i]);});
+  filter(marketFilter);
+  read('cover').then(covers=>{
+   box.querySelectorAll('[data-mk-cover]').forEach(el=>{
+    const pic=covers[el.dataset.mkCover];if(pic)el.innerHTML='<img src="'+image(pic)+'" alt="">';
+   });
+  }).catch(()=>{   });
+ }
+ function detail([name,status,product,focus,question,keys,lesson,description],events){
+  const old=visitLessons.find(c=>c.key===lesson);
+  const info=(D.companyInfo||[]).find(c=>c.name&&c.name.replace(/주식회사|㈜|\(주\)|\s/g,'')===name);
+  box.querySelector('#mkCurrent').innerHTML='<div class="row mk-top" aria-live="polite"><h2>'+esc(name)+'</h2><span class="mk-state" data-status="'+status+'">'+tag(status)+'</span><span class="mk-lead">'+esc(product)+'</span></div>'+
+   '<div class="mk-detail '+(keys.length?'':'mk-text')+'">'+(keys.length?'<section class="panel pad mk-media"><div class="row">'+keys.map(k=>'<button class="chipbtn" data-mk-event="'+k+'">'+esc(events[k][0])+'</button>').join('')+'</div><div data-mk-gallery></div></section>':'')+
+   '<section class="panel pad mk-info"><h3>어떤 일을 하나요?</h3><p>'+esc(old?old.product:description)+'</p>'+
+   '<h3>'+(keys.length?'현장과 실습을 연결해 보기':'전공과 연결해 보기')+'</h3><p>'+esc(focus)+'</p>'+
+   '<div class="mk-ask"><b>면접에서 물어본다면</b><p>'+esc(question)+'</p></div>'+
+   (old?'<details><summary>직무와 전공 기초</summary><p>'+esc(old.job)+'</p><p>'+esc(old.concept)+'</p></details>':'')+
+   (info?'<button type="button" class="btn" data-mk-profile>기업 안내에서 근무 여건 보기</button>':'')+'</section></div>';
+  if(info)box.querySelector('[data-mk-profile]').onclick=()=>{pushNav();companySelected=info.id;companySub='info';go('company');};
+  const target=box.querySelector('[data-mk-gallery]');
+  function choose(k){
+   box.querySelectorAll('[data-mk-event]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mkEvent===k)));
+   gallery(target,k,events[k]);
+  }
+  box.querySelectorAll('[data-mk-event]').forEach(b=>b.onclick=()=>choose(b.dataset.mkEvent));
+  if(keys.length)choose(keys[0]);
+ }
+ function gallery(target,key,[date,label,total,video,article]){
+  target.innerHTML='<h3>'+esc(label)+(video?' <span class="mk-state">영상 포함</span>':'')+'</h3>'+
+   '<div class="mk-stage" aria-live="polite"><div data-mk-image></div></div>'+
+   '<div class="mk-bar"><button class="btn" data-mk-prev>‹ 이전</button><b data-mk-index></b><button class="btn" data-mk-next>다음 ›</button></div>'+
+   '<div class="mk-strip"></div>'+
+   (video?'<div class="row mk-film"><button class="btn pri" data-mk-film>현장 영상 재생</button><a class="btn sm" href="https:\/\/www.youtube.com/shorts/'+video+'" target="_blank" rel="noopener noreferrer">유튜브 ↗</a><a class="btn sm" href="https:\/\/www.goegm.kr/gahs-h/na/ntt/selectNttInfo.do?mi=6573&amp;bbsId=4618&amp;nttSn='+article+'" target="_blank" rel="noopener noreferrer">학교 소식 ↗</a></div><div data-mk-video></div>':'');
+  const slot=target.querySelector('[data-mk-image]'),strip=target.querySelector('.mk-strip'),film=target.querySelector('[data-mk-film]');
+  if(film)film.onclick=()=>{
+   const wrap=target.querySelector('[data-mk-video]'),open=!wrap.firstChild;
+   wrap.innerHTML=open?youtubeEmbedsHtml('https:\/\/www.youtube.com/shorts/'+video):'';
+   film.textContent=open?'영상 닫기':'현장 영상 재생';
+   if(open)wrap.scrollIntoView({block:'nearest'});
+  };
+  let pos=0,ticket=0,page=-1,pics=[],x=0,y=0;
+  async function show(i){
+   pos=(i+total)%total;
+   const n=++ticket,group=Math.floor(pos/6);
+   target.querySelector('[data-mk-index]').textContent=(pos+1)+' / '+total;
+   if(group!==page){
+    strip.replaceChildren();slot.textContent='사진을 불러오는 중…';
+    try{
+     const result=await read(key+'-'+group);
+     if(ticket!==n||!slot.isConnected)return;
+     if(!Array.isArray(result)||result.length!==Math.min(6,total-group*6))throw Error('사진 확인');
+     pics=result;page=group;
+    }catch(e){
+     if(ticket!==n||!slot.isConnected)return;
+     slot.innerHTML='<button class="btn">사진 다시 불러오기</button>';slot.firstChild.onclick=()=>show(pos);return;
+    }
+   }
+   slot.innerHTML='<img alt="'+esc(label)+' 사진 '+(pos+1)+'" src="'+image(pics[pos%6])+'">';
+   if(!strip.childElementCount){
+    strip.innerHTML=pics.map((b,j)=>'<button aria-label="'+(group*6+j+1)+'번 사진"><img alt="" src="'+image(b)+'"></button>').join('');
+    Array.from(strip.children).forEach((b,j)=>b.onclick=()=>show(group*6+j));
+   }
+   Array.from(strip.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===pos%6)));
+  }
+  target.querySelector('[data-mk-prev]').onclick=()=>show(pos-1);
+  target.querySelector('[data-mk-next]').onclick=()=>show(pos+1);
+  slot.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;};
+  slot.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-y))show(pos+(dx<0?1:-1));};
+  show(0);
+ }
+ if(marketGuide){view(marketGuide);return;}
+ read('guide').then(data=>{if(alive()){marketGuide=data;view(data);}}).catch(()=>{if(!alive())return;box.innerHTML='<p>기업 소개를 불러오지 못했습니다.</p><button class="btn">다시 불러오기</button>';box.querySelector('button').onclick=mountMarket;});
+}
+
+
 function vCompany(){
  const r=D.companyResources||{};
  const head=extraHead('기업 안내','기업의 직무·근무 여건과 체험 정보를 확인합니다.',T()?'<div class="row"><button class="btn" data-company-setup>시트 연결</button>'+(r.sheetUrl?'<a class="btn" href="'+esc(r.sheetUrl)+'" target="_blank" rel="noopener">관리 시트 열기 ↗</a>':'')+'<button class="btn pri" data-co-new>+ 기업</button></div>':'');
@@ -3761,6 +3901,7 @@ function vCompany(){
  let h=head+(D.companySourceError?'<div class="banner">기업정보 시트를 읽지 못했습니다: '+esc(D.companySourceError)+'</div>':'');
  if(T()&&r.sheetUrl)h+='<div class="row" style="margin-bottom:12px"><button class="btn sm" data-company-seed>기존 기업 목록 가져오기</button><button class="btn sm ghost" data-company-refresh>시트 새로 읽기</button><span class="ev-s">관리 시트의 학생공개 1인 내용만 학생에게 표시됩니다.</span></div>';
  if(c)return h+vCompanyDetail(c);
+ if(routeAllowed('market'))h+='<button class="btn pri" style="margin-bottom:12px" data-nav-route="market">잡마켓 기업과 직무체험 사진 보기 ›</button>';
  const list=(D.companyInfo||[]).slice().sort((a,b)=>(b.learners-a.learners)||a.name.localeCompare(b.name,'ko'));
  return h+(list.length?'<div class="grid2">'+list.map(c=>'<section class="panel pad"><div class="row">'+(c.industry?'<span class="chip">'+esc(c.industry)+'</span>':'')+(c.learners?'<span class="chip ok">학습근로자 '+c.learners+'명</span>':'')+(T()&&!c.open?'<span class="chip bad">학생 비공개</span>':'')+'</div><h3>'+esc(c.name)+'</h3><p class="ev-s">'+esc(c.address||'근무지 안내 준비 중')+'</p><div class="body">'+esc((c.intro||c.jobs||'').slice(0,200))+'</div><button class="btn pri" data-company-open="'+esc(c.id)+'">기업 자세히 보기</button></section>').join('')+'</div>':emptyBox('등록된 기업이 없습니다','기업 회신을 받아 관리 시트에 입력해 주세요.'));
 }
@@ -5491,11 +5632,12 @@ function render(){
   if(mounted&&mounted.dataset.route===tab&&mounted.dataset.owner===String(accountMediaEpoch)){syncShareAddress();finishNav();return;}
   const visiblePtech=$('#ptechVisual');
   if(tab==='ptech'&&canReadPtechGuide()&&visiblePtech&&visiblePtech.dataset.ticket===String(ptechTicket)&&Boolean(A())===Boolean($('[data-ptech-visual-upload]'))){syncShareAddress();finishNav();return;}
-  $("#main").innerHTML = navigationBar()+(String(tab).startsWith("play-")?vMatch:({play:vPlay,helpdesk:vHelpDesk,today:vToday, notices:vNotices, schedule:vSchedule, requests:vRequests, anon:vAnon, training:vTraining, journal:vTrainingJournal, purchases:()=>vPurchases()+noticeCategorySection("준비물·구매"), ojtcalendar:vOjtCalendar, roster:vRosterSub, register:vRegisterSub, attendance:vAttendance, units:vUnits, portfolio:vCareerPortfolio,intro:vCareerPortfolio,study:vStudyRoom,tools:vEducationTools, board:vProjectHub, projects:vProjectHub, materials:vMaterialsSub, photos:vPhotos, equipment:vEquipment, contest:vContestTop, cert:vCertTop, company:vCompany,careerNotion:vCareerNotion,ptech:vPtechGuide, school:vSchool, me:vMe}[tab] || vToday))();
+  $("#main").innerHTML = navigationBar()+(String(tab).startsWith("play-")?vMatch:({play:vPlay,helpdesk:vHelpDesk,today:vToday, notices:vNotices, schedule:vSchedule, requests:vRequests, anon:vAnon, training:vTraining, journal:vTrainingJournal, purchases:()=>vPurchases()+noticeCategorySection("준비물·구매"), ojtcalendar:vOjtCalendar, roster:vRosterSub, register:vRegisterSub, attendance:vAttendance, units:vUnits, portfolio:vCareerPortfolio,intro:vCareerPortfolio,study:vStudyRoom,tools:vEducationTools, board:vProjectHub, projects:vProjectHub, materials:vMaterialsSub, photos:vPhotos, equipment:vEquipment, contest:vContestTop, cert:vCertTop, company:vCompany,market:vMarket,careerNotion:vCareerNotion,ptech:vPtechGuide, school:vSchool, me:vMe}[tab] || vToday))();
   const activeArea=$('#gameArea')||$('#helpDesk');
   if(activeArea){activeArea.dataset.route=tab;activeArea.dataset.owner=String(accountMediaEpoch);if(tab==='helpdesk')mountHelpDesk();else mountMatch(activeArea,tab.slice(5));}
   if(tab==='play')mountClassGame();
   if(tab==='study')mountSnack();
+  if(tab==='market')mountMarket();
 
   if (D.loginDisabled) $("#main").insertAdjacentHTML("afterbegin", `<div class="banner" role="status">${D.localTest ? "PC 테스트 · 입력한 자료는 이 컴퓨터에만 저장됩니다. 실제 구글시트에는 반영되지 않습니다." : "로그인 없는 테스트 모드 · 주소를 아는 사람은 학생 기록 조회와 작성·관리를 할 수 있습니다."}</div>`);
   if(isGuest())document.querySelectorAll('[data-board-new],[data-cert-new],[data-contest-new],[data-cert-post-new],#boardCommentForm').forEach(e=>e.remove());
