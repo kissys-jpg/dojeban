@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="23a081b">
+<meta name="dj-build" content="4920dd0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -714,6 +714,7 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 .mk-strip button[aria-pressed=true]{border-color:#d95513}
 .mk-strip img{border-radius:4px}.mk-film{margin-top:14px}
 @media(max-width:720px){.mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.mk-detail{grid-template-columns:minmax(0,1fr)}.mk-grid .mk-tile{gap:6px;padding:5px;min-height:41px}.mk-top{gap:6px;margin-top:14px}.mk-filters{gap:4px;margin:8px 0}.mk-filters button{font-size:12px;padding:7px 5px}.mk-filters{flex-wrap:wrap}.mk-copy strong{font-size:14px}.mk-copy small{display:none}.mk-detail>.panel{padding:12px}.mk-cover{width:30px;height:30px}.mk-bar{gap:5px}.mk-head b{font-size:12px}.mk-lead{flex-basis:100%}}
+.mk-head>b{background:#203e82!important;color:#fff!important;padding:7px 11px;border-radius:10px}.mk-part{display:block;font-style:normal;font-size:12px;font-weight:700;color:#516081;line-height:1.6}.mk-part[data-state="확정"]{color:#214ab0}.mk-part[data-state="미정"]{color:#984621}.mk-state[data-status="미정"]{background:#fff1e2;color:#924316}
 </style>
 </head>
 <body>
@@ -4008,16 +4009,16 @@ function mountMarket(){
  const alive=()=>box.isConnected&&epoch===accountMediaEpoch&&tab==='market';
  const read=async page=>{const result=await call('marketRead',{page});if(!alive())throw Error('닫힘');return result;};
  const image=b=>'data:image/webp;base64,'+b;
- const tag=s=>s==='확정'?'도제 참여 확정':s==='대기'?'도제 참여 대기':'체험 기록';
+ const tag=s=>s==='확정'?'도제 참여 확정':s==='대기'?'도제 참여 대기':s==='미정'?'도제 참여 미정':'체험 기록';
  function view(data){
   const {events,rows}=data;
-  const filters=['체험 기업','확정','대기','전체'];
-  const match=(r,f)=>f==='전체'||(f==='체험 기업'?r[5].length>0:r[1]===f);
-  box.innerHTML='<section class="mk-head"><h2>잡마켓 기업</h2><b>1월 13일(수) · 2학년</b></section>'+
+  const filters=['체험 기업','확정','대기','미정','전체'];
+  const match=(r,f)=>f==='전체'||(f==='체험 기업'?(r[5].length>0||r[0]==='이츠온'):r[1]===f);
+  box.innerHTML='<section class="mk-head"><h2>잡마켓 기업</h2><b>1월 13일(수) · 교내 잡마켓</b></section>'+
    '<div class="row mk-filters">'+filters.map(f=>'<button class="chipbtn" data-mk-filter="'+f+'">'+(f==='전체'||f==='체험 기업'?f:'참여 '+f)+' '+rows.filter(r=>match(r,f)).length+'</button>').join('')+'</div>'+
    '<div class="mk-grid" role="group" aria-label="기업 선택">'+rows.map(([name,status,product, , ,keys],i)=>
     '<button class="panel mk-tile" data-mk-pick="'+i+'" aria-controls="mkCurrent"><span aria-hidden="true" class="mk-cover" '+(keys.length?'data-mk-cover="'+keys[0]+'"':'')+'><span>'+esc(name[0])+'</span></span>'+
-    '<span class="mk-copy"><strong>'+esc(name)+'</strong><small>'+esc(product)+'</small></span></button>').join('')+'</div>'+
+    '<span class="mk-copy"><strong>'+esc(name)+'</strong><em class="mk-part" data-state="'+esc(status)+'">'+esc(status)+'</em><small>'+esc(product)+'</small></span></button>').join('')+'</div>'+
     '<div id="mkCurrent"></div><p class="ev-s mk-note">12월 31일 기준 도제 참여 현황입니다. 면접 참석 기업과 모집 인원은 별도 안내를 확인하세요.</p>';
   const picks=Array.from(box.querySelectorAll('[data-mk-pick]'));
   function select(row){
