@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="cb3a2d3">
+<meta name="dj-build" content="a9b2c23">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1417,6 +1417,9 @@ function go(k,options={}){
  tab=k;navAnchor='';lsSet('dj.tab',k);reqOpen=null;anonOpen=null;render();scrollTo({top:0});
 }
 $('#main').addEventListener('click',e=>{
+ if(e.target.closest('a[data-market-notice]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){
+  e.preventDefault();e.stopImmediatePropagation();if(routeAllowed('market'))navRoute('market');return;
+ }
  const b=e.target.closest('button');if(!b)return;const x=b.dataset;
  if(x.navBack!==undefined){e.stopImmediatePropagation();return backNav();}
  if(x.navRoute){e.stopImmediatePropagation();return navRoute(x.navRoute);}
@@ -3126,13 +3129,21 @@ let noticeFilter='all',noticeQuery='',noticeOpen=null;
 const noticeImages=new Map(),noticeImagesPending=new Map();let noticeObserver=null;
 const noticeRelationAvailable=n=>n.relation&&(n.relation.startsWith('cert:')||(n.relation.startsWith('project:')&&(D.projects||[]).some(p=>'project:'+p.id===n.relation))||(n.relation.startsWith('contest:')&&(D.boardPosts||[]).some(p=>'contest:'+p.id===n.relation)));
 function introNoticeBody(n){return (n.links||[]).some(link=>/#intro$/.test(link))?'양식을 내려받아 작성한 파일을 제출하세요. 제출 목록에서 로그인한 학생과 선생님이 HTML로 확인할 수 있습니다.':n.body;}
+const NOTICE_MARKET_URL='https:\/\/kissys-jpg.github.io/dojeban/#page/market';
+function noticeHasMarket(n){
+ return (n.links||[]).includes(NOTICE_MARKET_URL)&&String(n.body||'').split(/\r?\n/).some(s=>s.trim()===NOTICE_MARKET_URL);
+}
+function noticeMarketLink(){
+ return '<a data-market-notice href="'+NOTICE_MARKET_URL+'" style="color:var(--link,#125da8);text-decoration:underline;overflow-wrap:anywhere;font-weight:700">'+NOTICE_MARKET_URL+'</a>';
+}
 function noticeExtras(n){
+ const links=(n.links||[]).filter(link=>link!==NOTICE_MARKET_URL||(!noticeHasMarket(n)&&routeAllowed('market')));
  const archive=n.submission==="explore"&&T();
  const files=n.files||[],images=files.filter(f=>/^image\/(png|jpeg|gif|webp|heic)$/.test(f.mime));
  return '<div class="row" style="margin:8px 0"><span class="chip">'+esc(n.category||'일반 안내')+'</span>'+(n.subject?'<span class="ev-s">'+esc(n.subject)+'</span>':'')+(noticeRelationAvailable(n)?'<button class="btn sm ghost" data-notice-related="'+esc(n.id)+'">'+esc(n.relationLabel)+'에서 보기</button>':n.relationLabel?'<span class="ev-s">'+esc(n.relationLabel)+'</span>':'')+'</div>'
  +(n.eventDate?'<div class="row" style="margin:8px 0"><span class="ev-s">일정 '+esc(n.eventDate)+(n.eventEnd&&n.eventEnd!==n.eventDate?' ~ '+esc(n.eventEnd):'')+(n.place?' · '+esc(n.place):'')+'</span><button class="btn sm" data-notice-calendar="'+esc(n.id)+'">달력 보기</button></div>':'')
  +(images.length?'<div class="notice-gallery">'+images.map(f=>'<button type="button" class="notice-photo" data-notice-photo="'+esc(f.id)+'" aria-label="'+esc(f.name)+' 크게 보기"><img data-notice-img="'+esc(f.id)+'" alt="'+esc(f.name)+'" hidden><span class="ev-s" data-notice-img-status>사진 불러오는 중…</span></button>').join('')+'</div>':'')
-  +((n.links||[]).length?'<div class="row" style="margin:10px 0">'+n.links.map((link,i)=>/#intro$/.test(link)?'<button class="btn pri" data-intro-entry>자기소개서 파일 제출</button>':'<a class="btn sm" href="'+esc(safeUrl(link))+'" target="_blank" rel="noopener noreferrer">관련 링크 '+(i+1)+' ↗</a>').join('')+'</div>':'')
+  +(links.length?'<div class="row" style="margin:10px 0">'+links.map((link,i)=>/#intro$/.test(link)?'<button class="btn pri" data-intro-entry>자기소개서 파일 제출</button>':'<a class="btn sm" href="'+esc(safeUrl(link))+'" target="_blank" rel="noopener noreferrer">관련 링크 '+(i+1)+' ↗</a>').join('')+'</div>':'')
  +(files.length?(archive?'<details class="nt-section"><summary>교사용 · 기존 첨부 자료</summary>':'')+'<div class="notice-attachments">'+files.map(f=>'<div class="row"><span style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(f.name)+' <span class="ev-s">'+fmtSize(f.size)+'</span></span><button class="btn sm" data-notice-file="'+esc(f.id)+'">원본 받기</button>' + documentPreviewButton(f,'notice') + '</div>').join('')+'</div>'+(archive?'</details>':''):'');
 }
 function relatedNotices(relation,label){
@@ -3157,6 +3168,13 @@ function noticeRelatedOptions(n){
  const opts=[['','연결 안 함']].concat((D.projects||[]).map(p=>['project:'+p.id,'프로젝트 · '+p.team+' · '+p.product]),(D.certifications||[]).map(c=>['cert:'+c.id,'자격증 · '+c.name]),(D.boardPosts||[]).filter(p=>p.category==='대회').map(p=>['contest:'+p.id,'대회 · '+(p.subject||p.title)]));
  if(n.relation&&!opts.some(([k])=>k===n.relation))opts.push([n.relation,n.relationLabel||'기존 연결']);return opts;
 }
+function noticeFamilyFields(fd){
+ const {homeTitle,homeSummary,...fields}=fd;
+ const title=(homeTitle||'').trim(),summary=(homeSummary||'').trim();
+ if(!title&&!summary)return fields;
+ if(!title||!summary)throw Error('학부모용 제목과 안내를 모두 입력해 주세요.');
+ return {...fields,familyNotice:{title,summary}};
+}
 function noticeDlg(n={}){
  const files=(n.files||[]).map(f=>'<label class="check"><input type="checkbox" name="keepNoticeFile" value="'+esc(f.id)+'" checked> '+esc(f.name)+' 유지</label>').join('');
  openDlg(n.id?'공지·전달 자료 수정':'공지·전달 자료 올리기',
@@ -3168,12 +3186,14 @@ function noticeDlg(n={}){
  +'<div class="ev-s">기업 탐색은 접수를 받지 않고 기존 직무체험 안내·활동지·퀴즈 PDF 3종을 교사 화면에만 표시합니다. 일반 접수는 확인 기한과 별개로 접수 마감을 선택해야 끝납니다.</div>'
  +embedPickerHtml(n)
  +area('참가자 동의 받기 (선택 · 쓰면 공지 맨 위에 동의 버튼이 생김)','consent',n.consent||'',1500).replace('<textarea ','<textarea placeholder="예: 대회 발표 영상(학생 얼굴·목소리 포함)을 알림판·유튜브(일부 공개)에 게시하는 데 동의합니까?" ')
+ +'<details><summary>학부모 알림판에 함께 안내</summary><p class="ev-s">학부모용 제목과 안내를 모두 입력하면 함께 게시합니다. 학생용 원문과 링크, 첨부파일은 보내지 않습니다. 기존 공지를 수정할 때 두 칸을 비우면 이전 가정 안내가 내려갈 수 있습니다.</p>'
+ +field('학부모용 제목','homeTitle','','text','maxlength="80"')+field('학부모용 안내','homeSummary','','text','maxlength="400" placeholder="일정과 가정에서 함께 확인할 내용만 입력하세요"')+'</details>'
  +area('관련 링크 (한 줄에 하나, 최대 8개)','linksText',(n.links||[]).join('\n'),8000)+'<button type="button" class="btn sm ghost" data-notice-extract-links>본문에서 링크 가져오기</button>'
  +'<details '+(n.eventDate?'open':'')+'><summary>일정 달력에도 표시하기</summary><p class="ev-s">행사·시험·제출일 등 날짜가 확실한 경우 입력하세요. 같은 공지가 달력에 연결되며 중복 글은 만들지 않습니다.</p><div class="fgrid">'+field('일정 시작일','eventDate',n.eventDate||'','date')+field('일정 종료일 (여러 날)','eventEnd',n.eventEnd||'','date')+'</div>'+field('장소','place',n.place||'','text','maxlength="150"')+'</details>'
  +filePicker(10,'사진·도면·문제·엑셀 등')+files
  +'<div class="fgrid">'+field('확인 기한 (선택)','due',n.due||'','date','id="f-due"')+'<label class="check"><input type="checkbox" name="pinned" id="f-pinned" '+(noticeImportant(n)?'disabled':noticePinned(n)?'checked':'')+'> 맨 위에 고정 (기한·일정 종료 시 해제)</label></div>'
  +(n.id?(noticeImportant(n)?'<p class="ev-s">'+importantBadge(n)+' · 기간 변경과 해제는 공지의 중요 관리에서 하세요.</p>':''):field('중요 공지로 상단에 표시할 마지막 날 (선택)','importantUntil','','date','min="'+TODAY+'"')),
- '저장',async fd=>{try{const uploads=await readDraftUploads(),keepFiles=[...form.querySelectorAll('[name="keepNoticeFile"]:checked')].map(x=>x.value),links=fd.linksText.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);const embeds=[...form.querySelectorAll('[name="embedBoard"]:checked')].map(x=>({type:'board',id:x.value})).concat([...form.querySelectorAll('[name="embedAlbum"]:checked')].map(x=>({type:'album',id:x.value,name:x.dataset.name||''})));const r=await callRaw('saveNotice',{id:n.id,...fd,links,keepFiles,uploads,embeds},null,true);if(r.load)setData(r.load);else await reload();toast('공지와 전달 자료를 저장했습니다');return true;}catch(e){toast(e.message);return false;}});
+ '저장',async fd=>{try{const fields=noticeFamilyFields(fd),uploads=await readDraftUploads(),keepFiles=[...form.querySelectorAll('[name="keepNoticeFile"]:checked')].map(x=>x.value),links=fd.linksText.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);const embeds=[...form.querySelectorAll('[name="embedBoard"]:checked')].map(x=>({type:'board',id:x.value})).concat([...form.querySelectorAll('[name="embedAlbum"]:checked')].map(x=>({type:'album',id:x.value,name:x.dataset.name||''})));const r=await callRaw('saveNotice',{id:n.id,...fields,links,keepFiles,uploads,embeds},null,true);if(r.load)setData(r.load);else await reload();toast(({ok:'공지 저장 · 학부모 알림판 반영',pending:'공지 저장 · 학부모 동기화 대기',review:'공지 저장 · 학부모 안내 확인 필요'})[r.familyDelivery]||(fields.familyNotice?'공지 저장 · 학부모 반영 미확인':'공지와 전달 자료를 저장했습니다'));return true;}catch(e){toast(e.message);return false;}});
  const preview=form.querySelector('.notice-head-preview');
  const updateTitle=()=>{preview.textContent=noticeHeadline({target:form.elements.target.value,title:form.elements.title.value||'공지 제목'});};
  form.elements.target.addEventListener('change',updateTitle);form.elements.title.addEventListener('input',updateTitle);updateTitle();
@@ -3655,7 +3675,7 @@ function noticeGuide(n){
  const {lead,parts}=noticeParts(text);
  const feed=visitFeed(n,lead,parts);
  if(feed&&noticeOpen===n.id)return feed;
- if(parts.length>=2){
+ if(parts.length>=2&&!noticeHasMarket(n)){
   const blocks=parts.map(p=>{
    const count=p.lines.filter(l=>/^\s*□/.test(l)).length;
    let heading=esc(p.label);
@@ -3663,6 +3683,10 @@ function noticeGuide(n){
    return '<details class="nt-section'+(p.day?' nt-date':'')+'"><summary>'+heading+(count?'<small>'+count+'개 항목</small>':'')+'</summary><div>'+p.lines.map(noticeLine).join("")+'</div></details>';
   }).join("");
   return '<div class="nt-guide">'+feed+(lead?'<div class="body">'+esc(lead)+'</div>':'')+blocks+'</div>';
+ }
+ if(noticeHasMarket(n)){
+  const linked=routeAllowed('market')?noticeMarketLink():'잡마켓 기업 정보는 학생 계정으로 로그인해 확인하세요.';
+  return '<div class="body">'+text.split(/\r?\n/).map(s=>s.trim()===NOTICE_MARKET_URL?linked:esc(s)).join('\n')+'</div>';
  }
  const body='<div class="body">'+esc(text)+'</div>';
  if(text.length<=230)return body;
@@ -3779,11 +3803,6 @@ async function noticeHistoryDlg(n){
   });
  }catch(err){box.textContent=err.message;}
 }
-function noticeMarketLink(n){
- const title=String(n.title||'').replace(/\s+/g,'');
- if(!title.includes('잡마켓')||!title.includes('면접특강')||!routeAllowed('market'))return '';
- return '<div style="margin:8px 0 12px"><button type="button" class="btn pri" data-nav-route="market">잡마켓 기업 정보 바로가기 ›</button></div>';
-}
 function noticeCard(n){
   let foot = "";
   if (T()){
@@ -3797,7 +3816,7 @@ function noticeCard(n){
       foot += `<div class="readers"><b>확인</b> ${seen.length ? seen.map(a => `${esc(a.name)} <span class="num">${esc(a.at.slice(5))}</span>`).join(" · ") : "없음"}<br><b>미확인</b> ${un.length ? esc(un.join(", ")) : "없음"}</div>`; }
   } else foot = isGuest()||!matches(n.target,myGroup()) ? "" : D.myAcks.includes(n.id) ? `<span class="ack-ok">✓ 확인함</span>` : `<div><button class="btn sm pri" data-ack="${esc(n.id)}">확인했어요</button></div>`;
   return `<article class="notice${noticeImportant(n)?' important':''}"><div class="row">${noticeImportant(n)?importantBadge(n):noticePinned(n) ? '<span class="chip pin">고정</span>' : noticeEnded(n)?'<span class="chip">종료된 안내</span>':""}<span class="meta">${esc(n.at)}${n.due ? ` · 기한 ${esc(fmtMD(n.due))}` : ""}</span></div>
-    ${noticeReadingHeading(n)}${shareButton("notice",n.id)}<h3><button class="notice-title" data-notice-open="${esc(n.id)}">${esc(noticeHeadline(n))}</button></h3>${noticeMarketLink(n)}${youtubeEmbedsHtml(n.body,n.links||[])}${videoCardsHtml(n.files||[],'notice')}${consentBoxHtml(n)}${noticeSubmitBar(n)}${noticeGuide(n)}${noticeEmbedsHtml(n)}${noticeExtras(n)}${foot}</article>`;
+    ${noticeReadingHeading(n)}${shareButton("notice",n.id)}<h3><button class="notice-title" data-notice-open="${esc(n.id)}">${esc(noticeHeadline(n))}</button></h3>${youtubeEmbedsHtml(n.body,n.links||[])}${videoCardsHtml(n.files||[],'notice')}${consentBoxHtml(n)}${noticeSubmitBar(n)}${noticeGuide(n)}${noticeEmbedsHtml(n)}${noticeExtras(n)}${foot}</article>`;
 }
  
 const featureHistory=[
