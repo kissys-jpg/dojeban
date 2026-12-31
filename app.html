@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="d0d2b5f">
+<meta name="dj-build" content="8b74799">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -715,6 +715,7 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 .feature-log{margin:0 0 12px}.feature-log>button{cursor:pointer;width:100%;text-align:left;padding:13px 16px;font:inherit;font-weight:750;color:var(--info);border:0;background:transparent}.feature-log>button:after{content:"＋";float:right}.feature-log>button[aria-expanded=true]:after{content:"−"}.feature-log>button span{font-size:12px;font-weight:500;color:var(--muted);margin-left:8px}.feature-log>div{max-height:58vh;overflow:auto;padding:0 16px}.feature-log section{padding:15px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:145px 1fr;gap:8px;word-break:keep-all}.feature-log time{color:var(--info);font-weight:700;font-size:14px}.feature-log dl{margin:0}.feature-log dt{font-weight:700}.feature-log dd{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.6}.feature-log dd+dt{margin-top:12px}
 @media(max-width:600px){.feature-log section{grid-template-columns:1fr}}
 .daily-feature.garden-feature{background:#12634e}.garden-feature svg{width:clamp(96px,29%,200px);flex-shrink:0}.garden-feature em{color:#e3f9e9}.garden-feature small{color:#ffe792}
+.rank-button{display:inline-flex;align-items:center;gap:6px;color:var(--ink);white-space:nowrap}.rank-button svg{color:#c75418}.rank-tools{display:flex;align-items:center;gap:8px;margin-top:12px}.rank-tools select{flex:1;min-width:0;max-width:100%;font-weight:700}.rank-tools button{flex:none}.rank-result{margin-top:14px;line-height:1.55}.rank-self,.rank-rows li{display:flex;align-items:center;gap:12px;padding:11px 12px;font-variant-numeric:tabular-nums}.rank-self{background:#153b56;color:white;border-radius:12px;justify-content:space-between;flex-wrap:wrap}.rank-rows{padding:0;list-style:none;margin:10px 0;max-height:43dvh;overflow:auto;overscroll-behavior:contain}.rank-rows li{border-bottom:1px solid var(--line);font-size:14px}.rank-rows li>b{min-width:2.5em}.rank-rows li:first-child>b{color:#ad4b10}.rank-rows li.is-me{background:#eaf5ff;color:#124169;border-radius:10px}.rank-rows strong{margin-left:auto;white-space:nowrap}.rank-none{padding:22px 8px;text-align:center}.rank-saved{margin:8px 0;font-size:13px;font-weight:700}.notice-head-preview{display:block;margin:6px 0 12px;overflow-wrap:anywhere;font-weight:700;color:var(--ink)}
 .garden-slot{margin-top:8px}.garden-slot iframe{width:100%;display:block;border:0;background:#edf5df;border-radius:16px;height:clamp(535px,81dvh,890px);margin-top:8px}.garden-slot .row{font-size:14px;color:var(--muted)}#gameArea:has(.garden-slot){width:100%;max-width:574px;min-width:0;margin:0 auto}@media(max-width:540px){#gameArea:has(.garden-slot){padding:8px;width:calc(100% + 12px);margin-inline:-6px}.garden-slot iframe{height:clamp(510px,78dvh,780px)}}
 .snack-corner{margin-top:6px;text-align:right}.snack-corner>button{cursor:pointer;border:0;background:none;width:44px;height:44px;vertical-align:middle}.snack-corner section{text-align:left;line-height:1.65;word-break:keep-all;border:2px solid var(--accent)}.snack-corner h3{margin:0}.snack-corner form{display:flex;flex-wrap:wrap;gap:8px}.snack-corner input{min-width:0;flex:1 1 90px;width:100%;font-size:16px}.snack-corner [role=status]:not(:empty){margin-top:8px;font-weight:650}
 .quiz-log{border-block:1px solid var(--line);padding:10px 0;max-height:45vh;overflow:auto}.quiz-log summary{cursor:pointer;font-weight:700;color:var(--info)}.quiz-log>.btn{width:100%;justify-content:space-between;display:flex;margin-top:6px}.quiz-log p,.quiz-save{font-size:14px;color:var(--muted)}.quiz-log .daily-note{font-size:14px}
@@ -985,7 +986,7 @@ function importantForm(n){
  const active=noticeImportant(n),last=noticeLastDay(n,false);
  const suggested=active?n.importantUntil:last&&last>=TODAY?last:'';
  openDlg(active?'중요 공지 관리':'중요 공지 설정',
-  '<p class="notice-priority-name">'+esc(n.title)+'</p>'+
+  '<p class="notice-priority-name">'+esc(noticeHeadline(n))+'</p>'+
   field('중요 표시 마지막 날','until',suggested,'date','id="important-end" required min="'+TODAY+'"')+
   '<p class="ev-s">선택한 날까지 오늘과 공지 맨 위에 표시합니다. 다음 날 자동 해제되며 확인 기한은 바뀌지 않습니다.</p>'+
   (noticePinned(n)?'<p class="ev-s">기존 일반 고정은 이 설정으로 교체됩니다.</p>':'')+
@@ -1449,8 +1450,8 @@ function globalSearchEntries(){
   put("메뉴","공유 게시판","프로젝트 → 결과물 공유","board","");
   if(T()||(D.projects||[]).length)put("메뉴","우리 팀","프로젝트 → 팀 관리","team","");
   put("메뉴","무료 도구","자료실 → 무료 도구","tools","","한컴오피스 마소 마이크로소프트 오피스 제미나이 Gemini Microsoft 365");
-  (D.notices||[]).forEach(x=>put("공지",x.title,x.category,"notice",x.id,x.body));
-  (D.trainingNotices||[]).forEach(x=>put("기업 면접 준비",x.title,"도제훈련","notice",x.id,x.body));
+  (D.notices||[]).forEach(x=>put("공지",noticeHeadline(x),x.category,"notice",x.id,x.body));
+  (D.trainingNotices||[]).forEach(x=>put("기업 면접 준비",noticeHeadline(x),"도제훈련","notice",x.id,x.body));
   (D.contestResources||[]).forEach(x=>put("대회 자료",x.title,"콘텐츠창의학교 · AI 작성·정리","notice",x.id,x.body));
   allEvents().forEach(x=>{if(/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))put("일정",x.title,x.date+(x.time?" · "+x.time:""),"event",x.date);});
   (D.boardPosts||[]).forEach(x=>put(x.category||"게시글",x.title||x.subject,x.subject,"post",x.id,x.body));
@@ -1494,6 +1495,12 @@ document.addEventListener("keydown",e=>{if(!e.isComposing&&(e.ctrlKey||e.metaKey
 
  
 const emptyBox = (t, s) => `<div class="empty"><b>${esc(t)}</b>${s ? esc(s) : ""}</div>`;
+function noticeHeadline(n){
+ const audience=TARGET[n.target]||TARGET.all;
+ 
+ const title=String(n.title||'').trim().replace(/^(?:\[\s*(?:전체|학습근로자|예비\s*(?:전체|[12](?:학년)?)|일반학생)\s*\]\s*)+/,'');
+ return '['+audience+'] '+title;
+}
 const targetChip = t => !t || t === "all" ? `<span class="chip">전체</span>` : `<span class="chip ${t}">${esc(TARGET[t] || t)}</span>`;
 const groupChip = g => `<span class="chip ${g}">${esc(GROUP[g] || g)}</span>`;
 function afterCalendarEvents(){
@@ -1644,7 +1651,7 @@ function personalScheduleKey(e){
 function allEvents(){
   const out = contestCalendarEvents();
   (D.certCalendar||[]).forEach(e=>out.push({...e,kind:"EVT",target:"all",src:"cert",srcLabel:"자격증 일정"}));
-  (D.noticeCalendar||[]).forEach(e=>out.push({...e,kind:"EVT",src:"notice",srcLabel:"공지·전달 자료"}));
+  (D.noticeCalendar||[]).forEach(e=>out.push({...e,title:noticeHeadline(e),kind:"EVT",src:"notice",srcLabel:"공지·전달 자료"}));
   (D.companyEvents||[]).forEach(e=>out.push({...e,kind:"EVT",src:"company",srcLabel:"기업 일정"}));
   out.push(...sheetCalendarEvents());
   D.events.forEach(e => out.push({ ...e, src: "app" }));
@@ -1831,8 +1838,8 @@ function todayActionItems(){
  }else{
   (D.portfolio||[]).filter(p=>p.status==="보완요청"||p.status==="보완").forEach(p=>push("portfolio",p.id,p.title,"포트폴리오 보완 요청 · 피드백 확인",0));
   (D.experienceIntros||[]).filter(i=>i.status==="보완요청").forEach(i=>push("intro",i.id,"직무체험 자기소개 보완",i.companyName,0));
-  (D.notices||[]).filter(consentPending).forEach(n=>push("notice",n.id,n.title,"초상권 사용 동의 · 응답 필요",1));
-  (D.notices||[]).filter(n=>noticeLive(n)&&matches(n.target,myGroup())&&!(D.myAcks||[]).includes(n.id)).forEach(n=>push("notice",n.id,n.title,n.due?"공지 확인 · "+fmtMD(n.due)+"까지":"아직 확인하지 않은 공지",2,n.due));
+  (D.notices||[]).filter(consentPending).forEach(n=>push("notice",n.id,noticeHeadline(n),"초상권 사용 동의 · 응답 필요",1));
+  (D.notices||[]).filter(n=>noticeLive(n)&&matches(n.target,myGroup())&&!(D.myAcks||[]).includes(n.id)).forEach(n=>push("notice",n.id,noticeHeadline(n),n.due?"공지 확인 · "+fmtMD(n.due)+"까지":"아직 확인하지 않은 공지",2,n.due));
  }
  (D.tasks||[]).filter(t=>!t.done&&projects.has(t.project)&&!["완료","중지"].includes(projects.get(t.project).status)&&(T()||!t.assignee||t.assignee===D.me.name)).forEach(t=>push("task",t.id,t.title,(t.due?(t.due<TODAY?"마감 지남 · ":t.due===TODAY?"오늘 마감 · ":"")+fmtMD(t.due)+"까지 · ":"마감 미정 · ")+projects.get(t.project).team,t.due&&t.due<=TODAY?0:1,t.due));
  return items.sort((a,b)=>a.priority-b.priority||String(a.date).localeCompare(String(b.date))).slice(0,20);
@@ -1858,7 +1865,7 @@ function todayTeamItems(){
  const ids=new Set((D.projects||[]).map(p=>p.id)),names=new Map((D.projects||[]).map(p=>[p.id,p.team])),items=[];
  (D.tasks||[]).filter(t=>ids.has(t.project)).forEach(t=>items.push({kind:"task",id:t.id,title:t.title,detail:names.get(t.project)+" · "+(t.done?"과제 완료":"과제 업데이트"),at:t.at||""}));
  (D.projectFiles||[]).filter(f=>ids.has(f.project)).forEach(f=>items.push({kind:"team",id:f.project,title:f.name,detail:names.get(f.project)+" · Drive에 올린 자료",at:f.at||""}));
- (D.notices||[]).filter(n=>String(n.relation||"").startsWith("project:")&&ids.has(n.relation.slice(8))).forEach(n=>items.push({kind:"notice",id:n.id,title:n.title,detail:names.get(n.relation.slice(8))+" · 팀 공지",at:n.at||""}));
+ (D.notices||[]).filter(n=>String(n.relation||"").startsWith("project:")&&ids.has(n.relation.slice(8))).forEach(n=>items.push({kind:"notice",id:n.id,title:noticeHeadline(n),detail:names.get(n.relation.slice(8))+" · 팀 공지",at:n.at||""}));
  (D.projects||[]).filter(p=>p.at).forEach(p=>items.push({kind:"team",id:p.id,title:p.product,detail:p.team+" · 프로젝트 업데이트",at:p.at}));
  return items.sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,10).map(i=>({...i,detail:i.detail+(i.at?" · "+String(i.at).slice(5,16):"")}));
 }
@@ -1935,6 +1942,7 @@ let accountMediaEpoch=0;
 function mediaOwner(){return accountMediaEpoch+"|"+JSON.stringify(cred||{});}
 function checkMediaOwner(owner){if(owner!==mediaOwner())throw Error("계정이 변경되어 자료 불러오기를 중단했습니다");}
 function resetAccountMedia(){
+ if(form?.querySelector('.rank-result')){dlg.close();form.replaceChildren();}
  pcSession=null;pcList=null;pcListTicket++;photoBoxPicked.clear();boxGroup="filed";
  const inbox=$("#helpDesk");if(inbox)inbox.remove();
  appHistoryEntries.clear();appHistoryCurrent=null;resetActivityFeed();
@@ -2240,7 +2248,8 @@ function mountDailyQuiz(box){
    note.textContent='내 기록에 저장 중…';
    const buttons=[...stage.querySelectorAll('button.btn')];buttons.forEach(b=>b.disabled=true);
    try{
-    const r=await call('quizSave',payload);
+    const pending=call('quizSave',payload);playSending.add(pending);
+    const r=await pending.finally(()=>playSending.delete(pending));
     if(!box.isConnected||payload.day!==day)return;
     if(!history.some(x=>x.id===r.id))history.unshift(r);
     showHistory();note.textContent='내 풀이 기록에 저장됐어요.';
@@ -2355,12 +2364,73 @@ function mountClassGame(){
   if(url)window.open(url,'_blank','noopener,noreferrer');
  };
 }
+const PLAY_RANKS={
+ math:['수학 십자말풀이'],word:['한글 낱말풀이'],pic:['그림 맞추기'],fruit:['과일 짝 맞추기'],block:['색깔 블록 탈출'],flower:['꽃피는 상식'],cat:['고양이 찾기'],
+ daily:['오늘의 상식 퀴즈','오늘 가장 많이 맞힌 문제 수'],sprint:['숫자 질주','가장 빠른 완주 시간'],lights:['불빛 회로','모든 불을 켠 횟수'],
+ omok:['오목'],baduk:['작은 바둑'],chess:['체스'],janggi:['장기']
+};
+const playContests=['omok','baduk','chess','janggi'];
+function rankButton(game='math'){
+ if(!routeAllowed('play-garden'))return '';
+ return '<button type="button" class="btn sm rank-button" data-rank="'+(game==='garden'?'math':game==='quiz'?'daily':game)+'"><svg aria-hidden="true" viewBox="0 0 20 18" width="18" height="17"><path d="M1 16V8h5v8zm6.5 0V2h5v14zm6.5 0v-5h5v5z" fill="currentColor"/></svg>게임별 순위</button>';
+}
+const playScoreText=(key,v)=>key==='sprint'?(v/100).toFixed(2)+'초':key==='daily'?v+' / 6문제':v+'판';
+let playSending=new Set();
+function playRecord(box,game,value){
+ if(!box.isConnected||D?.me?.role!=='student'||!routeAllowed('play-garden'))return;
+ const id=newUid().replace(/-/g,''),epoch=accountMediaEpoch;
+ const msg=document.createElement('div');msg.className='rank-saved';msg.setAttribute('role','status');
+ box.querySelector('.rank-saved')?.remove();box.querySelector('#playExtra').after(msg);
+ const send=()=>{
+  if(epoch!==accountMediaEpoch||!msg.isConnected)return;
+  msg.textContent='순위에 기록 중…';
+  const pending=call('playScore',{game,id,value}).then(r=>{
+   if(epoch===accountMediaEpoch&&msg.isConnected)msg.textContent=(game==='sprint'?'내 최고 기록 · ':'누적 완료 · ')+playScoreText(game,r.best);
+  }).catch(()=>{
+   if(epoch!==accountMediaEpoch||!msg.isConnected)return;
+   msg.innerHTML='기록을 저장하지 못했어요. <button class="btn sm" type="button">다시 저장</button>';
+   msg.querySelector('button').onclick=send;
+  }).finally(()=>playSending.delete(pending));
+  playSending.add(pending);
+ };
+ send();
+}
+function playRankDlg(initial){
+ if(!routeAllowed('play-garden'))return;
+ const options=keys=>keys.map(k=>'<option value="'+k+'">'+PLAY_RANKS[k][0]+'</option>').join('');
+ const keys=Object.keys(PLAY_RANKS),epoch=accountMediaEpoch;
+ openDlg('게임별 학생 순위','<div class="rank-tools"><select aria-label="순위 게임 선택"><optgroup label="숫자정원">'+options(keys.slice(0,7))+'</optgroup><optgroup label="교실 미니게임">'+options(keys.slice(7))+'</optgroup></select><button class="btn sm" type="button">새로고침</button></div><div class="rank-result" role="status"></div>','닫기',()=>true);
+ form.querySelector('[data-close]').hidden=true;
+ const sel=form.querySelector('.rank-tools select'),area=form.querySelector('.rank-result');
+ sel.value=initial;
+ let ticket=0;
+ async function load(){
+  const pick=sel.value,token=++ticket;
+  const active=()=>token===ticket&&area.isConnected&&dlg.open&&epoch===accountMediaEpoch;
+  area.textContent='학생 순위를 불러오고 있어요…';
+  try{
+   if(gardenSession?.owner===epoch&&gardenSession.dirty)gardenSession.flush?.();
+   while(active()&&playSending.size)await Promise.allSettled([...playSending]);
+   if(!active())return;
+   const r=await call('playRanks',{game:pick});
+   if(!active()||r.game!==pick)return;
+   const rows=r.rows,mine=rows.find(row=>row.mine),isBoard=playContests.includes(pick);
+   const rule=PLAY_RANKS[pick][1]||(isBoard?'로그인한 학생이 끝까지 둔 판 수':'완료한 단계 수 · 도장 1개당 1판');
+   const info=(pick==='daily'?esc(r.day)+' · ':'')+rule;
+   area.innerHTML='<p class="meta">'+info+'</p>'+
+    (D.me.role==='student'?'<div class="rank-self"><b>'+(mine?'나 · '+esc(mine.label):'내 순위')+'</b><span>'+(mine?mine.rank+'위 · '+playScoreText(pick,mine.score):'아직 기록이 없어요')+'</span></div>':'')+
+    (rows.length?'<ol class="rank-rows" aria-label="학생 순위">'+rows.map(row=>'<li'+(row.mine?' class="is-me"':'')+'><b>'+row.rank+'위</b><span>'+esc(row.label)+(row.mine?' (나)':'')+'</span><strong>'+playScoreText(pick,row.score)+'</strong></li>').join('')+'</ol>':'<p class="rank-none">아직 완료한 학생이 없어요.</p>')+
+    '<small class="meta">학생 '+rows.length+'명 · 동점은 공동 순위'+(r.names?' · 관리자에게만 실명 표시':' · 학생은 별명으로 표시')+'</small>';
+  }catch(e){if(active())area.textContent='순위를 불러오지 못했어요. 새로고침을 눌러 주세요.';}
+ }
+ sel.onchange=load;form.querySelector('.rank-tools button').onclick=load;load();
+}
 function vPlay(){
- return '<div class="sec-h"><div><h2>교실 미니게임</h2><p>혼자 도전하거나 친구와 한 판씩 번갈아 즐겨 보세요.</p></div></div><div class="play-cards"><button type="button" class="daily-feature" data-go="play-quiz"><span class="daily-art" aria-hidden="true"></span><span><small>매일 6문제 · 상·중·하</small><b>오늘의 상식 퀴즈 ›</b><em>역사부터 로봇까지, 다 맞힐 수 있을까요?</em></span></button>'+(routeAllowed('play-garden')?'<button type="button" class="daily-feature garden-feature" data-go="play-garden"><svg aria-hidden="true" viewBox="0 0 178 120"><rect width="178" height="120" fill="#12634e"/><circle cx="86" cy="74" r="66" fill="#218364"/><g transform="rotate(-12 48 57)"><rect x="15" y="12" width="44" height="44" rx="11" fill="#ffdf6d"/><text x="37" y="43" fill="#8a411c" text-anchor="middle" font-size="31" font-weight="900">7</text></g><path d="M50 74L52 25Q53 18 59 23L84 42H110L138 20Q144 18 144 28L146 73Q153 112 96 111Q43 111 50 74Z" fill="#ffae52"/><path d="M60 48L60 31L74 44M121 44L137 31L137 51" fill="#e6725b"/><ellipse cx="97" cy="82" rx="30" ry="21" fill="#fff1d8"/><g fill="#402d34"><ellipse cx="75" cy="66" rx="4" ry="6"/><ellipse cx="121" cy="66" rx="4" ry="6"/><path d="M92 74h12l-6 6z"/></g><path d="M85 82q8 9 13-2 5 11 13 2" fill="none" stroke="#402d34" stroke-width="3" stroke-linecap="round"/><path d="M0 120V79Q41 77 51 111Q70 87 87 120Q124 97 134 111Q144 75 178 66V120" fill="#92d97c"/><circle cx="149" cy="80" r="11" fill="#f994ae"/><circle cx="149" cy="80" r="5" fill="#ffe07c"/></svg><span><small>게임 7종 · 내 계정에 이어서</small><b>숫자정원 ›</b><em>고양이 찾기부터 블록 탈출까지, 도장을 모아 정원을 꾸며 보세요.</em></span></button>':'')+Object.entries(playCatalog).filter(([key])=>key!=='quiz'&&key!=='garden').map(([k,[name,desc,players,time,rule,icon]])=>'<button class="panel play-tile" data-go="play-'+k+'"><span class="play-art" aria-hidden="true"><span class="play-cover" style="background-position:'+coverPosition(icon)+'"></span></span><span class="play-copy"><small>'+players+' · '+time+'</small><strong>'+name+'</strong><span>'+desc+'</span></span></button>').join('')+'</div>'+(isGuest()||isViewer()?'':'<details class="panel pad play-how"><summary><b>선생님 수업 게임에 입장하기</b></summary><p>수업 게임 서버가 켜져 있을 때 같은 교실 네트워크에서 접속하세요. 칠판의 숫자 주소를 입력하면 새 창에서 열립니다. 주소는 저장하지 않습니다.</p><form id="class-game-join" autocomplete="off"><div class="row"><label>교실 PC 주소 <input name="host" type="text" inputmode="url" required maxlength="40" placeholder="칠판에 표시된 주소"></label><button class="btn pri" type="submit" value="group">함께 하기</button><button class="btn" type="submit" value="solo">혼자 연습</button></div><p role="status"></p></form></details>');
+ return '<div class="sec-h"><div><h2>교실 미니게임</h2><p>혼자 도전하거나 친구와 한 판씩 번갈아 즐겨 보세요.</p></div>'+rankButton()+'</div><div class="play-cards"><button type="button" class="daily-feature" data-go="play-quiz"><span class="daily-art" aria-hidden="true"></span><span><small>매일 6문제 · 상·중·하</small><b>오늘의 상식 퀴즈 ›</b><em>역사부터 로봇까지, 다 맞힐 수 있을까요?</em></span></button>'+(routeAllowed('play-garden')?'<button type="button" class="daily-feature garden-feature" data-go="play-garden"><svg aria-hidden="true" viewBox="0 0 178 120"><rect width="178" height="120" fill="#12634e"/><circle cx="86" cy="74" r="66" fill="#218364"/><g transform="rotate(-12 48 57)"><rect x="15" y="12" width="44" height="44" rx="11" fill="#ffdf6d"/><text x="37" y="43" fill="#8a411c" text-anchor="middle" font-size="31" font-weight="900">7</text></g><path d="M50 74L52 25Q53 18 59 23L84 42H110L138 20Q144 18 144 28L146 73Q153 112 96 111Q43 111 50 74Z" fill="#ffae52"/><path d="M60 48L60 31L74 44M121 44L137 31L137 51" fill="#e6725b"/><ellipse cx="97" cy="82" rx="30" ry="21" fill="#fff1d8"/><g fill="#402d34"><ellipse cx="75" cy="66" rx="4" ry="6"/><ellipse cx="121" cy="66" rx="4" ry="6"/><path d="M92 74h12l-6 6z"/></g><path d="M85 82q8 9 13-2 5 11 13 2" fill="none" stroke="#402d34" stroke-width="3" stroke-linecap="round"/><path d="M0 120V79Q41 77 51 111Q70 87 87 120Q124 97 134 111Q144 75 178 66V120" fill="#92d97c"/><circle cx="149" cy="80" r="11" fill="#f994ae"/><circle cx="149" cy="80" r="5" fill="#ffe07c"/></svg><span><small>게임 7종 · 내 계정에 이어서</small><b>숫자정원 ›</b><em>고양이 찾기부터 블록 탈출까지, 도장을 모아 정원을 꾸며 보세요.</em></span></button>':'')+Object.entries(playCatalog).filter(([key])=>key!=='quiz'&&key!=='garden').map(([k,[name,desc,players,time,rule,icon]])=>'<button class="panel play-tile" data-go="play-'+k+'"><span class="play-art" aria-hidden="true"><span class="play-cover" style="background-position:'+coverPosition(icon)+'"></span></span><span class="play-copy"><small>'+players+' · '+time+'</small><strong>'+name+'</strong><span>'+desc+'</span></span></button>').join('')+'</div>'+(isGuest()||isViewer()?'':'<details class="panel pad play-how"><summary><b>선생님 수업 게임에 입장하기</b></summary><p>수업 게임 서버가 켜져 있을 때 같은 교실 네트워크에서 접속하세요. 칠판의 숫자 주소를 입력하면 새 창에서 열립니다. 주소는 저장하지 않습니다.</p><form id="class-game-join" autocomplete="off"><div class="row"><label>교실 PC 주소 <input name="host" type="text" inputmode="url" required maxlength="40" placeholder="칠판에 표시된 주소"></label><button class="btn pri" type="submit" value="group">함께 하기</button><button class="btn" type="submit" value="solo">혼자 연습</button></div><p role="status"></p></form></details>');
 }
 function vMatch(){
  const k=tab.slice(5),m=playCatalog[k];
- return '<section class="panel pad" id="gameArea"><div class="row"><h2>'+m[0]+'</h2><span class="spacer"></span><button class="btn sm" data-nav-route="play">게임 목록</button></div><details class="play-how"><summary>놀이 방법</summary><p>'+m[4]+'</p></details>'+(k==='garden'?'<div class="garden-slot"><div class="row"><span role="status"></span><button class="btn sm" type="button" hidden>다시 시도</button></div></div></section>':k==='quiz'?'<div class="daily-stage"></div></section>':'<div class="play-wrap"><div id="playBoard"></div><aside><div id="playState" role="status"></div><div id="playExtra"></div><div class="row" id="playKeys"></div></aside></div></section>');
+ return '<section class="panel pad" id="gameArea"><div class="row"><h2>'+m[0]+'</h2><span class="spacer"></span>'+rankButton(k)+'<button class="btn sm" data-nav-route="play">게임 목록</button></div><details class="play-how"><summary>놀이 방법</summary><p>'+m[4]+'</p></details>'+(k==='garden'?'<div class="garden-slot"><div class="row"><span role="status"></span><button class="btn sm" type="button" hidden>다시 시도</button></div></div></section>':k==='quiz'?'<div class="daily-stage"></div></section>':'<div class="play-wrap"><div id="playBoard"></div><aside><div id="playState" role="status"></div><div id="playExtra"></div><div class="row" id="playKeys"></div></aside></div></section>');
 }
 
 let gardenSession=null;
@@ -2384,14 +2454,16 @@ async function mountGarden(box){
   if(s.busy||s.conflict||!s.dirty||s.owner!==accountMediaEpoch||s!==gardenSession)return;
   s.busy=true;s.error=false;s.renderStatus();
   const data=s.data;
-  call('gardenSave',{version:s.version,data}).then(r=>{
+  const pending=call('gardenSave',{version:s.version,data}).then(r=>{
    if(r.conflict){s.conflict=true;return;}
    s.version=r.version;s.dirty=s.data!==data;
   }).catch(()=>{s.error=true;}).finally(()=>{
-   s.busy=false;s.renderStatus();
+   playSending.delete(pending);s.busy=false;s.renderStatus();
    if(s.dirty&&!s.error&&!s.conflict)flush();
   });
+  playSending.add(pending);
  }
+ s.flush=flush;
  s.renderStatus=renderStatus;
  try{
   if(!s.html){
@@ -2404,7 +2476,14 @@ async function mountGarden(box){
   frame.title='숫자정원 게임';frame.setAttribute('sandbox','allow-scripts');
   const channel=new MessageChannel();
   channel.port1.onmessage=e=>{
-   if(s!==gardenSession||owner!==accountMediaEpoch||s.conflict||typeof e.data?.save!=='string')return;
+   if(s!==gardenSession||owner!==accountMediaEpoch||s.conflict)return;
+   if(e.data?.screen){
+    const kind={math:'math',words:'word',picture:'pic',memory:'fruit',blocks:'block',quiz:'flower',cats:'cat'}[e.data.screen];
+    const button=box.querySelector('[data-rank]');
+    if(button&&typeof kind==='string')button.dataset.rank=kind;
+    return;
+   }
+   if(typeof e.data?.save!=='string')return;
    s.data=e.data.save;s.dirty=true;s.error=false;s.renderStatus();
    clearTimeout(s.timer);s.timer=setTimeout(flush,900);
   };
@@ -2431,8 +2510,9 @@ function mountMatch(box,k){
  const host=box.querySelector('#playBoard'),status=box.querySelector('#playState'),keys=box.querySelector('#playKeys'),extra=box.querySelector('#playExtra');
  function button(label,fn){const b=document.createElement('button');b.className='btn sm';b.type='button';b.textContent=label;b.onclick=fn;keys.append(b);return b;}
  function report(title,hint){status.innerHTML='<strong>'+title+'</strong><span>'+hint+'</span>';}
- let game,selected=-1,cpu=false,promptMove=null;
+ let game,selected=-1,cpu=false,promptMove=null,counted=false;
  function start(){
+  counted=false;box.querySelector('.rank-saved')?.remove();
   host.innerHTML=keys.innerHTML=extra.innerHTML='';selected=-1;promptMove=null;
   if(k==='lights'||k==='sprint')return quick();
   game=classroomBoard(k);
@@ -2451,7 +2531,9 @@ function mountMatch(box,k){
   function show(){
    const lit=a.filter(Boolean).length;
    done=order?next===17:lit===16;
-   report(done?'성공!':order?'다음 숫자 · '+next:'켜진 불 · '+lit+' / 16',order?(done?((performance.now()-began)/1000).toFixed(2)+'초':began?'작은 숫자부터 순서대로 누르세요.':'1을 누르면 시작합니다.'):count+'번 누름 · 가운데와 상하좌우가 함께 바뀌어요.');
+   const elapsed=order&&done?Math.max(1,Math.round((performance.now()-began)/10)):0;
+   if(done&&!counted){counted=true;playRecord(box,k,order?elapsed:1);}
+   report(done?'성공!':order?'다음 숫자 · '+next:'켜진 불 · '+lit+' / 16',order?(done?(elapsed/100).toFixed(2)+'초':began?'작은 숫자부터 순서대로 누르세요.':'1을 누르면 시작합니다.'):count+'번 누름 · 가운데와 상하좌우가 함께 바뀌어요.');
    host.className='quick-grid';
    host.innerHTML=a.map((v,i)=>'<button type="button" data-square="'+i+'" class="'+(order?(v<next?'used':''):(v?'lit':''))+'" '+(done||order&&v<next?'disabled':'')+' aria-label="'+(order?v:(i+1)+'번 '+(v?'켜짐':'꺼짐'))+'">'+(order?v:(v?'✦':'○'))+'</button>').join('');
   }
@@ -2464,6 +2546,7 @@ function mountMatch(box,k){
  }
  function draw(hint=''){
   const {s,w,h,stone,go,five,jang}=game,n=s.side;
+  if(s.over&&!counted&&(!go||game.count>=4)){counted=true;playRecord(box,k,1);}
   const moves=selected<0?[]:game.moves(selected);
   const shapes=jang?['','卒','馬','象','車','士','楚','包']:['','♟','♞','♝','♜','♛','♚'];
   const words=jang?['','졸','마','상','차','사','궁','포']:['','폰','나이트','비숍','룩','퀸','킹'];
@@ -2732,7 +2815,7 @@ function openNoticeItem(id){noticeOpen=id;boardOpen=null;return go((D.trainingNo
 function allNoticeItems(){return [...(D.notices||[]),...(D.contestResources||[]),...(D.trainingNotices||[])];}
 function todayNoticeRow(n){
  const guide=noticeParts(n.body),info=noticeReadingInfo(n),context=info?info.context:(n.subject||n.relationLabel||n.category||""),summary=info?info.summary:guide.parts.length>=2?[guide.lead,guide.parts.filter(p=>!p.day).slice(0,3).map(p=>p.label).join(" · ")].filter(Boolean).join(" — ").slice(0,120):String(n.body||"").replace(/\s+/g," ").trim().slice(0,160);
- return '<details class="today-notice'+(noticeImportant(n)?' important':'')+'" name="today-notices" data-today-notice="'+esc(n.id)+'"><summary title="'+esc(n.title)+'"><span class="today-notice-copy">'+(context?'<span class="today-notice-context">'+esc(context)+(info?' <span class="notice-ai">AI 작성·정리</span>':"")+'</span>':"")+'<span class="today-notice-title">'+importantBadge(n)+esc(n.title)+(["visit","work"].includes(n.submission)&&noticeSubmitBar(n)?'<span class="chip ok">제출 가능</span>':"")+(consentPending(n)?'<span class="consent-badge">동의 필요</span>':"")+'</span>'+(summary?'<span class="today-notice-preview">'+esc(summary)+'</span>':"")+'</span><time class="meta">'+esc(String(n.at||"").slice(5,10).replace("-","/"))+'</time><span class="today-notice-arrow" aria-hidden="true">▸</span></summary><div data-today-notice-content></div></details>';
+ return '<details class="today-notice'+(noticeImportant(n)?' important':'')+'" name="today-notices" data-today-notice="'+esc(n.id)+'"><summary title="'+esc(noticeHeadline(n))+'"><span class="today-notice-copy">'+(context?'<span class="today-notice-context">'+esc(context)+(info?' <span class="notice-ai">AI 작성·정리</span>':"")+'</span>':"")+'<span class="today-notice-title">'+importantBadge(n)+esc(noticeHeadline(n))+(["visit","work"].includes(n.submission)&&noticeSubmitBar(n)?'<span class="chip ok">제출 가능</span>':"")+(consentPending(n)?'<span class="consent-badge">동의 필요</span>':"")+'</span>'+(summary?'<span class="today-notice-preview">'+esc(summary)+'</span>':"")+'</span><time class="meta">'+esc(String(n.at||"").slice(5,10).replace("-","/"))+'</time><span class="today-notice-arrow" aria-hidden="true">▸</span></summary><div data-today-notice-content></div></details>';
 }
 
 document.addEventListener("toggle",e=>{const el=e.target;if(!el.matches?.('[data-today-notice]')||!el.open)return;const body=el.querySelector('[data-today-notice-content]'),n=allNoticeItems().find(n=>n.id===el.dataset.todayNotice);if(body&&!body.children.length&&n){body.innerHTML=noticeCard(n);hydrateNoticeImages();hydrateFileImages();hydrateInlineVideos();hydrateNoticeEmbeds();}},true);
@@ -3054,7 +3137,7 @@ function noticeExtras(n){
 }
 function relatedNotices(relation,label){
  const items=sortedNotices().filter(n=>n.relation===relation);
- return '<section class="panel pad"><div class="row"><h3 style="flex:1">공지·전달 자료</h3>'+(T()?'<button class="btn sm" data-notice-new-related="'+esc(relation)+'">+ 공지·자료</button>':'')+'</div>'+(items.length?items.map(n=>'<button class="listbtn" data-notice-open="'+esc(n.id)+'"><div><span class="chip">'+esc(n.category)+'</span><h3>'+esc(n.title)+'</h3><div class="ev-s">'+esc(n.eventDate||n.at)+' · 첨부 '+(n.files||[]).length+'개</div></div></button>').join(''):'<p class="ev-s">'+esc(label||'이 주제')+'에 연결된 공지와 전달 자료가 이곳에 표시됩니다.</p>')+'</section>';
+ return '<section class="panel pad"><div class="row"><h3 style="flex:1">공지·전달 자료</h3>'+(T()?'<button class="btn sm" data-notice-new-related="'+esc(relation)+'">+ 공지·자료</button>':'')+'</div>'+(items.length?items.map(n=>'<button class="listbtn" data-notice-open="'+esc(n.id)+'"><div><span class="chip">'+esc(n.category)+'</span><h3>'+esc(noticeHeadline(n))+'</h3><div class="ev-s">'+esc(n.eventDate||n.at)+' · 첨부 '+(n.files||[]).length+'개</div></div></button>').join(''):'<p class="ev-s">'+esc(label||'이 주제')+'에 연결된 공지와 전달 자료가 이곳에 표시됩니다.</p>')+'</section>';
 }
 async function noticePhotoData(id,original=false){
  const key=id+(original?':original':'');if(noticeImages.has(key))return noticeImages.get(key);
@@ -3068,7 +3151,7 @@ function hydrateNoticeImages(){
 }
 function noticeCategorySection(category){
  const items=sortedNotices().filter(n=>n.category===category);if(!items.length)return '';
- return '<section class="panel pad"><h3>'+esc(category)+' 공지·자료</h3>'+items.map(n=>'<button class="listbtn" data-notice-open="'+esc(n.id)+'"><div><h3>'+esc(n.title)+'</h3><span class="ev-s">'+esc(n.subject||n.relationLabel||n.at)+' · 첨부 '+(n.files||[]).length+'개</span></div></button>').join('')+'</section>';
+ return '<section class="panel pad"><h3>'+esc(category)+' 공지·자료</h3>'+items.map(n=>'<button class="listbtn" data-notice-open="'+esc(n.id)+'"><div><h3>'+esc(noticeHeadline(n))+'</h3><span class="ev-s">'+esc(n.subject||n.relationLabel||n.at)+' · 첨부 '+(n.files||[]).length+'개</span></div></button>').join('')+'</section>';
 }
 function noticeRelatedOptions(n){
  const opts=[['','연결 안 함']].concat((D.projects||[]).map(p=>['project:'+p.id,'프로젝트 · '+p.team+' · '+p.product]),(D.certifications||[]).map(c=>['cert:'+c.id,'자격증 · '+c.name]),(D.boardPosts||[]).filter(p=>p.category==='대회').map(p=>['contest:'+p.id,'대회 · '+(p.subject||p.title)]));
@@ -3079,7 +3162,7 @@ function noticeDlg(n={}){
  openDlg(n.id?'공지·전달 자료 수정':'공지·전달 자료 올리기',
  '<p class="ev-s">카톡 내용을 아래에 붙여넣고, 사진은 Ctrl+V 또는 끌어놓기로 추가하세요. 일정은 날짜를 확인해 직접 입력합니다.</p>'
  +'<div class="fgrid">'+sel('분류','category',NOTICE_CATEGORIES.map(s=>[s,s]),n.category||'일반 안내')+targetSel(n.target)+'</div>'
- +field('제목','title',n.title||'','text','required maxlength="120" id="f-title"')+area('전달 내용·안내','body',introNoticeBody(n)||'',5000).replace('<textarea ','<textarea id="f-body" placeholder="카톡에서 복사한 내용을 붙여넣으세요" ')
+ +field('제목','title',n.title||'','text','required maxlength="120" id="f-title"')+'<output class="notice-head-preview" aria-label="게시 제목 미리보기"></output>'+area('전달 내용·안내','body',introNoticeBody(n)||'',5000).replace('<textarea ','<textarea id="f-body" placeholder="카톡에서 복사한 내용을 붙여넣으세요" ')
  +'<div class="fgrid">'+sel('관련 프로젝트·자격증·대회','relation',noticeRelatedOptions(n),n.relation||'')+field('주제 (선택)','subject',n.subject||'','text','maxlength="100" placeholder="예: 스마트팜, 실기 준비, 박람회"')+'</div>'
  +sel('이 공지에서 학생 제출 받기','submission',[['','받지 않음'],['work','글 또는 파일'],['visit','직무체험 활동지 또는 파일'],['explore','직무체험 기업 탐색 · 안내만'],['closed','접수 마감 · 내역 유지']],n.submission||'')
  +'<div class="ev-s">기업 탐색은 접수를 받지 않고 기존 직무체험 안내·활동지·퀴즈 PDF 3종을 교사 화면에만 표시합니다. 일반 접수는 확인 기한과 별개로 접수 마감을 선택해야 끝납니다.</div>'
@@ -3091,6 +3174,9 @@ function noticeDlg(n={}){
  +'<div class="fgrid">'+field('확인 기한 (선택)','due',n.due||'','date','id="f-due"')+'<label class="check"><input type="checkbox" name="pinned" id="f-pinned" '+(noticeImportant(n)?'disabled':noticePinned(n)?'checked':'')+'> 맨 위에 고정 (기한·일정 종료 시 해제)</label></div>'
  +(n.id?(noticeImportant(n)?'<p class="ev-s">'+importantBadge(n)+' · 기간 변경과 해제는 공지의 중요 관리에서 하세요.</p>':''):field('중요 공지로 상단에 표시할 마지막 날 (선택)','importantUntil','','date','min="'+TODAY+'"')),
  '저장',async fd=>{try{const uploads=await readDraftUploads(),keepFiles=[...form.querySelectorAll('[name="keepNoticeFile"]:checked')].map(x=>x.value),links=fd.linksText.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);const embeds=[...form.querySelectorAll('[name="embedBoard"]:checked')].map(x=>({type:'board',id:x.value})).concat([...form.querySelectorAll('[name="embedAlbum"]:checked')].map(x=>({type:'album',id:x.value,name:x.dataset.name||''})));const r=await callRaw('saveNotice',{id:n.id,...fd,links,keepFiles,uploads,embeds},null,true);if(r.load)setData(r.load);else await reload();toast('공지와 전달 자료를 저장했습니다');return true;}catch(e){toast(e.message);return false;}});
+ const preview=form.querySelector('.notice-head-preview');
+ const updateTitle=()=>{preview.textContent=noticeHeadline({target:form.elements.target.value,title:form.elements.title.value||'공지 제목'});};
+ form.elements.target.addEventListener('change',updateTitle);form.elements.title.addEventListener('input',updateTitle);updateTitle();
  const importance=form.elements.importantUntil;
  if(importance)importance.oninput=()=>{
   const pin=form.elements.pinned;pin.disabled=!!importance.value;if(pin.disabled)pin.checked=false;
@@ -3100,6 +3186,7 @@ function noticeDlg(n={}){
 }
 $('#main').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+ if(x.rank){playRankDlg(x.rank);return;}
  if(x.editImportant){
   const n=T()&&!isViewer()&&!D.loginDisabled&&D.notices.find(item=>item.id===x.editImportant);
   if(n)importantForm(n);
@@ -3623,7 +3710,7 @@ function submitNoticeDlg(n,day="",before=""){
  const research=visit&&days.some(p=>visitCompanies(p).length);
  const fields=visit?when+(research?'<p class="vf-small" role="status"></p>'+visitResearchFields(days):"")+area('출발 전 · 회사 조사와 조직도, 질문','before',before,2000).replace('<span>','<span data-vf-label>')+area('현장 · 본 작업과 검사 기준, 질문에 대한 답','onsite','',2000)+area('체험 후 · 관심 직무와 다음에 연습할 기술','after','',2000):area("작성 내용","answer","",2000);
  openDlg(visit?"활동지 작성·제출":"공지에 제출",
-  '<strong>'+esc(n.title)+'</strong><p class="ev-s">지금 작성한 부분만 내거나 사진·파일로 제출하세요. 나중에 추가로 낼 수 있습니다. 본인과 선생님만 볼 수 있습니다.</p>'+
+  '<strong>'+esc(noticeHeadline(n))+'</strong><p class="ev-s">지금 작성한 부분만 내거나 사진·파일로 제출하세요. 나중에 추가로 낼 수 있습니다. 본인과 선생님만 볼 수 있습니다.</p>'+
   fields+filePicker(5,"",true).replace(FILE_ACCEPT,noticeAccept)+
   '<div class="ev-s">파일 5개까지 · 개당 8MB · 합계 20MB<br>사진, PDF, 한글, Word, Excel, PowerPoint, TXT, ZIP</div><p class="nt-error" role="alert"></p>',
   '제출하기',async fd=>{
@@ -3638,7 +3725,7 @@ function submitNoticeDlg(n,day="",before=""){
     const result=await call('noticeSubmit',{id:n.id,mode:n.submission,request,...fd,uploads});
     if(!status.isConnected||!dlg.open)return true;
     draftFiles=[];renderDraftFiles();
-    openDlg("제출 완료",'<div class="nt-actions"><b>'+esc(result.at)+' 접수</b><p>'+esc(n.title)+'</p>'+esc(fd.day||"")+(uploads.length?' · 파일 '+uploads.length+'개':'')+'</div><p>내 제출 내역에서 확인할 수 있습니다.</p><button type="button" class="btn" data-nt-more>이어서 제출</button>','닫기',()=>true);
+    openDlg("제출 완료",'<div class="nt-actions"><b>'+esc(result.at)+' 접수</b><p>'+esc(noticeHeadline(n))+'</p>'+esc(fd.day||"")+(uploads.length?' · 파일 '+uploads.length+'개':'')+'</div><p>내 제출 내역에서 확인할 수 있습니다.</p><button type="button" class="btn" data-nt-more>이어서 제출</button>','닫기',()=>true);
     form.querySelector('[data-close]').hidden=true;
     form.querySelector('[data-nt-more]').onclick=()=>submitNoticeDlg(n,fd.day||"");
     return false;
@@ -3668,7 +3755,7 @@ function submitNoticeDlg(n,day="",before=""){
 }
 async function noticeHistoryDlg(n){
  const teacher=T(),owner=D.me.name;
- openDlg(teacher?'제출 현황':'내 제출 내역','<b>'+esc(n.title)+'</b><div data-nt-list role="status">제출 내역을 확인하고 있습니다…</div>','닫기',()=>true);
+ openDlg(teacher?'제출 현황':'내 제출 내역','<b>'+esc(noticeHeadline(n))+'</b><div data-nt-list role="status">제출 내역을 확인하고 있습니다…</div>','닫기',()=>true);
  form.querySelector('[data-close]').hidden=true;
  const box=form.querySelector('[data-nt-list]');
  try{
@@ -3704,8 +3791,8 @@ function noticeCard(n){
     if (!D.homeOnly&&openReaders.has(n.id)) { const un = targets.filter(r => !seen.some(a => a.name === r.name)).map(r => r.name);
       foot += `<div class="readers"><b>확인</b> ${seen.length ? seen.map(a => `${esc(a.name)} <span class="num">${esc(a.at.slice(5))}</span>`).join(" · ") : "없음"}<br><b>미확인</b> ${un.length ? esc(un.join(", ")) : "없음"}</div>`; }
   } else foot = isGuest()||!matches(n.target,myGroup()) ? "" : D.myAcks.includes(n.id) ? `<span class="ack-ok">✓ 확인함</span>` : `<div><button class="btn sm pri" data-ack="${esc(n.id)}">확인했어요</button></div>`;
-  return `<article class="notice${noticeImportant(n)?' important':''}"><div class="row">${noticeImportant(n)?importantBadge(n):noticePinned(n) ? '<span class="chip pin">고정</span>' : noticeEnded(n)?'<span class="chip">종료된 안내</span>':""}${targetChip(n.target)}<span class="meta">${esc(n.at)}${n.due ? ` · 기한 ${esc(fmtMD(n.due))}` : ""}</span></div>
-    ${noticeReadingHeading(n)}${shareButton("notice",n.id)}<h3><button class="notice-title" data-notice-open="${esc(n.id)}">${esc(n.title)}</button></h3>${youtubeEmbedsHtml(n.body,n.links||[])}${videoCardsHtml(n.files||[],'notice')}${consentBoxHtml(n)}${noticeSubmitBar(n)}${noticeGuide(n)}${noticeEmbedsHtml(n)}${noticeExtras(n)}${foot}</article>`;
+  return `<article class="notice${noticeImportant(n)?' important':''}"><div class="row">${noticeImportant(n)?importantBadge(n):noticePinned(n) ? '<span class="chip pin">고정</span>' : noticeEnded(n)?'<span class="chip">종료된 안내</span>':""}<span class="meta">${esc(n.at)}${n.due ? ` · 기한 ${esc(fmtMD(n.due))}` : ""}</span></div>
+    ${noticeReadingHeading(n)}${shareButton("notice",n.id)}<h3><button class="notice-title" data-notice-open="${esc(n.id)}">${esc(noticeHeadline(n))}</button></h3>${youtubeEmbedsHtml(n.body,n.links||[])}${videoCardsHtml(n.files||[],'notice')}${consentBoxHtml(n)}${noticeSubmitBar(n)}${noticeGuide(n)}${noticeEmbedsHtml(n)}${noticeExtras(n)}${foot}</article>`;
 }
  
 const featureHistory=[
@@ -3735,7 +3822,7 @@ $('#main').addEventListener('click',e=>{
 });
 function vNotices(){
  if(noticeOpen){const n=D.notices.find(n=>n.id===noticeOpen);if(n)return '<div class="row" style="margin-bottom:12px"><button class="btn ghost" data-notice-back>‹ 공지 목록으로</button></div><section class="panel">'+noticeCard(n)+'</section>';noticeOpen=null;}
- const q=noticeQuery.trim().toLowerCase(),list=sortedNotices().filter(n=>(noticeFilter==='all'||(n.category||'일반 안내')===noticeFilter)&&(!q||[n.title,n.body,n.subject,n.relationLabel,...(n.files||[]).map(f=>f.name)].join(' ').toLowerCase().includes(q)));
+ const q=noticeQuery.trim().toLowerCase(),list=sortedNotices().filter(n=>(noticeFilter==='all'||(n.category||'일반 안내')===noticeFilter)&&(!q||[noticeHeadline(n),n.body,n.subject,n.relationLabel,...(n.files||[]).map(f=>f.name)].join(' ').toLowerCase().includes(q)));
  return extraHead('공지·전달 자료',T()?'카톡으로 받은 안내, 사진과 파일을 분류하고 관련 프로젝트·자격증·대회에 연결하세요.':'공지와 전달 자료를 확인하고 ‘확인했어요’를 눌러 주세요.',T()?'<button class="btn pri" data-new="notice">+ 공지·자료 올리기</button>':'')
  +featureList()+'<section class="panel pad"><div class="row" aria-label="공지 분류">'+['all',...NOTICE_CATEGORIES].map(k=>'<button class="chipbtn" data-notice-filter="'+k+'" aria-pressed="'+(noticeFilter===k)+'">'+(k==='all'?'전체':k)+'</button>').join('')+'</div><label class="fld" style="margin-top:12px"><span>검색</span><input id="noticeQuery" type="search" placeholder="제목·내용·주제·첨부파일 검색" value="'+esc(noticeQuery)+'"></label></section><section class="panel">'+(list.length?list.map(noticeCard).join(''):emptyBox('해당 공지·자료가 없습니다'))+'</section>';
 }
