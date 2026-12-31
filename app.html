@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="58b3ee9">
+<meta name="dj-build" content="9084df3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3803,7 +3803,7 @@ function mountMarket(){
    '<div class="row mk-filters">'+filters.map(f=>'<button class="chipbtn" data-mk-filter="'+f+'">'+(f==='전체'||f==='체험 기업'?f:'참여 '+f)+' '+rows.filter(r=>match(r,f)).length+'</button>').join('')+'</div>'+
    '<div class="mk-grid" role="group" aria-label="기업 선택">'+rows.map(([name,status,product, , ,keys],i)=>
     '<button class="panel mk-tile" data-mk-pick="'+i+'" aria-controls="mkCurrent"><span aria-hidden="true" class="mk-cover" '+(keys.length?'data-mk-cover="'+keys[0]+'"':'')+'><span>'+esc(name[0])+'</span></span>'+
-    '<span class="mk-copy"><strong>'+esc(name.includes('에이펄스')?'에이펄스':name)+'</strong><small>'+esc(product)+'</small></span></button>').join('')+'</div>'+
+    '<span class="mk-copy"><strong>'+esc(name)+'</strong><small>'+esc(product)+'</small></span></button>').join('')+'</div>'+
     '<div id="mkCurrent"></div><p class="ev-s mk-note">12월 31일 기준 도제 참여 현황입니다. 면접 참석 기업과 모집 인원은 별도 안내를 확인하세요.</p>';
   const picks=Array.from(box.querySelectorAll('[data-mk-pick]'));
   function select(row){
