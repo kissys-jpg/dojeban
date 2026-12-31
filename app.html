@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="396feb5">
+<meta name="dj-build" content="29d92f1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3058,7 +3058,7 @@ const gahsSky=(()=>{
  function decorate(node,day){
   const md=day.slice(5).replace('-',''),biz=node.dataset.sky==='company'
   const label=days[md]||'',hangul=md==='1009',heart=['0508','0515'].includes(md),flag=['0301','0815','1003','0717','0606'].includes(md)
-  const observed=day==='2026-12-31'&&Date.now()>=Date.parse('2026-12-31T16:55:00+09:00')&&Date.now()<Date.parse('2026-12-31T19:00:00+09:00')
+  const observed=day==='2026-12-31'
   const w=day===kst()?(observed?'snow':sky):''
   atmosphere(w,day,node)
   const cloud='<path d="M12 41C-2 41 1 24 14 25C14 9 39 7 44 23C62 18 67 41 53 41Z" fill="#fff" stroke="#819bb9" stroke-width="1.4"/>'
@@ -3113,8 +3113,8 @@ const gahsSky=(()=>{
   }
   box.replaceChildren(parts)
  }
- const endReport=Date.parse('2026-12-31T19:00:00+09:00')-Date.now()
- if(endReport>0&&endReport<86400000)setTimeout(()=>refresh(),endReport+100)
+ const endReport=Date.parse('2027-01-01T00:00:00+09:00')-Date.now()
+ if(endReport>0&&endReport<86400000)setTimeout(()=>{sky='';checked=0;tick();forecast()},endReport+100)
  async function forecast(){
   if(pending||Date.now()-checked<300000||document.hidden)return
   pending=true;checked=Date.now()
@@ -3130,7 +3130,7 @@ const gahsSky=(()=>{
 
  function refresh(){document.querySelectorAll('[data-sky]').forEach(x=>paint(x))}
  let day=kst()
- function tick(){if(day!==kst()){day=kst();refresh()}}
+ function tick(){if(day!==kst()){day=kst();sky='';checked=0;refresh();forecast()}}
  document.addEventListener('visibilitychange',tick);window.addEventListener('pageshow',tick);setInterval(tick,60000)
  return {paint,refresh,pick,kst}
 })()
