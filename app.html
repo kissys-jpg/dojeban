@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="b33883d">
+<meta name="dj-build" content="d0d2b5f">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -714,6 +714,8 @@ main{max-width:960px;margin:auto;padding:20px 16px;box-sizing:border-box}.startu
 .gate{max-width:420px;margin:0 auto;padding-inline:16px;padding-block:40px;display:flex;flex-direction:column;gap:16px}
 .feature-log{margin:0 0 12px}.feature-log>button{cursor:pointer;width:100%;text-align:left;padding:13px 16px;font:inherit;font-weight:750;color:var(--info);border:0;background:transparent}.feature-log>button:after{content:"＋";float:right}.feature-log>button[aria-expanded=true]:after{content:"−"}.feature-log>button span{font-size:12px;font-weight:500;color:var(--muted);margin-left:8px}.feature-log>div{max-height:58vh;overflow:auto;padding:0 16px}.feature-log section{padding:15px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:145px 1fr;gap:8px;word-break:keep-all}.feature-log time{color:var(--info);font-weight:700;font-size:14px}.feature-log dl{margin:0}.feature-log dt{font-weight:700}.feature-log dd{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.6}.feature-log dd+dt{margin-top:12px}
 @media(max-width:600px){.feature-log section{grid-template-columns:1fr}}
+.daily-feature.garden-feature{background:#12634e}.garden-feature svg{width:clamp(96px,29%,200px);flex-shrink:0}.garden-feature em{color:#e3f9e9}.garden-feature small{color:#ffe792}
+.garden-slot{margin-top:8px}.garden-slot iframe{width:100%;display:block;border:0;background:#edf5df;border-radius:16px;height:clamp(535px,81dvh,890px);margin-top:8px}.garden-slot .row{font-size:14px;color:var(--muted)}#gameArea:has(.garden-slot){width:100%;max-width:574px;min-width:0;margin:0 auto}@media(max-width:540px){#gameArea:has(.garden-slot){padding:8px;width:calc(100% + 12px);margin-inline:-6px}.garden-slot iframe{height:clamp(510px,78dvh,780px)}}
 .snack-corner{margin-top:6px;text-align:right}.snack-corner>button{cursor:pointer;border:0;background:none;width:44px;height:44px;vertical-align:middle}.snack-corner section{text-align:left;line-height:1.65;word-break:keep-all;border:2px solid var(--accent)}.snack-corner h3{margin:0}.snack-corner form{display:flex;flex-wrap:wrap;gap:8px}.snack-corner input{min-width:0;flex:1 1 90px;width:100%;font-size:16px}.snack-corner [role=status]:not(:empty){margin-top:8px;font-weight:650}
 .quiz-log{border-block:1px solid var(--line);padding:10px 0;max-height:45vh;overflow:auto}.quiz-log summary{cursor:pointer;font-weight:700;color:var(--info)}.quiz-log>.btn{width:100%;justify-content:space-between;display:flex;margin-top:6px}.quiz-log p,.quiz-save{font-size:14px;color:var(--muted)}.quiz-log .daily-note{font-size:14px}
 .daily-feature{grid-column:1/-1;display:flex;align-items:center;gap:clamp(14px,3vw,32px);overflow:hidden;padding:0;margin:0;background:#102846;color:white;text-align:left;border:0;border-radius:16px;cursor:pointer;font:inherit}
@@ -1340,7 +1342,7 @@ function tabsFor(){
  const order=[...new Set((h.tabs||[]).map(rootOf))],pos=k=>order.includes(k)?order.indexOf(k):100+t.findIndex(x=>x[0]===k);
  return t.filter(([k])=>!hidden.has(k)).sort((a,b)=>pos(a[0])-pos(b[0]));
 }
-function routeAllowed(k){if(k==='market')return !!(D&&!D.loginDisabled&&!isViewer()&&!isGuest()&&['teacher','student'].includes(D.me.role));if(k==='helpdesk')return !!(D&&!D.loginDisabled&&!isViewer()&&(D.me.role==='student'||A()));if(k==='play'||String(k).startsWith('play-'))return k==='play'||Object.hasOwn(playCatalog,k.slice(5));if(k==='ptech'&&!canReadPtechGuide())return false;if(k==='careerNotion'&&(isGuest()||isViewer()))return false;if(isGuest())return GUEST_TABS.includes(k);if(k==='me')return !isViewer();return baseTabs().some(([r])=>r===rootOf(k));}
+function routeAllowed(k){if(k==='market'||k==='play-garden')return !!(D&&!D.loginDisabled&&!isViewer()&&!isGuest()&&['teacher','student'].includes(D.me.role));if(k==='helpdesk')return !!(D&&!D.loginDisabled&&!isViewer()&&(D.me.role==='student'||A()));if(k==='play'||String(k).startsWith('play-'))return k==='play'||Object.hasOwn(playCatalog,k.slice(5));if(k==='ptech'&&!canReadPtechGuide())return false;if(k==='careerNotion'&&(isGuest()||isViewer()))return false;if(isGuest())return GUEST_TABS.includes(k);if(k==='me')return !isViewer();return baseTabs().some(([r])=>r===rootOf(k));}
 let navHistory=[],navCaptured=false,navScroll=null,navAnchor='';
 function navState(){return {tab,materialOpen,projSub,boardOpen,boardFilter,boardQuery,noticeOpen,noticeFilter,noticeQuery,companySub,companySelected,marketPick,marketFilter,certSelected,certView,schedMode,calSel,calMonth:+calMonth,matQ,matCategory,matSort,anonOpen,anonFilter,learnerTab,album:photoState.folder,department:careerNotionDepartment,notionStudent:careerNotionSelected,scroll:scrollY};}
 function pushNav(v=navState()){navHistory.push(v);if(navHistory.length>30)navHistory.shift();}
@@ -1936,7 +1938,7 @@ function resetAccountMedia(){
  pcSession=null;pcList=null;pcListTicket++;photoBoxPicked.clear();boxGroup="filed";
  const inbox=$("#helpDesk");if(inbox)inbox.remove();
  appHistoryEntries.clear();appHistoryCurrent=null;resetActivityFeed();
- accountMediaEpoch++;marketPick='';marketFilter='체험 기업';marketGuide=null;careerNotionDepartment=true;careerNotionSelected='';notionResumePending=false;careerNotionReset();selectPtechSchool('tukorea');
+ accountMediaEpoch++;gardenSession=null;marketPick='';marketFilter='체험 기업';marketGuide=null;careerNotionDepartment=true;careerNotionSelected='';notionResumePending=false;careerNotionReset();selectPtechSchool('tukorea');
  [fileImageObserver,noticeObserver,inlineVideoObserver,photoObserver].forEach(o=>{if(o)o.disconnect();});
  document.querySelectorAll("video").forEach(v=>{v.pause();v.removeAttribute("src");v.load();});
  inlineVideos.forEach(u=>URL.revokeObjectURL(u));inlineVideos.clear();inlineVideoLoading.clear();
@@ -2176,6 +2178,7 @@ function classroomBoard(mode){
  return {get s(){return state;},get count(){return past.length;},w,h,stone,go,five,jang,drop,robot,move,moves,pass,label,check:()=>!stone&&check(state,state.side),undo(){if(past.length)state=past.pop();}};
 }
 const playCatalog={
+ garden:['숫자정원','내 계정으로 이어서','혼자','자유','원하는 게임을 고르세요. 저장이 끝난 뒤 다른 기기에서 같은 계정으로 열면 이어서 할 수 있어요.'],
  quiz:['오늘의 상식 퀴즈','매일 여섯 문제','혼자','2분','한국 시간 자정에 여섯 문제가 바뀝니다. 상·중·하 각 두 문제씩, 보기 셋 중 하나를 골라 보세요. 틀린 문제는 마지막에 다시 풀 수 있어요.'],
 
  lights:['불빛 회로','불이 모두 켜지도록 스위치를 눌러 보세요.','혼자','1–3분','한 칸을 누르면 그 칸과 위아래, 양옆의 불이 함께 바뀝니다. 모두 켜면 성공입니다.','switch'],
@@ -2353,13 +2356,77 @@ function mountClassGame(){
  };
 }
 function vPlay(){
- return '<div class="sec-h"><div><h2>교실 미니게임</h2><p>혼자 도전하거나 친구와 한 판씩 번갈아 즐겨 보세요.</p></div></div><div class="play-cards"><button type="button" class="daily-feature" data-go="play-quiz"><span class="daily-art" aria-hidden="true"></span><span><small>매일 6문제 · 상·중·하</small><b>오늘의 상식 퀴즈 ›</b><em>역사부터 로봇까지, 다 맞힐 수 있을까요?</em></span></button>'+Object.entries(playCatalog).filter(([key])=>key!=='quiz').map(([k,[name,desc,players,time,rule,icon]])=>'<button class="panel play-tile" data-go="play-'+k+'"><span class="play-art" aria-hidden="true"><span class="play-cover" style="background-position:'+coverPosition(icon)+'"></span></span><span class="play-copy"><small>'+players+' · '+time+'</small><strong>'+name+'</strong><span>'+desc+'</span></span></button>').join('')+'</div>'+(isGuest()||isViewer()?'':'<details class="panel pad play-how"><summary><b>선생님 수업 게임에 입장하기</b></summary><p>수업 게임 서버가 켜져 있을 때 같은 교실 네트워크에서 접속하세요. 칠판의 숫자 주소를 입력하면 새 창에서 열립니다. 주소는 저장하지 않습니다.</p><form id="class-game-join" autocomplete="off"><div class="row"><label>교실 PC 주소 <input name="host" type="text" inputmode="url" required maxlength="40" placeholder="칠판에 표시된 주소"></label><button class="btn pri" type="submit" value="group">함께 하기</button><button class="btn" type="submit" value="solo">혼자 연습</button></div><p role="status"></p></form></details>');
+ return '<div class="sec-h"><div><h2>교실 미니게임</h2><p>혼자 도전하거나 친구와 한 판씩 번갈아 즐겨 보세요.</p></div></div><div class="play-cards"><button type="button" class="daily-feature" data-go="play-quiz"><span class="daily-art" aria-hidden="true"></span><span><small>매일 6문제 · 상·중·하</small><b>오늘의 상식 퀴즈 ›</b><em>역사부터 로봇까지, 다 맞힐 수 있을까요?</em></span></button>'+(routeAllowed('play-garden')?'<button type="button" class="daily-feature garden-feature" data-go="play-garden"><svg aria-hidden="true" viewBox="0 0 178 120"><rect width="178" height="120" fill="#12634e"/><circle cx="86" cy="74" r="66" fill="#218364"/><g transform="rotate(-12 48 57)"><rect x="15" y="12" width="44" height="44" rx="11" fill="#ffdf6d"/><text x="37" y="43" fill="#8a411c" text-anchor="middle" font-size="31" font-weight="900">7</text></g><path d="M50 74L52 25Q53 18 59 23L84 42H110L138 20Q144 18 144 28L146 73Q153 112 96 111Q43 111 50 74Z" fill="#ffae52"/><path d="M60 48L60 31L74 44M121 44L137 31L137 51" fill="#e6725b"/><ellipse cx="97" cy="82" rx="30" ry="21" fill="#fff1d8"/><g fill="#402d34"><ellipse cx="75" cy="66" rx="4" ry="6"/><ellipse cx="121" cy="66" rx="4" ry="6"/><path d="M92 74h12l-6 6z"/></g><path d="M85 82q8 9 13-2 5 11 13 2" fill="none" stroke="#402d34" stroke-width="3" stroke-linecap="round"/><path d="M0 120V79Q41 77 51 111Q70 87 87 120Q124 97 134 111Q144 75 178 66V120" fill="#92d97c"/><circle cx="149" cy="80" r="11" fill="#f994ae"/><circle cx="149" cy="80" r="5" fill="#ffe07c"/></svg><span><small>게임 7종 · 내 계정에 이어서</small><b>숫자정원 ›</b><em>고양이 찾기부터 블록 탈출까지, 도장을 모아 정원을 꾸며 보세요.</em></span></button>':'')+Object.entries(playCatalog).filter(([key])=>key!=='quiz'&&key!=='garden').map(([k,[name,desc,players,time,rule,icon]])=>'<button class="panel play-tile" data-go="play-'+k+'"><span class="play-art" aria-hidden="true"><span class="play-cover" style="background-position:'+coverPosition(icon)+'"></span></span><span class="play-copy"><small>'+players+' · '+time+'</small><strong>'+name+'</strong><span>'+desc+'</span></span></button>').join('')+'</div>'+(isGuest()||isViewer()?'':'<details class="panel pad play-how"><summary><b>선생님 수업 게임에 입장하기</b></summary><p>수업 게임 서버가 켜져 있을 때 같은 교실 네트워크에서 접속하세요. 칠판의 숫자 주소를 입력하면 새 창에서 열립니다. 주소는 저장하지 않습니다.</p><form id="class-game-join" autocomplete="off"><div class="row"><label>교실 PC 주소 <input name="host" type="text" inputmode="url" required maxlength="40" placeholder="칠판에 표시된 주소"></label><button class="btn pri" type="submit" value="group">함께 하기</button><button class="btn" type="submit" value="solo">혼자 연습</button></div><p role="status"></p></form></details>');
 }
 function vMatch(){
  const k=tab.slice(5),m=playCatalog[k];
- return '<section class="panel pad" id="gameArea"><div class="row"><h2>'+m[0]+'</h2><span class="spacer"></span><button class="btn sm" data-nav-route="play">게임 목록</button></div><details class="play-how"><summary>놀이 방법</summary><p>'+m[4]+'</p></details>'+(k==='quiz'?'<div class="daily-stage"></div></section>':'<div class="play-wrap"><div id="playBoard"></div><aside><div id="playState" role="status"></div><div id="playExtra"></div><div class="row" id="playKeys"></div></aside></div></section>');
+ return '<section class="panel pad" id="gameArea"><div class="row"><h2>'+m[0]+'</h2><span class="spacer"></span><button class="btn sm" data-nav-route="play">게임 목록</button></div><details class="play-how"><summary>놀이 방법</summary><p>'+m[4]+'</p></details>'+(k==='garden'?'<div class="garden-slot"><div class="row"><span role="status"></span><button class="btn sm" type="button" hidden>다시 시도</button></div></div></section>':k==='quiz'?'<div class="daily-stage"></div></section>':'<div class="play-wrap"><div id="playBoard"></div><aside><div id="playState" role="status"></div><div id="playExtra"></div><div class="row" id="playKeys"></div></aside></div></section>');
 }
+
+let gardenSession=null;
+async function mountGarden(box){
+ const owner=accountMediaEpoch,slot=box.querySelector('.garden-slot');
+ const here=()=>slot.isConnected&&owner===accountMediaEpoch;
+ const message=slot.querySelector('span'),retry=slot.querySelector('button');
+ const note=(title,again=null)=>{if(!here())return;message.textContent=title;retry.hidden=!again;retry.onclick=again;};
+ let s=gardenSession;
+ if(!s||s.owner!==owner||(!s.dirty&&!s.busy)){
+  s=gardenSession={owner,dirty:false,busy:false,timer:0,data:"",version:0,conflict:false};
+ }
+ const refresh=()=>{if(here()){gardenSession=null;mountGarden(box);}};
+ const renderStatus=()=>{
+  if(s.conflict)note('다른 창에서 진행한 기록이 있어 저장을 멈췄어요.',refresh);
+  else if(s.error)note('저장하지 못했어요. 다시 시도해 주세요.',flush);
+  else note(s.dirty||s.busy?'저장 중…':'내 계정에 저장됨');
+ };
+ function flush(){
+  clearTimeout(s.timer);
+  if(s.busy||s.conflict||!s.dirty||s.owner!==accountMediaEpoch||s!==gardenSession)return;
+  s.busy=true;s.error=false;s.renderStatus();
+  const data=s.data;
+  call('gardenSave',{version:s.version,data}).then(r=>{
+   if(r.conflict){s.conflict=true;return;}
+   s.version=r.version;s.dirty=s.data!==data;
+  }).catch(()=>{s.error=true;}).finally(()=>{
+   s.busy=false;s.renderStatus();
+   if(s.dirty&&!s.error&&!s.conflict)flush();
+  });
+ }
+ s.renderStatus=renderStatus;
+ try{
+  if(!s.html){
+   note('숫자정원을 불러오는 중…');
+   const r=await call('gardenOpen',{});
+   if(!here()||s!==gardenSession)return;
+   s.html=r.html;s.version=r.version;s.data=r.data;
+  }
+  const frame=document.createElement('iframe');
+  frame.title='숫자정원 게임';frame.setAttribute('sandbox','allow-scripts');
+  const channel=new MessageChannel();
+  channel.port1.onmessage=e=>{
+   if(s!==gardenSession||owner!==accountMediaEpoch||s.conflict||typeof e.data?.save!=='string')return;
+   s.data=e.data.save;s.dirty=true;s.error=false;s.renderStatus();
+   clearTimeout(s.timer);s.timer=setTimeout(flush,900);
+  };
+  const pause=()=>{if(document.hidden)flush();};
+  const detach=new MutationObserver(()=>{
+   if(here())return;
+   detach.disconnect();channel.port1.close();flush();
+   window.removeEventListener('pagehide',flush);document.removeEventListener('visibilitychange',pause);
+  });
+  detach.observe(document.body,{subtree:true,childList:true});
+  window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',pause);
+  frame.onload=()=>{
+   if(!here()||s!==gardenSession)return;
+   frame.contentWindow.postMessage(s.data?JSON.parse(s.data):null,'*',[channel.port2]);
+   renderStatus();
+  };
+  frame.srcdoc=s.html;slot.append(frame);
+ }catch(err){note('기록을 불러오지 못했어요.',refresh);}
+}
+
 function mountMatch(box,k){
+ if(k==="garden")return mountGarden(box);
  if(k==="quiz")return mountDailyQuiz(box);
  const host=box.querySelector('#playBoard'),status=box.querySelector('#playState'),keys=box.querySelector('#playKeys'),extra=box.querySelector('#playExtra');
  function button(label,fn){const b=document.createElement('button');b.className='btn sm';b.type='button';b.textContent=label;b.onclick=fn;keys.append(b);return b;}
