@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="dj-build" content="8b74799">
+<meta name="dj-build" content="cb3a2d3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>도제반 알림판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2420,7 +2420,7 @@ function playRankDlg(initial){
    area.innerHTML='<p class="meta">'+info+'</p>'+
     (D.me.role==='student'?'<div class="rank-self"><b>'+(mine?'나 · '+esc(mine.label):'내 순위')+'</b><span>'+(mine?mine.rank+'위 · '+playScoreText(pick,mine.score):'아직 기록이 없어요')+'</span></div>':'')+
     (rows.length?'<ol class="rank-rows" aria-label="학생 순위">'+rows.map(row=>'<li'+(row.mine?' class="is-me"':'')+'><b>'+row.rank+'위</b><span>'+esc(row.label)+(row.mine?' (나)':'')+'</span><strong>'+playScoreText(pick,row.score)+'</strong></li>').join('')+'</ol>':'<p class="rank-none">아직 완료한 학생이 없어요.</p>')+
-    '<small class="meta">학생 '+rows.length+'명 · 동점은 공동 순위'+(r.names?' · 관리자에게만 실명 표시':' · 학생은 별명으로 표시')+'</small>';
+    '<small class="meta">학생 '+rows.length+'명 · 동점은 공동 순위'+(r.names?'':' · 별명 표시')+'</small>';
   }catch(e){if(active())area.textContent='순위를 불러오지 못했어요. 새로고침을 눌러 주세요.';}
  }
  sel.onchange=load;form.querySelector('.rank-tools button').onclick=load;load();
@@ -3779,6 +3779,11 @@ async function noticeHistoryDlg(n){
   });
  }catch(err){box.textContent=err.message;}
 }
+function noticeMarketLink(n){
+ const title=String(n.title||'').replace(/\s+/g,'');
+ if(!title.includes('잡마켓')||!title.includes('면접특강')||!routeAllowed('market'))return '';
+ return '<div style="margin:8px 0 12px"><button type="button" class="btn pri" data-nav-route="market">잡마켓 기업 정보 바로가기 ›</button></div>';
+}
 function noticeCard(n){
   let foot = "";
   if (T()){
@@ -3792,11 +3797,12 @@ function noticeCard(n){
       foot += `<div class="readers"><b>확인</b> ${seen.length ? seen.map(a => `${esc(a.name)} <span class="num">${esc(a.at.slice(5))}</span>`).join(" · ") : "없음"}<br><b>미확인</b> ${un.length ? esc(un.join(", ")) : "없음"}</div>`; }
   } else foot = isGuest()||!matches(n.target,myGroup()) ? "" : D.myAcks.includes(n.id) ? `<span class="ack-ok">✓ 확인함</span>` : `<div><button class="btn sm pri" data-ack="${esc(n.id)}">확인했어요</button></div>`;
   return `<article class="notice${noticeImportant(n)?' important':''}"><div class="row">${noticeImportant(n)?importantBadge(n):noticePinned(n) ? '<span class="chip pin">고정</span>' : noticeEnded(n)?'<span class="chip">종료된 안내</span>':""}<span class="meta">${esc(n.at)}${n.due ? ` · 기한 ${esc(fmtMD(n.due))}` : ""}</span></div>
-    ${noticeReadingHeading(n)}${shareButton("notice",n.id)}<h3><button class="notice-title" data-notice-open="${esc(n.id)}">${esc(noticeHeadline(n))}</button></h3>${youtubeEmbedsHtml(n.body,n.links||[])}${videoCardsHtml(n.files||[],'notice')}${consentBoxHtml(n)}${noticeSubmitBar(n)}${noticeGuide(n)}${noticeEmbedsHtml(n)}${noticeExtras(n)}${foot}</article>`;
+    ${noticeReadingHeading(n)}${shareButton("notice",n.id)}<h3><button class="notice-title" data-notice-open="${esc(n.id)}">${esc(noticeHeadline(n))}</button></h3>${noticeMarketLink(n)}${youtubeEmbedsHtml(n.body,n.links||[])}${videoCardsHtml(n.files||[],'notice')}${consentBoxHtml(n)}${noticeSubmitBar(n)}${noticeGuide(n)}${noticeEmbedsHtml(n)}${noticeExtras(n)}${foot}</article>`;
 }
  
 const featureHistory=[
- ["2026-12-31",[["잡마켓 기업","진로에서 기업별 제품과 면접 질문, 직무체험 사진과 영상을 확인하세요."],
+ ["2026-12-31",[["게임별 순위","학습실 → 미니게임에서 게임별 순위를 누르면 친구들의 이름과 기록을 볼 수 있어요. 내 순위에는 ‘나’가 표시됩니다."],
+  ["잡마켓 기업","진로에서 기업별 제품과 면접 질문, 직무체험 사진과 영상을 확인하세요."],
   ["오늘의 상식 퀴즈 · 내 풀이 기록","학습실 → 미니게임에서 상·중·하 새 문제를 두 개씩 풀어 보세요. 학생 계정으로 6문제를 마치고 결과를 보면 날짜별 점수, 내 답과 해설이 남아요. 오답 연습은 점수에 포함되지 않아요."]
  ]],
  ["2026-12-29",[
